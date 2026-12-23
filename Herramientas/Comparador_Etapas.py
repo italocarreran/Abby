@@ -209,7 +209,7 @@ except ImportError as e:
 
 CONFIG_RAIZ = _cfg.carpeta_config()
 CONFIG_PATH = CONFIG_RAIZ / "config.json"
-SALIDAS = _sal.raiz_salidas(BASE)
+SALIDAS = _sal.raiz_salidas()
 
 
 def _anio_de(aamm):

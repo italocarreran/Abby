@@ -1,4 +1,4 @@
-"""Rutas compartidas de ``00_Salidas`` y ``__config__``.
+"""Rutas compartidas de ``00_Salidas``, y su forma ``AAAA/MM Mes``.
 
 Centraliza la conversion de AAMM a ``AAAA/MM Mes`` para que el Revisor y los
 comparadores lean y escriban exactamente en el mismo lugar. Las carpetas planas
@@ -17,9 +17,20 @@ MESES = (
 )
 
 
-def raiz_salidas(dir_script) -> Path:
-    """Devuelve ``00_Salidas``, hermana de la carpeta del script."""
-    return Path(dir_script).parent / "00_Salidas"
+# Vive adentro de Revisor_Relq/. Antes estaba al lado.
+CARPETA = Path(__file__).resolve().parents[1] / "00_Salidas"
+CARPETA_ANTERIOR = Path(__file__).resolve().parents[2] / "00_Salidas"
+
+
+def raiz_salidas(nueva=None, anterior=None) -> Path:
+    """La carpeta ``00_Salidas`` que se usa: la de adentro de Revisor_Relq.
+
+    Misma regla que ``config.carpeta_config``: si todavia no existe pero esta la
+    de antes, al lado, se usa esa, para no partir los resultados en dos.
+    """
+    nueva = Path(nueva or CARPETA)
+    anterior = Path(anterior or CARPETA_ANTERIOR)
+    return anterior if anterior.is_dir() and not nueva.is_dir() else nueva
 
 
 def partir_aamm(aamm) -> Optional[Tuple[str, int]]:

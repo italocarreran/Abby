@@ -268,15 +268,16 @@ tienen bloque en `MAPA.md`.
 - **Los comparadores comparten solo infraestructura en
   `__comun__/comparadores.py`.** Se usa composición (`ColaTk`, caché, estado,
   respaldo); sus motores Access/Tabulado y reglas de Excel permanecen separados.
-- **`__comun__/` y `__config__/` viven adentro de `Revisor_Relq/`** (pedido de
+- **`__comun__/`, `__config__/` y `00_Salidas/` viven adentro de `Revisor_Relq/`** (pedido de
   Italo, 2026-12-23). Python solo agrega al `sys.path` la carpeta del propio
   script, así que antes de importar se agrega `Revisor_Relq/`:
   `sys.path.insert(0, str(DIR_SCRIPT.parents[1]))`. Ver cómo lo hace
   `Horario/actualizadores/Actualiza_SC_CO.py`.
-- **La ruta de `__config__/` sale de `_cfg.carpeta_config()`, nunca armada a
-  mano.** Si quien actualizó todavía tiene la carpeta afuera, usa esa; un script
-  que la arme por su cuenta leería otra, sin ningún error. La única copia de esa
-  regla está en `Herramientas/Actualizar_desde_GitHub.py`, que no puede importar
+- **La ruta de `__config__/` sale de `_cfg.carpeta_config()` y la de
+  `00_Salidas/` de `_sal.raiz_salidas()`, nunca armadas a mano.** Si quien
+  actualizó todavía tiene la carpeta afuera, usan esa; un script que la arme por
+  su cuenta leería otra, sin ningún error. La única copia de la regla de
+  `__config__/` está en `Herramientas/Actualizar_desde_GitHub.py`, que no puede importar
   `__comun__/`.
 - **Al migrar una pieza, la versión que queda en `__comun__/` es la más defensiva de
   las que había**, y las diferencias se anotan en el docstring del módulo. No

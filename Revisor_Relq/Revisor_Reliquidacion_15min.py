@@ -933,14 +933,13 @@ C_GRIS      = "#777777"
 C_NEUTRO    = "SystemButtonFace"
 
 DIR_SCRIPT = Path(__file__).resolve().parent
-DIR_RAIZ = DIR_SCRIPT.parent
 DIR_CONFIG = _cfg.carpeta_config()
 CONFIG_PATH = DIR_CONFIG / "config.json"
-DIR_SALIDAS = DIR_RAIZ / "00_Salidas"
+DIR_SALIDAS = _sal.raiz_salidas()
 
 
 def dir_mes(aamm, crear=False):
-    """00_Salidas/AAAA/MM Mes, hermana de Revisor_Relq.
+    """00_Salidas/AAAA/MM Mes, adentro de Revisor_Relq.
 
     La logica vive en __comun__/salidas.py porque los comparadores tienen que armar
     exactamente la misma ruta; si se separan, uno lee donde el otro no escribe.

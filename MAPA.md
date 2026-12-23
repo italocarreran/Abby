@@ -19,7 +19,6 @@ Herramientas/                      lo que se abre suelto, hermana del Revisor
 ├── Actualizar_desde_GitHub.py   trae los cambios de GitHub
 ├── Comparador_Etapas.py         comparadores anuales
 └── Comparador_Tabulado.py
-00_Salidas/                        salidas compartidas por año y mes
 Revisor_Relq/                      ← la carpeta a la que se entra
 ├── Revisor_Reliquidacion.py       ← se abre para un mes horario
 ├── Revisor_Reliquidacion_15min.py ← se abre para un mes de 15 minutos
@@ -41,7 +40,8 @@ Revisor_Relq/                      ← la carpeta a la que se entra
 │   ├── actualizadores/
 │   └── Reemplazos REUC/
 ├── __comun__/                     código compartido y sus pruebas
-└── __config__/                    JSON, estados y datos intermedios locales
+├── __config__/                    JSON, estados y datos intermedios locales
+└── 00_Salidas/                    resultados por año y mes
 ```
 
 **Dos versiones, una raíz.** `Revisor_Relq/Horario/` es de la reliquidación
@@ -848,7 +848,7 @@ Vive en `Revisor_Relq/__comun__/`; acá se lo nombra sin la carpeta.
 - **Qué hace:** centraliza la raíz de `00_Salidas` (la de `__config__` está en
   `config.py`, `carpeta_config()`) y la
   estructura `AAAA/MM Mes`, compartida por el Revisor y los comparadores.
-- **Expone:** `raiz_salidas(dir_script)`, `partir_aamm(aamm)`,
+- **Expone:** `raiz_salidas()`, `partir_aamm(aamm)`,
   `nombre_carpeta_mes(aamm)`, `carpeta_anio(dir_salidas, aamm)`,
   `carpeta_mes(dir_salidas, aamm, crear=False)`,
   `carpeta_comparador(dir_salidas, anio, nombre)` y

@@ -7,6 +7,7 @@ Horario/                         ← lo que ocupa el horario
 15min/                           ← lo que ocupa el de 15 minutos
 __comun__/                       ← código común, también de los comparadores
 __config__/                      ← ajustes y datos intermedios (no va a GitHub)
+00_Salidas/                      ← resultados, por AAAA/MM Mes (no va a GitHub)
 ```
 
 `Horario/` y `15min/` tienen la misma forma: `actualizadores/` (los que el

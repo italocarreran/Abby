@@ -7,10 +7,10 @@ prorrateador y los cargadores de datos.
 
 **`Revisor_Relq/` y `Herramientas/` son las dos carpetas de programas.**
 Descargás el repositorio (`Code` → `Download ZIP`), lo descomprimís y conservás
-ambas como hermanas. `00_Salidas/` vive al lado y contiene solamente
-Excel/resultados. Adentro de `Revisor_Relq/`, `__config__/` concentra todos los
-JSON, estados y datos intermedios, y `__comun__/` el código compartido; los
-comparadores, que están en `Herramientas/`, usan las dos.
+ambas como hermanas. Adentro de `Revisor_Relq/`, `00_Salidas/` contiene
+solamente Excel/resultados, `__config__/` concentra todos los JSON, estados y
+datos intermedios, y `__comun__/` el código compartido; los comparadores, que
+están en `Herramientas/`, usan las tres.
 
 Lo que no se sube y aparece solo al usarlo: `00_Salidas/` y `__config__/`.
 Ambas usan la estructura `AAAA/MM Mes` cuando corresponde. La segunda guarda
@@ -37,8 +37,9 @@ en GitHub).
 
 **Si actualizás desde antes del 2026-12-23**, con todos los programas cerrados:
 
-1. Mover la carpeta `__config__/` entera adentro de `Revisor_Relq/`. Mientras no
-   se mueva, los programas siguen usando la de afuera.
+1. Mover las carpetas `__config__/` y `00_Salidas/` enteras adentro de
+   `Revisor_Relq/`. Mientras no se muevan, los programas siguen usando las de
+   afuera.
 2. Borrar `Comparadores/`, `Revisor_Relq_15min/` y `__comun__/` de la raíz y,
    dentro de `Revisor_Relq/`, las carpetas sueltas `actualizadores/`,
    `revisor/` y `Reemplazos REUC/` (ahora están en `Horario/` y `15min/`). Si
@@ -79,7 +80,6 @@ Herramientas/
 ├── Actualizar_desde_GitHub.py  trae los cambios de GitHub a esta carpeta
 ├── Comparador_Etapas.py        comparadores anuales
 └── Comparador_Tabulado.py
-00_Salidas/                     salidas compartidas, organizadas por AAAA/MM Mes
 Revisor_Relq/                   ← CARPETA DEL REVISOR (se entra acá)
 ├── Revisor_Reliquidacion.py         el que se abre para un mes horario
 ├── Revisor_Reliquidacion_15min.py   el que se abre para un mes de 15 minutos
@@ -92,7 +92,8 @@ Revisor_Relq/                   ← CARPETA DEL REVISOR (se entra acá)
 │   ├── Reemplazos REUC/
 │   └── revisor/
 ├── __comun__/                       código común (también lo usan los comparadores)
-└── __config__/                      configuración/estado/caché local (ignorada por Git)
+├── __config__/                      configuración/estado/caché local (ignorada por Git)
+└── 00_Salidas/                      resultados, por AAAA/MM Mes (ignorada por Git)
 ```
 
 **Horario o 15 minutos:** cada mes es de un solo modo. Para un mes horario se

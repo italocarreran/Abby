@@ -78,11 +78,11 @@ carpetas con lo que ocupan, ordenado.
 - `Revisor_Relq/` tiene los dos Revisores sueltos y `Horario/` y `15min/`, cada
   una con `actualizadores/`, `Reemplazos REUC/` y `revisor/`. Desaparece
   `Revisor_Relq_15min/`. Las entradas de abajo usan las rutas viejas.
-- También pidió `__comun__/` y `__config__/` adentro de `Revisor_Relq/`, y los
-  comparadores en `Herramientas/` (desaparece `Comparadores/`). `00_Salidas/`
-  no se movió.
-- La ruta de `__config__/` sale ahora de un solo lugar, `_cfg.carpeta_config()`:
-  la de adentro o, si no existe, la de antes. Así nadie pierde sus ajustes por
+- También pidió `__comun__/`, `__config__/` y `00_Salidas/` adentro de `Revisor_Relq/`, y los
+  comparadores en `Herramientas/` (desaparece `Comparadores/`).
+- Las rutas de `__config__/` y `00_Salidas/` salen ahora de un solo lugar cada
+  una, `_cfg.carpeta_config()` y `_sal.raiz_salidas()`: la de adentro o, si no
+  existe, la de antes. Así nadie pierde sus ajustes por
   actualizar; la carpeta la mueve la persona, no el código.
 - Cada Revisor pone su `DIR_VERSION` primera en `sys.path`: las dos versiones
   tienen un paquete `revisor`, y en un PC actualizado puede quedar el viejo.

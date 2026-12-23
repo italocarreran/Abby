@@ -35,9 +35,15 @@ class SalidasTest(unittest.TestCase):
         self.assertEqual(nombre_carpeta_mes("2401"), "01 Enero")
         self.assertEqual(nombre_carpeta_mes("2409"), "09 Septiembre")
 
+    def test_raiz_adentro_o_la_de_antes(self):
+        nueva = Path(self.tmp.name) / "Revisor_Relq" / "00_Salidas"
+        self.assertEqual(raiz_salidas(nueva, self.raiz), nueva)
+        self.raiz.mkdir()
+        self.assertEqual(raiz_salidas(nueva, self.raiz), self.raiz)
+        nueva.mkdir(parents=True)
+        self.assertEqual(raiz_salidas(nueva, self.raiz), nueva)
+
     def test_rutas_auxiliares(self):
-        script = Path(self.tmp.name) / "Revisor_Relq"
-        self.assertEqual(raiz_salidas(script), self.raiz)
         self.assertEqual(carpeta_anio(self.raiz, "2407"), self.raiz / "2024")
         self.assertEqual(
             carpeta_comparador(self.raiz, "2024", "_comparador"),
