@@ -68,6 +68,7 @@ Convenciones de esta página:
 - [`Revisor_Relq_15min/revisor/verificaciones.py`](#revisor_relq_15minrevisorverificacionespy) — 1548 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Comparadores/Comparador_Etapas.py`](#comparadorescomparador_etapaspy) — 2485 líneas — Comparador_Etapas.py
 - [`Comparadores/Comparador_Tabulado.py`](#comparadorescomparador_tabuladopy) — 1779 líneas — Comparador_Tabulado.py
+- [`Herramientas/Actualizar_desde_GitHub.py`](#herramientasactualizar_desde_githubpy) — 503 líneas — Actualizar_desde_GitHub.py
 
 
 ---
@@ -4959,6 +4960,91 @@ ej. 0.01 = 1%) entre alguna pareja de etapas que si estan consolidadas.
 #### `def exportar_excel(destino, meses, solo_dif, tolerancia, log=print, preservar=True)`
 
 Igual espiritu que exportar_excel: solo pisa sus propias hojas.
+
+#### `def main()`
+
+
+---
+
+## `Herramientas/Actualizar_desde_GitHub.py`
+
+> Actualizar_desde_GitHub.py
+>
+> Trae los cambios del repositorio de GitHub (Abby) a esta carpeta, sin Git y
+> sin copiar a mano desde el zip. Es la misma herramienta de Balance_SSCC,
+> apuntando a este repositorio.
+>
+>     python Herramientas/Actualizar_desde_GitHub.py
+>
+> Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/,
+> Revisor_Relq_15min/, __comun__/...), y solo lo que hace falta para correr:
+> los dos Revisores con sus actualizadores, Comparadores/, __comun__/ y
+> Herramientas/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
+> (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
+>
+> 1. Se elige la rama en la lista desplegable (se carga sola al abrir; por
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `io`, `json`, `pathlib`, `queue`, `ssl`, `threading`, `time`, `tkinter`, `urllib`, `zipfile`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DUENO` | `'italocarreran'` |  |
+| `REPO` | `'Abby'` |  |
+| `RAMA_POR_DEFECTO` | `'main'` |  |
+| `_ESTA` | `Path(__file__).resolve().parent` | La carpeta del proyecto: la de arriba si este archivo esta en Herramientas/. |
+| `AQUI` | `_ESTA.parent if _ESTA.name.lower() == 'herramientas' else _ESTA` |  |
+| `CARPETAS_ALCANCE` | `('Revisor_Relq', 'Revisor_Relq_15min', 'Comparadores', '__comun__', 'Herramientas')` | Lo que se actualiza: las carpetas de los programas. |
+| `EXTENSIONES_FUERA` | `('.md',)` | Lo que viene en esas carpetas y no hace falta para correr. |
+| `PREFIJOS_FUERA` | `('test_',)` |  |
+| `CARPETAS_PROTEGIDAS` | `{'__config__', '00_salidas', '__pycache__', '.git', '.vscode', '.venv', 'venv'}` | Lo que nunca se escribe aunque viniera en el zip: configuracion, resultados y carpetas de herramientas. |
+
+### Clases
+
+#### `class Ventana`
+
+- `def __init__(self, raiz)`
+- `def cargar_ramas(self)` — La lista desplegable de ramas, cargada en segundo plano al abrir.
+- `def revisar(self)`
+- `def alternar(self, ruta)`
+- `def actualizar(self)`
+
+### Funciones
+
+#### `def carpeta_config()`
+
+El __config__ de este proyecto, al lado de los programas.
+
+#### `def ruta_ajustes()`
+
+#### `def leer_ajustes()`
+
+#### `def guardar_ajustes(datos)`
+
+#### `def listar_ramas()`
+
+Las ramas del repo, con main primero.
+
+#### `def bajar_zip(rama)`
+
+#### `def archivos_del_zip(contenido)`
+
+{ruta relativa con '/': bytes}, sin la carpeta raiz del zip.
+
+#### `def en_alcance(relativa)`
+
+Lo necesario para correr: las carpetas de los programas, sin notas ni pruebas.
+
+#### `def comparar(remotos, aqui=None)`
+
+{ruta: "Nuevo" | "Modificado"} de lo que cambio, dentro del alcance.
+
+#### `def aplicar(remotos, rutas, aqui=None)`
+
+Escribe las rutas encima de lo que hay (sin respaldo).
 
 #### `def main()`
 

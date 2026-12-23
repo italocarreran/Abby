@@ -20,6 +20,8 @@ __config__/                        JSON, estados y datos intermedios locales
 Comparadores/                      herramientas anuales, hermanas del Revisor
 ├── Comparador_Etapas.py
 └── Comparador_Tabulado.py
+Herramientas/                      utilidades sueltas
+└── Actualizar_desde_GitHub.py   trae los cambios de GitHub
 00_Salidas/                        salidas compartidas por año y mes
 Revisor_Relq/
 ├── Revisor_Reliquidacion.py     ← el único que va suelto en la raíz
@@ -350,6 +352,23 @@ para Excel y demás resultados entregables.
   `instantanea_mes()` calcula en el hilo de fondo; y el esquema de cada parquet
   se recuerda por firma del archivo (`__comun__/comparadores.py`,
   `CachePorArchivo`), en vez de releerse 36 veces por repintado.
+
+## `Herramientas/Actualizar_desde_GitHub.py`
+
+- **Qué hace:** baja el zip de una rama de GitHub, lo compara con la carpeta
+  local y copia encima lo que se deje marcado. Copia de la herramienta del mismo
+  nombre de `Balance_SSCC`.
+- **Consume:** la API pública de GitHub (lista de ramas) y el zip de la rama. El
+  repositorio es público: no usa token. Si pasa a privado, deja de funcionar.
+- **Produce:** los archivos marcados, y `__config__/actualizar_github.json` (la
+  última rama elegida).
+- **Expone:** `en_alcance()` decide qué viaja (`CARPETAS_ALCANCE` menos
+  `EXTENSIONES_FUERA`, `PREFIJOS_FUERA` y `CARPETAS_PROTEGIDAS`).
+- **Depende de:** nada del repositorio, a propósito: es la que trae `__comun__/`.
+- **Ojo:** nunca borra. Un archivo eliminado o renombrado en GitHub queda en el
+  PC con su nombre viejo.
+
+---
 
 ## `Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`
 

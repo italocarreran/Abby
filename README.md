@@ -16,6 +16,24 @@ Ambas usan la estructura `AAAA/MM Mes` cuando corresponde. La segunda guarda
 `config.json`, `reemplazos_reuc.json`, `Auxiliares REUC/`, los estados, rutas,
 parquet y vistas.
 
+### Traer los cambios sin volver a bajar el ZIP
+
+```
+python Herramientas/Actualizar_desde_GitHub.py
+```
+
+Se elige la rama (`main` por defecto) y se aprieta *Revisar*. Lo que cambió
+aparece como un árbol de carpetas con casillas, todo marcado: la flecha abre la
+carpeta y marcar una carpeta marca lo que cambió adentro. *Actualizar lo
+marcado* copia solo eso, encima de lo que hay (sin respaldo: lo anterior queda
+en GitHub).
+
+- **Trae:** `Revisor_Relq/`, `Revisor_Relq_15min/`, `Comparadores/`,
+  `__comun__/` y `Herramientas/`.
+- **No trae:** notas (`.md`), `docs/`, `scripts/`, pruebas (`test_*.py`),
+  `.vscode/` ni lo suelto en la raíz.
+- **Nunca toca** `__config__/` ni `00_Salidas/`, y nunca borra nada.
+
 ## Si sos un asistente y entrás — Claude, ChatGPT, el que sea
 
 **Leé `REGLAS.md` primero, entero, siempre — antes que cualquier otra cosa de
@@ -51,6 +69,8 @@ __config__/                     configuración/estado/caché local (ignorada por
 Comparadores/                   comparadores anuales (hermana del Revisor)
 ├── Comparador_Etapas.py
 └── Comparador_Tabulado.py
+Herramientas/
+└── Actualizar_desde_GitHub.py  trae los cambios de GitHub a esta carpeta
 00_Salidas/                     salidas compartidas, organizadas por AAAA/MM Mes
 Revisor_Relq/                   ← CARPETA DEL REVISOR
 ├── Revisor_Reliquidacion.py   solo, en la raíz — es el que se abre siempre
