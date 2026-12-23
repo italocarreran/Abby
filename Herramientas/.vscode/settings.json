@@ -1,0 +1,15 @@
+{
+  // __comun__/ vive adentro de Revisor_Relq/. Los scripts la agregan al
+  // sys.path al arrancar, pero el analizador de VS Code (Pylance) NO ejecuta
+  // nada: solo mira estas rutas. Sin esto marca 'Import "__comun__" could not
+  // be resolved' aunque el programa corra perfecto.
+  //
+  // Se listan todas a proposito, para que ande abras la carpeta que abras: la
+  // de trabajo, Revisor_Relq/, Horario/ o 15min/, una subcarpeta como
+  // actualizadores/, o Herramientas/.
+  //
+  // Este mismo archivo esta repetido en Revisor_Relq/.vscode/ y en
+  // Herramientas/.vscode/: VS Code solo lee el de la carpeta que abriste.
+  "python.analysis.extraPaths": [".", "..", "../..", "Revisor_Relq", "../Revisor_Relq"],
+  "python.autoComplete.extraPaths": [".", "..", "../..", "Revisor_Relq", "../Revisor_Relq"]
+}

@@ -28,15 +28,16 @@ se negocia:
 **Dónde vive el código:** `Revisor_Relq/` es la carpeta de trabajo principal,
 pero comparte su raíz con otras carpetas necesarias:
 
-- `Revisor_Reliquidacion.py` va **solo**, en la raíz de `Revisor_Relq/`.
-- `__comun__/` es el módulo compartido y vive **afuera**, junto a `Revisor_Relq/`.
-- `__config__/` vive también afuera y contiene todos los JSON y datos intermedios.
+- `Revisor_Reliquidacion.py` (horario) y `Revisor_Reliquidacion_15min.py` son
+  los **únicos `.py` sueltos** en la raíz de `Revisor_Relq/`. Lo que ocupa cada
+  uno está en `Horario/` y en `15min/`, con la misma forma adentro.
+- `Revisor_Relq/__comun__/` es el módulo compartido. Los comparadores también lo
+  usan, desde ahí.
+- `Revisor_Relq/__config__/` contiene todos los JSON y datos intermedios.
 - `actualizadores/` tiene los 8 que el Revisor lanza por botón.
 - `Reemplazos REUC/` — con ese nombre exacto, espacio y mayúsculas, porque el
   Revisor lo busca literal — tiene el noveno.
-- **`Revisor_Relq_15min/`** es la **versión de 15 minutos**, hermana de
-  `Revisor_Relq/` (que es la horaria). Misma estructura adentro, con
-  `Revisor_Reliquidacion_15min.py` en su raíz. Al trabajar en una versión,
+- **`Horario/` y `15min/`** son dos versiones hermanas. Al trabajar en una,
   **no tocar la otra** salvo que se pida. Ver §7, «Dos versiones».
 
 **`__config__/config.json` es compartido** entre el Revisor, los 8
@@ -130,7 +131,7 @@ Estas ya están establecidas en el código existente. **Todo script nuevo las re
   tiempo corriendo y el texto de estado. Un script nuevo de 15 min no la pone.
 - **Ventanas de los actualizadores 15 min: chicas** (usuaria, 2026-10-30). Todas,
   menos el Revisor (el del árbol de carpetas), se arman con
-  `Revisor_Relq_15min/actualizadores/ventana_chica.py` (`VentanaChica`). Llevan
+  `Revisor_Relq/15min/actualizadores/ventana_chica.py` (`VentanaChica`). Llevan
   un título y una línea de descripción, y los archivos se muestran por nombre
   (no la ruta), en verde si están y en rojo si faltan; un clic abre la carpeta.
   Hay casillas con una nota corta, un log chico y los botones justos: la
@@ -208,8 +209,8 @@ xlwings ya escrito. Usarla al crear un script nuevo en vez de reinventarlo.
 python generar_interfaces.py            # regenera INTERFACES.md
 python generar_interfaces.py --check    # sale con 1 si quedó desactualizado
 python generar_interfaces.py --esqueleto-mapa   # bloques para los .py que faltan en MAPA.md
-python __comun__/test_config.py   # pruebas del módulo común
-python Revisor_Relq/revisor/test_estado.py   # pruebas internas del Revisor
+python Revisor_Relq/__comun__/test_config.py   # pruebas del módulo común
+python Revisor_Relq/Horario/revisor/test_estado.py   # pruebas internas del Revisor
 ```
 
 Solo biblioteca estándar, Python 3.9+. **Correrlo después de cualquier cambio de
@@ -267,12 +268,17 @@ tienen bloque en `MAPA.md`.
 - **Los comparadores comparten solo infraestructura en
   `__comun__/comparadores.py`.** Se usa composición (`ColaTk`, caché, estado,
   respaldo); sus motores Access/Tabulado y reglas de Excel permanecen separados.
-- **Un script de `actualizadores/` está una carpeta más lejos de `__comun__/` que el
-  Revisor.** `__comun__/` vive junto a `Revisor_Relq/`, no dentro de él. Python
-  solo agrega al `sys.path` la carpeta del propio script, así que al ejecutarlo
-  suelto se agrega la raíz común antes:
-  `sys.path.insert(0, str(DIR_SCRIPT.parent.parent))`. Ver cómo lo hace
-  `actualizadores/Actualiza_SC_CO.py`.
+- **`__comun__/`, `__config__/` y `00_Salidas/` viven adentro de `Revisor_Relq/`** (pedido de
+  Italo, 2026-12-23). Python solo agrega al `sys.path` la carpeta del propio
+  script, así que antes de importar se agrega `Revisor_Relq/`:
+  `sys.path.insert(0, str(DIR_SCRIPT.parents[1]))`. Ver cómo lo hace
+  `Horario/actualizadores/Actualiza_SC_CO.py`.
+- **La ruta de `__config__/` sale de `_cfg.carpeta_config()` y la de
+  `00_Salidas/` de `_sal.raiz_salidas()`, nunca armadas a mano.** Si quien
+  actualizó todavía tiene la carpeta afuera, usan esa; un script que la arme por
+  su cuenta leería otra, sin ningún error. La única copia de la regla de
+  `__config__/` está en `Herramientas/Actualizar_desde_GitHub.py`, que no puede importar
+  `__comun__/`.
 - **Al migrar una pieza, la versión que queda en `__comun__/` es la más defensiva de
   las que había**, y las diferencias se anotan en el docstring del módulo. No
   "elegir la del archivo más nuevo": hay que mirarlas todas.
@@ -286,11 +292,12 @@ tienen bloque en `MAPA.md`.
 ---
 
 - **Dos versiones en el mismo repositorio (2026-10-22).** La reliquidación
-  pasa a calcular algunas cosas en bloques de 15 minutos. La versión nueva vive
-  en `Revisor_Relq/` → `Revisor_Relq_15min/`, al lado de la horaria, y las dos
-  comparten `__comun__/`, `__config__/`, `00_Salidas/` y `Comparadores/`, igual
+  pasa a calcular algunas cosas en bloques de 15 minutos. Desde el
+  2026-12-23 las dos viven en `Revisor_Relq/` (pedido de Italo): los dos
+  Revisores sueltos y lo de cada uno en `Horario/` y `15min/`. Las dos
+  comparten `__comun__/`, `__config__/`, `00_Salidas/` y los comparadores, igual
   que en el PC de la usuaria. Primero se hizo en un repositorio aparte
-  (`Revisor_Reliq_15min`) y se mudó acá para tener **un solo `__comun__/`**.
+  (`Revisor_Reliq_15min`), después en `Revisor_Relq_15min/`, y se mudó acá para tener **un solo `__comun__/`**.
   Reglas:
   - **Un cambio en `__comun__/` afecta a las dos versiones.** Correr
     `scripts/verificar.sh`, que prueba las dos.

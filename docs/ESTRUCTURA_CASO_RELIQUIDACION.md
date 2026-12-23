@@ -74,17 +74,18 @@ Junto a los `.py`, fuera del árbol del mes:
 
 ```
 <carpeta de los scripts>/
-├── __comun__/                        ← código compartido
-├── __config__/
-│   ├── config.json                   ← compartido por Revisor/actualizadores/comparadores
-│   ├── reemplazos_reuc.json          ← propio del actualizador REUC
-│   └── AAAA/                         ← estado, rutas, parquet, vistas y JSON mensuales
-├── 00_Salidas/AAAA/MM Mes/           ← únicamente resultados
-├── Comparadores/
+├── Herramientas/                     ← actualizador y comparadores
 └── Revisor_Relq/
     ├── Revisor_Reliquidacion.py
-    ├── actualizadores/
-    └── Reemplazos REUC/ActualizaRemplazos.py
+    ├── Revisor_Reliquidacion_15min.py
+    ├── Horario/                      ← actualizadores/, Reemplazos REUC/, revisor/
+    ├── 15min/                        ← lo mismo, para 15 minutos
+    ├── __comun__/                    ← código compartido
+    ├── 00_Salidas/AAAA/MM Mes/       ← únicamente resultados
+    └── __config__/
+        ├── config.json                   ← compartido por Revisor/actualizadores/comparadores
+        ├── reemplazos_reuc.json          ← propio del actualizador REUC
+        └── AAAA/                         ← estado, rutas, parquet, vistas y JSON mensuales
 ```
 
 ### Notas del árbol

@@ -25,55 +25,55 @@ Convenciones de esta página:
 
 ## Índice
 
-- [`__comun__/archivos.py`](#__comun__archivospy) — 39 líneas — Reglas compartidas para descartar temporales y copias de Windows.
-- [`__comun__/comparadores.py`](#__comun__comparadorespy) — 370 líneas — Infraestructura compartida por los dos comparadores.
-- [`__comun__/config.py`](#__comun__configpy) — 118 líneas — Lectura y escritura del config.json, indexado por <equipo>_<usuario>.
-- [`__comun__/csv_columnas.py`](#__comun__csv_columnaspy) — 104 líneas — Lectura de un .csv por letra de columna y fila, como si fuera una hoja.
-- [`__comun__/excel_xml.py`](#__comun__excel_xmlpy) — 194 líneas — Lectura rápida de columnas OOXML sin abrir Excel.
-- [`__comun__/salidas.py`](#__comun__salidaspy) — 148 líneas — Rutas compartidas de ``00_Salidas`` y ``__config__``.
-- [`__comun__/texto.py`](#__comun__textopy) — 51 líneas — Normalización compartida de nombres del dominio y de rutas.
-- [`__comun__/traspaso.py`](#__comun__traspasopy) — 50 líneas — Contrato compartido del JSON que el Revisor pasa a los actualizadores.
-- [`Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relqreemplazos-reucactualizaremplazospy) — 2064 líneas — ActualizaRemplazos.py
-- [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 3792 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/actualizadores/Actualiza_Access_P9.py`](#revisor_relqactualizadoresactualiza_access_p9py) — 1095 líneas — Actualiza el Access de la planilla 9
-- [`Revisor_Relq/actualizadores/Actualiza_Cuadro0.py`](#revisor_relqactualizadoresactualiza_cuadro0py) — 1004 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
-- [`Revisor_Relq/actualizadores/Actualiza_Data_Access.py`](#revisor_relqactualizadoresactualiza_data_accesspy) — 1420 líneas — Actualiza la tabla [Sobrecostos] de un Access .mdb consolidando la informacion
-- [`Revisor_Relq/actualizadores/Actualiza_Energia.py`](#revisor_relqactualizadoresactualiza_energiapy) — 777 líneas — Actualizar Energia
-- [`Revisor_Relq/actualizadores/Actualiza_SC_CO.py`](#revisor_relqactualizadoresactualiza_sc_copy) — 881 líneas — Actualiza la hoja "SC y CO" de la planilla 5_
-- [`Revisor_Relq/actualizadores/Actualiza_datos.py`](#revisor_relqactualizadoresactualiza_datospy) — 1315 líneas
-- [`Revisor_Relq/actualizadores/Carga_Retiros.py`](#revisor_relqactualizadorescarga_retirospy) — 850 líneas — Carga Retiros_h.parquet a SQL Server
-- [`Revisor_Relq/actualizadores/Prorratear.py`](#revisor_relqactualizadoresprorratearpy) — 896 líneas — Prorratear: del Access a SQL Server
-- [`Revisor_Relq/revisor/archivos.py`](#revisor_relqrevisorarchivospy) — 214 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
-- [`Revisor_Relq/revisor/estado.py`](#revisor_relqrevisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
-- [`Revisor_Relq/revisor/lanzamiento.py`](#revisor_relqrevisorlanzamientopy) — 241 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
-- [`Revisor_Relq/revisor/lectores.py`](#revisor_relqrevisorlectorespy) — 802 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
-- [`Revisor_Relq/revisor/verificaciones.py`](#revisor_relqrevisorverificacionespy) — 1663 líneas — Motor de las comprobaciones V4…V17 del Revisor.
-- [`Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq_15minreemplazos-reucactualizaremplazospy) — 1605 líneas — ActualizaRemplazos.py
-- [`Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`](#revisor_relq_15minrevisor_reliquidacion_15minpy) — 3834 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
-- [`Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq_15minactualizadoresactualiza_cuadro0py) — 702 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
-- [`Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq_15minactualizadoresactualiza_cuadro1py) — 611 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
-- [`Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq_15minactualizadoresactualiza_pagos_variospy) — 823 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
-- [`Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py`](#revisor_relq_15minactualizadoresactualiza_sc_copy) — 973 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
-- [`Revisor_Relq_15min/actualizadores/Actualiza_Sobrecostos.py`](#revisor_relq_15minactualizadoresactualiza_sobrecostospy) — 149 líneas — Actualiza Cálculo_SobrecostosSSCC — VERSION 15 MIN
-- [`Revisor_Relq_15min/actualizadores/Actualiza_datos.py`](#revisor_relq_15minactualizadoresactualiza_datospy) — 1326 líneas
-- [`Revisor_Relq_15min/actualizadores/Reorganiza_SC_Cfrec.py`](#revisor_relq_15minactualizadoresreorganiza_sc_cfrecpy) — 471 líneas — Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen — VERSION 15 MIN
-- [`Revisor_Relq_15min/actualizadores/ventana_chica.py`](#revisor_relq_15minactualizadoresventana_chicapy) — 286 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
-- [`Revisor_Relq_15min/revisor/archivos.py`](#revisor_relq_15minrevisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
-- [`Revisor_Relq_15min/revisor/balance.py`](#revisor_relq_15minrevisorbalancepy) — 290 líneas — El balance del caso: AÑO_MES_PROCESO (Revisor 15 min).
-- [`Revisor_Relq_15min/revisor/cambio_hora.py`](#revisor_relq_15minrevisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
-- [`Revisor_Relq_15min/revisor/embalses.py`](#revisor_relq_15minrevisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
-- [`Revisor_Relq_15min/revisor/estado.py`](#revisor_relq_15minrevisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
-- [`Revisor_Relq_15min/revisor/lanzamiento.py`](#revisor_relq_15minrevisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
-- [`Revisor_Relq_15min/revisor/lectores.py`](#revisor_relq_15minrevisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
-- [`Revisor_Relq_15min/revisor/verificaciones.py`](#revisor_relq_15minrevisorverificacionespy) — 1548 líneas — Motor de las comprobaciones V4…V17 del Revisor.
-- [`Comparadores/Comparador_Etapas.py`](#comparadorescomparador_etapaspy) — 2485 líneas — Comparador_Etapas.py
-- [`Comparadores/Comparador_Tabulado.py`](#comparadorescomparador_tabuladopy) — 1779 líneas — Comparador_Tabulado.py
-- [`Herramientas/Actualizar_desde_GitHub.py`](#herramientasactualizar_desde_githubpy) — 506 líneas — Actualizar_desde_GitHub.py
+- [`Revisor_Relq/__comun__/archivos.py`](#revisor_relq__comun__archivospy) — 39 líneas — Reglas compartidas para descartar temporales y copias de Windows.
+- [`Revisor_Relq/__comun__/balance.py`](#revisor_relq__comun__balancepy) — 341 líneas — El balance del caso: AÑO_MES_PROCESO.
+- [`Revisor_Relq/__comun__/comparadores.py`](#revisor_relq__comun__comparadorespy) — 370 líneas — Infraestructura compartida por los dos comparadores.
+- [`Revisor_Relq/__comun__/config.py`](#revisor_relq__comun__configpy) — 136 líneas — Lectura y escritura del config.json, indexado por <equipo>_<usuario>.
+- [`Revisor_Relq/__comun__/csv_columnas.py`](#revisor_relq__comun__csv_columnaspy) — 104 líneas — Lectura de un .csv por letra de columna y fila, como si fuera una hoja.
+- [`Revisor_Relq/__comun__/excel_xml.py`](#revisor_relq__comun__excel_xmlpy) — 194 líneas — Lectura rápida de columnas OOXML sin abrir Excel.
+- [`Revisor_Relq/__comun__/salidas.py`](#revisor_relq__comun__salidaspy) — 154 líneas — Rutas compartidas de ``00_Salidas``, y su forma ``AAAA/MM Mes``.
+- [`Revisor_Relq/__comun__/texto.py`](#revisor_relq__comun__textopy) — 51 líneas — Normalización compartida de nombres del dominio y de rutas.
+- [`Revisor_Relq/__comun__/traspaso.py`](#revisor_relq__comun__traspasopy) — 50 líneas — Contrato compartido del JSON que el Revisor pasa a los actualizadores.
+- [`Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq15minreemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
+- [`Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq15minactualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
+- [`Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq15minactualizadoresactualiza_cuadro1py) — 609 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
+- [`Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq15minactualizadoresactualiza_pagos_variospy) — 821 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
+- [`Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`](#revisor_relq15minactualizadoresactualiza_sc_copy) — 970 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
+- [`Revisor_Relq/15min/actualizadores/Actualiza_Sobrecostos.py`](#revisor_relq15minactualizadoresactualiza_sobrecostospy) — 149 líneas — Actualiza Cálculo_SobrecostosSSCC — VERSION 15 MIN
+- [`Revisor_Relq/15min/actualizadores/Actualiza_datos.py`](#revisor_relq15minactualizadoresactualiza_datospy) — 1323 líneas
+- [`Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`](#revisor_relq15minactualizadoresreorganiza_sc_cfrecpy) — 469 líneas — Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen — VERSION 15 MIN
+- [`Revisor_Relq/15min/actualizadores/ventana_chica.py`](#revisor_relq15minactualizadoresventana_chicapy) — 286 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
+- [`Revisor_Relq/15min/revisor/archivos.py`](#revisor_relq15minrevisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
+- [`Revisor_Relq/15min/revisor/cambio_hora.py`](#revisor_relq15minrevisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
+- [`Revisor_Relq/15min/revisor/embalses.py`](#revisor_relq15minrevisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
+- [`Revisor_Relq/15min/revisor/estado.py`](#revisor_relq15minrevisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
+- [`Revisor_Relq/15min/revisor/lanzamiento.py`](#revisor_relq15minrevisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
+- [`Revisor_Relq/15min/revisor/lectores.py`](#revisor_relq15minrevisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
+- [`Revisor_Relq/15min/revisor/verificaciones.py`](#revisor_relq15minrevisorverificacionespy) — 1548 líneas — Motor de las comprobaciones V4…V17 del Revisor.
+- [`Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relqhorarioreemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`](#revisor_relqhorarioactualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`](#revisor_relqhorarioactualizadoresactualiza_cuadro0py) — 1002 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`](#revisor_relqhorarioactualizadoresactualiza_data_accesspy) — 1418 líneas — Actualiza la tabla [Sobrecostos] de un Access .mdb consolidando la informacion
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`](#revisor_relqhorarioactualizadoresactualiza_energiapy) — 775 líneas — Actualizar Energia
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`](#revisor_relqhorarioactualizadoresactualiza_sc_copy) — 878 líneas — Actualiza la hoja "SC y CO" de la planilla 5_
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`](#revisor_relqhorarioactualizadoresactualiza_datospy) — 1312 líneas
+- [`Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`](#revisor_relqhorarioactualizadorescarga_retirospy) — 848 líneas — Carga Retiros_h.parquet a SQL Server
+- [`Revisor_Relq/Horario/actualizadores/Prorratear.py`](#revisor_relqhorarioactualizadoresprorratearpy) — 894 líneas — Prorratear: del Access a SQL Server
+- [`Revisor_Relq/Horario/revisor/archivos.py`](#revisor_relqhorariorevisorarchivospy) — 214 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
+- [`Revisor_Relq/Horario/revisor/estado.py`](#revisor_relqhorariorevisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
+- [`Revisor_Relq/Horario/revisor/lanzamiento.py`](#revisor_relqhorariorevisorlanzamientopy) — 254 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
+- [`Revisor_Relq/Horario/revisor/lectores.py`](#revisor_relqhorariorevisorlectorespy) — 802 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
+- [`Revisor_Relq/Horario/revisor/verificaciones.py`](#revisor_relqhorariorevisorverificacionespy) — 1663 líneas — Motor de las comprobaciones V4…V17 del Revisor.
+- [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4070 líneas — Revisor de entregables - CASO RELIQUIDACION
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3852 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Herramientas/Actualizar_desde_GitHub.py`](#herramientasactualizar_desde_githubpy) — 507 líneas — Actualizar_desde_GitHub.py
+- [`Herramientas/Comparador_Etapas.py`](#herramientascomparador_etapaspy) — 2485 líneas — Comparador_Etapas.py
+- [`Herramientas/Comparador_Tabulado.py`](#herramientascomparador_tabuladopy) — 1779 líneas — Comparador_Tabulado.py
 
 
 ---
 
-## `__comun__/archivos.py`
+## `Revisor_Relq/__comun__/archivos.py`
 
 > Reglas compartidas para descartar temporales y copias de Windows.
 >
@@ -111,7 +111,160 @@ Devuelve la entrada más reciente o ``None`` sin volver a recorrer carpetas.
 
 ---
 
-## `__comun__/comparadores.py`
+## `Revisor_Relq/__comun__/balance.py`
+
+> El balance del caso: AÑO_MES_PROCESO.
+>
+> Lo usan los dos Revisores (el horario y el de 15 minutos) para el recuadro
+> «Balance del caso», que es el de la ventana del BESS
+> (``Balance_SSCC/Balance_BESS.py``): tres casillas que se leen
+> «2026_Enero_Reliquidación Definitiva», la ruta del balance al lado y los
+> botones «Ir a este balance», «Examinar» y «Bloquear caso».
+>
+> Lo que cambia por dentro:
+>
+> * **Los procesos** son los de ``PROCESOS_FIJOS``. Para sumar uno para todos
+>   (por ejemplo «Definitivo») basta con agregarlo ahi; cada usuario puede
+>   sumar los suyos con «+ Agregar otro...».
+> * **Una carpeta por balance**, no por mes: la reliquidacion preliminar y la
+>   definitiva del mismo mes son dos casos. Se recuerdan en
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `__comun__`, `pathlib`, `shutil`, `time`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `ANO_INICIAL` | `2025` |  |
+| `MESES` | `tupla de 12 elementos: 'Enero', 'Febrero', 'Marzo', …` |  |
+| `PROCESOS_FIJOS` | `('Reliquidación Preliminar', 'Reliquidación Definitiva')` | Los que estan siempre, en los dos Revisores (Italo, 2026-12-23). |
+| `OPCION_AGREGAR_PROCESO` | `'+ Agregar otro...'` |  |
+| `CLAVE_PROCESOS` | `'procesos'` |  |
+| `CLAVE_CARPETAS` | `'carpetas_por_balance'` |  |
+| `ARCHIVO_BLOQUEO` | `'CASO_BLOQUEADO.txt'` |  |
+
+### Funciones
+
+#### `def anos_disponibles(ano_actual=None, extra=())`
+
+['2025', '2026', ...] hasta el año de hoy, mas los años de 'extra'
+(los de balances ya recordados) aunque sean de antes de ANO_INICIAL.
+
+#### `def aamm_de(ano, mes)`
+
+('2026', 'Enero') -> '2601'. '' si falta algo o no es valido.
+
+#### `def ano_mes_de(aamm)`
+
+'2601' -> ('2026', 'Enero'). ('', '') si no es un AAMM.
+
+#### `def nombre_balance(ano, mes, proceso)`
+
+'2026_Enero_Definitivo' (lo que falte no se escribe).
+
+#### `def clave_balance(aamm, proceso)`
+
+'2601_Definitivo'; solo '2601' si no hay proceso.
+
+#### `def partir_clave(clave)`
+
+'2601_Definitivo' -> ('2601', 'Definitivo'); '2601' -> ('2601', '').
+
+#### `def nombre_de_clave(clave)`
+
+'2601_Definitivo' -> '2026_Enero_Definitivo'.
+
+#### `def limpiar_proceso(texto)`
+
+El nombre de un proceso: letras, numeros, guiones y espacios simples (es
+tambien el nombre de una carpeta). '' si no queda nada.
+
+#### `def procesos_de(cfg)`
+
+Los fijos, los que agrego este usuario y los que ya tienen un balance
+guardado (asi lo anotado con un nombre que dejo de ser fijo, como el
+«Definitivo» que tuvo el de 15 min, se sigue pudiendo abrir).
+
+#### `def con_proceso_nuevo(cfg, texto)`
+
+(proceso, lista_para_guardar_o_None). La lista es None si el proceso
+ya estaba (no hay que escribir nada); proceso '' si el texto no sirve.
+
+#### `def proceso_en_el_nombre(ruta, procesos=PROCESOS_FIJOS)`
+
+El proceso que dice el nombre de la carpeta, o '' si no dice ninguno
+(o dice mas de uno). Se mira la carpeta y la de arriba: la del caso
+suele llamarse siempre «02 CASO RELIQUIDACION».
+
+#### `def carpetas_de(cfg)`
+
+#### `def carpeta_del_balance(cfg, aamm, proceso)`
+
+La carpeta de ese balance si ya tiene una y todavia existe; '' si no.
+Una carpeta anotada solo por mes (``carpetas_por_mes``, de antes de que
+hubiera proceso) sirve si su nombre dice ese proceso.
+
+#### `def carpeta_sin_proceso(cfg, aamm)`
+
+La carpeta anotada solo por mes que todavia no es de ningun balance, o
+''. No dice de que proceso es: el que llama tiene que preguntarlo. Si su
+nombre dice un proceso no se ofrece aca (ver carpeta_del_balance).
+
+#### `def misma_carpeta(a, b)`
+
+True si las dos rutas son la misma carpeta (resolviendo).
+
+#### `def balance_de_la_carpeta(cfg, ruta)`
+
+La clave del balance que ya usa esa carpeta ('2601_Preliminar'), o ''.
+
+#### `def carpetas_con(cfg, clave, ruta)`
+
+``carpetas_por_balance`` con 'ruta' anotada para 'clave'. Una carpeta
+es de un solo balance: si otro la tenia, la pierde.
+
+#### `def dir_balance(dir_config_mes, clave, crear=False)`
+
+``__config__/AAAA/MM Mes/<Proceso>`` (o la del mes si no hay proceso).
+``dir_config_mes`` es la del Revisor, que vive en ``__comun__/salidas.py``:
+la carpeta del mes no se arma a mano (ver AGENTS.md).
+
+#### `def origen_del_estado(cfg, clave, ruta)`
+
+De donde copia su estado el balance 'clave' al tomar la carpeta 'ruta':
+la clave del otro proceso del mismo mes que la tenia, el AAMM si era la del
+mes, o '' si no corresponde. Hay que llamarla ANTES de anotar la carpeta.
+
+Solo la primera vez: con el balance ya anotado no se hereda, porque si no
+«Reiniciar este balance» reviviria lo viejo al releer.
+
+#### `def heredar_estado(dir_config_mes, clave, origen, archivos)`
+
+Copia a la carpeta del balance 'clave' los archivos de estado de
+'origen' (ver origen_del_estado) que todavia no tenga. No borra ni mueve
+nada. Devuelve los nombres copiados.
+
+#### `def ruta_bloqueo(carpeta_base)`
+
+#### `def info_bloqueo(carpeta_base)`
+
+{"quien", "cuando", "motivo"} si el caso esta bloqueado; None si no
+(o si no hay carpeta).
+
+#### `def bloquear(carpeta_base, quien, motivo='')`
+
+Deja el archivo de bloqueo. Devuelve su ruta.
+
+#### `def desbloquear(carpeta_base)`
+
+Borra el archivo de bloqueo. True si habia uno.
+
+
+---
+
+## `Revisor_Relq/__comun__/comparadores.py`
 
 > Infraestructura compartida por los dos comparadores.
 >
@@ -240,7 +393,7 @@ Copia con metadatos y conserva los últimos respaldos del mismo libro.
 
 ---
 
-## `__comun__/config.py`
+## `Revisor_Relq/__comun__/config.py`
 
 > Lectura y escritura del config.json, indexado por <equipo>_<usuario>.
 >
@@ -261,7 +414,22 @@ Copia con metadatos y conserva los últimos respaldos del mismo libro.
 
 **Importa:** `__future__`, `json`, `os`, `pathlib`, `socket`
 
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `CARPETA` | `Path(__file__).resolve().parents[1] / '__config__'` | __config__ vive adentro de Revisor_Relq/ desde el 2026-12-23 (pedido de Italo). |
+| `CARPETA_ANTERIOR` | `Path(__file__).resolve().parents[2] / '__config__'` |  |
+
 ### Funciones
+
+#### `def carpeta_config(nueva=None, anterior=None) -> Path`
+
+La carpeta ``__config__`` que se usa: la de adentro de Revisor_Relq.
+
+Si todavia no existe pero esta la de antes, al lado, se usa esa: asi quien
+actualiza no pierde sus ajustes hasta que la mueva. No se mueve sola porque
+otro programa u otro usuario puede tenerla en uso.
 
 #### `def clave_equipo() -> str`
 
@@ -303,13 +471,13 @@ Agrega o actualiza claves en el bloque del equipo actual.
 
 ---
 
-## `__comun__/csv_columnas.py`
+## `Revisor_Relq/__comun__/csv_columnas.py`
 
 > Lectura de un .csv por letra de columna y fila, como si fuera una hoja.
 >
 > Nace con la versión 15 minutos: el CO de la hoja "SC y CO" de la planilla 5
 > sale de ``Reporte_CRA_15min_AAMM.csv`` y no de un Excel. Lo usan
-> ``Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py`` (para pegarlo) y el
+> ``Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`` (para pegarlo) y el
 > Revisor 15 min (V10, para compararlo), así que vive acá y no copiado en los dos.
 >
 > Devuelve lo mismo que ``excel_xml.leer_columnas_rapido``: ``{COL: {fila: valor}}``,
@@ -356,7 +524,7 @@ ceros a la izquierda se deja como número igual que haría Excel ("0038" -> 38).
 
 ---
 
-## `__comun__/excel_xml.py`
+## `Revisor_Relq/__comun__/excel_xml.py`
 
 > Lectura rápida de columnas OOXML sin abrir Excel.
 >
@@ -412,9 +580,9 @@ orden en el XML). Sirve para mirar solo los encabezados de una hoja grande.
 
 ---
 
-## `__comun__/salidas.py`
+## `Revisor_Relq/__comun__/salidas.py`
 
-> Rutas compartidas de ``00_Salidas`` y ``__config__``.
+> Rutas compartidas de ``00_Salidas``, y su forma ``AAAA/MM Mes``.
 >
 > Centraliza la conversion de AAMM a ``AAAA/MM Mes`` para que el Revisor y los
 > comparadores lean y escriban exactamente en el mismo lugar. Las carpetas planas
@@ -427,16 +595,17 @@ orden en el XML). Sirve para mirar solo los encabezados de una hoja grande.
 | Nombre | Valor | |
 |---|---|---|
 | `MESES` | `tupla de 12 elementos: 'Enero', 'Febrero', 'Marzo', …` |  |
+| `CARPETA` | `Path(__file__).resolve().parents[1] / '00_Salidas'` | Vive adentro de Revisor_Relq/. |
+| `CARPETA_ANTERIOR` | `Path(__file__).resolve().parents[2] / '00_Salidas'` |  |
 
 ### Funciones
 
-#### `def raiz_salidas(dir_script) -> Path`
+#### `def raiz_salidas(nueva=None, anterior=None) -> Path`
 
-Devuelve ``00_Salidas``, hermana de la carpeta del script.
+La carpeta ``00_Salidas`` que se usa: la de adentro de Revisor_Relq.
 
-#### `def raiz_config(dir_script) -> Path`
-
-Devuelve ``__config__``, hermana de la carpeta del script.
+Misma regla que ``config.carpeta_config``: si todavia no existe pero esta la
+de antes, al lado, se usa esa, para no partir los resultados en dos.
 
 #### `def partir_aamm(aamm) -> Optional[Tuple[str, int]]`
 
@@ -481,7 +650,7 @@ Lista las carpetas planas AAMM del formato anterior que aun existen.
 
 ---
 
-## `__comun__/texto.py`
+## `Revisor_Relq/__comun__/texto.py`
 
 > Normalización compartida de nombres del dominio y de rutas.
 >
@@ -525,7 +694,7 @@ Clave mayúscula que además equipara ``Año`` con ``Anio``.
 
 ---
 
-## `__comun__/traspaso.py`
+## `Revisor_Relq/__comun__/traspaso.py`
 
 > Contrato compartido del JSON que el Revisor pasa a los actualizadores.
 >
@@ -560,1781 +729,7 @@ Lee ``argv[1]`` o devuelve ``None`` para continuar en modo manual.
 
 ---
 
-## `Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`
-
-> ActualizaRemplazos.py
->
-> Entradas (por ahora, en la carpeta desde donde se ejecuta el script):
-> "Reemplazos forzados.xlsx"                                      Copiar del ultimo mes reliquidado y confirmar
-> "datos_reuc_reemplazos_*.xlsx"                                  descargar de la pag REUC
-> "datos_reuc_*.xlsx"                                             descargar de la pag REUC
-> "Cuadros de Pago_Balances_SEN_*_Simplificado_def.xlsb"          de PLABACOM, el más actualizado
-> "1_CUADROS_PAGO_SSCC_*.xlsm"                                    del disco T, el más actualizado
->
-> Archivo destino (se selecciona en la ventana):
-> "0_CUADROS_RELIQUIDACIÓN SSCC_*.xlsm"  -> el del mes que estamos trabajando.
->
-> El programa:
->   1. Genera el archivo de salida "Reemplazos_AAAAMMDD_SSCC.xlsx" (igual que antes).
->   2. Escribe directamente en la hoja EMPRESAS del archivo destino:
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `json`, `os`, `pandas`, `pathlib`, `queue`, `re`, `shutil`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`, `xlwings`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_CONFIG` | `Path(__file__).resolve().parents[2] / '__config__'` | CONFIG POR PC/USUARIO La carpeta de auxiliares vive en __config__/, junto al resto de los datos intermedios del sistema, y es compartida por todos los usuarios. |
-| `NOMBRE_AUXILIARES` | `'Auxiliares REUC'` |  |
-| `CARPETA_AUXILIARES` | `DIR_CONFIG / NOMBRE_AUXILIARES` |  |
-| `CARPETA_AUXILIARES_LEGADO` | `Path(__file__).parent / 'Auxiliares'` | Donde estaba antes: al lado del .py. |
-| `CONFIG_PATH` | `DIR_CONFIG / 'reemplazos_reuc.json'` |  |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | UTILIDADES TRASPASO DESDE EL REVISOR El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-| **— BÚSQUEDA EN DISCO COMPARTIDO (PLABACOM) —** | | |
-| `RAIZ_PLABACOM_DEFAULT` | `'T:\\Facturacion\\Plabacom'` |  |
-| `PATRON_BALANCES` | `'balances_sen.*simplificado.*\\.xlsb$'` | Se compara contra el nombre normalizado (minúsculas, sin tildes). |
-| **— BÚSQUEDA CONJUNTA: BALANCES SEN + 1_CUADROS_PAGO_SSCC —** | | |
-| `RAIZ_FACTURACION_DEFAULT` | `'T:\\Facturacion'` |  |
-| `NARANJO` | `'#d97706'` |  |
-| `PATRON_SSCC` | `'1_cuadros_pago_sscc.*\\.xlsm$'` |  |
-| `MESES_ES` | `lista de 12 elementos: 'enero', 'febrero', 'marzo', …` |  |
-| **— Verificación de coherencia nombre de archivo vs carpeta —** | | |
-| `MESES_ABR` | `dict de 13 claves: 'ene', 'feb', 'mar', …` |  |
-| **— DESCARGA AUTOMÁTICA DESDE REUC (playwright) —** | | |
-| `URL_REUC_EMPRESAS` | `'https://reuc.coordinador.cl/maestro_usuarios/empresas/exportar_reuc?&text_search='` |  |
-| `URL_REUC_REEMPLAZADAS` | `'https://reuc.coordinador.cl/maestro_usuarios/empresas/export_reemplazadas_data?&text_sea…` |  |
-| `PATRONES_AUXILIARES` | `('datos_reuc*.xlsx', 'Reemplazos forzados*.xlsx')` | Lo que la carpeta de auxiliares tiene que contener; sirve para saber si en la carpeta vieja quedo algo de verdad y no solo basura suelta. |
-| `SELECTORES_CORREO` | `tupla de 9 elementos: 'input[type="email"]', 'input[name*="email" i]', 'input[id*="email" i]', …` | Campos donde el acceso unificado pide el correo. |
-| `RE_CORREO` | `re.compile('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def abrir_en_explorador(ruta, es_archivo=False)`
-
-#### `def buscar_archivo(ruta, patron)`
-
-Busca por glob y devuelve el más reciente (ignora temporales ~$).
-
-#### `def extraer_fecha(texto)`
-
-Busca una fecha tipo AAAAMMDD dentro de un string.
-
-#### `def extraer_fecha_aamm(texto)`
-
-Extrae fecha AAMM.
-
-#### `def fecha_aaaammdd_a_ddmmaaaa(aaaammdd)`
-
-'20260722' -> '22-07-2026'. Si no calza el formato, devuelve tal cual.
-
-#### `def col_letra_a_num(letra)`
-
-#### `def subcarpeta_que_contiene(carpeta, *fragmentos)`
-
-Devuelve la primera subcarpeta cuyo nombre normalizado contiene TODOS
-los fragmentos dados. Tolera tildes, mayúsculas y espacios de más.
-
-#### `def meses_hacia_atras(desde=None, cantidad=36)`
-
-Genera tuplas (año, mes) desde el mes actual hacia atrás.
-
-#### `def archivos_que_matchean(carpeta, patron)`
-
-#### `def archivo_en_carpeta_resultados(carpeta_version, aamm, patron_regex, log=None)`
-
-Dentro de "<version>/Publicar/01 Resultados_AAMM_.../" busca el archivo.
-Si no lo encuentra por esa ruta, hace una búsqueda recursiva de respaldo
-dentro de la carpeta de la versión. Devuelve la ruta o None.
-
-#### `def buscar_plabacom(raiz=RAIZ_PLABACOM_DEFAULT, patron_regex=PATRON_BALANCES, meses=36, log=None)`
-
-Recorre T:\Facturacion\Plabacom\<AAAA>\<AAMM>\<02 Definitivo | 01 Preliminar>
-         \Publicar\01 Resultados_AAMM_...\<archivo>
-
-Va del mes más reciente hacia atrás. En cada mes prueba primero
-"02 Definitivo" y luego "01 Preliminar". Devuelve (ruta, descripcion) o
-(None, mensaje de error).
-
-log: callback opcional para ver el detalle del recorrido.
-
-#### `def carpeta_mes_facturacion(raiz_facturacion, y, m)`
-
-T:\Facturacion\<AAAA>\<MM Mes>   (ej: 2026\06 Junio)
-Acepta que la carpeta se llame por número, por nombre, o ambos.
-
-#### `def buscar_sscc_en_version(carpeta_version, patron_regex=PATRON_SSCC, log=None)`
-
-Dentro de "<version>/SSCC/" busca 1_CUADROS_PAGO_SSCC_*.xlsm.
-
-#### `def aamm_desde_nombre(nombre)`
-
-Intenta sacar el AAMM del nombre del archivo. Reconoce dos formatos:
-  - "..._2606_..."          -> 2606
-  - "..._jun26_..."         -> 2606
-Devuelve None si no logra determinarlo.
-
-#### `def sufijo_desde_nombre(nombre)`
-
-Devuelve 'def', 'pre' o None según el sufijo del archivo.
-
-#### `def verificar_coherencia(ruta, aamm_carpeta, version_carpeta)`
-
-Compara el nombre del archivo contra la carpeta donde está.
-Devuelve una lista de avisos (vacía si todo calza).
-
-#### `def buscar_par_mensual(raiz_facturacion=RAIZ_FACTURACION_DEFAULT, meses=36, log=None)`
-
-Busca los DOS archivos exigiendo que vengan del MISMO mes y del MISMO
-proceso (Definitivo o Preliminar):
-
-    Balances SEN : <raiz>\Plabacom\<AAAA>\<AAMM>\<version>\Publicar\01 Resultados_...
-    SSCC         : <raiz>\<AAAA>\<MM Mes>\<version>\SSCC
-
-Recorre del mes más reciente hacia atrás. En cada mes prueba Definitivo y
-después Preliminar; solo acepta la combinación si ENCUENTRA LOS DOS.
-
-Devuelve (dict, info) o (None, mensaje).
-
-#### `def carpeta_auxiliares()`
-
-Carpeta ``__config__/Auxiliares REUC``. La crea si no existe.
-
-#### `def carpeta_datos_guardada(cfg)`
-
-Carpeta de datos del config, corrigiendo la que apunta a la carpeta vieja.
-
-Esto es lo unico que se migra solo: un texto en el JSON de config. Los
-archivos los mueve la persona (ver ``avisar_legado``).
-
-#### `def pendientes_en_legado()`
-
-Archivos de auxiliares que quedaron en la carpeta vieja, al lado del .py.
-
-#### `def avisar_legado(log=print)`
-
-Avisa que hay auxiliares en la carpeta vieja, al lado del .py.
-
-No se mueve nada solo: es la misma regla que el resto de ``__config__``,
-donde la migracion la hace la persona. Pero callarse tampoco sirve, porque
-desde afuera solo se ve que "no encuentra los archivos".
-
-#### `def buscar_archivo_con_respaldo(carpeta_preferida, patron, log=print)`
-
-Busca primero en carpeta_preferida (la que eligio el usuario o quedo
-guardada en config). Si ahi no esta, cae de respaldo a Auxiliares REUC
--- que es donde SIEMPRE deberia estar-- y avisa por log cual de las
-dos uso, para que quede claro y no parezca que "no encuentra nada".
-
-#### `def correo_valido(texto)`
-
-Un correo con forma de correo. No valida que exista, solo el formato.
-
-#### `def descargar_reuc(carpeta_destino=None, log=print, timeout_login_seg=600, espera_descarga_seg=180, correo=None, al_detectar_correo=None)`
-
-Abre un navegador para que el usuario inicie sesion en REUC y, apenas
-la sesion queda confirmada, descarga los dos exports:
-  - datos_reuc_*.xlsx               (exportar_reuc)
-  - datos_reuc_reemplazos_*.xlsx    (export_reemplazadas_data)
-
-Los guarda en la carpeta de auxiliares (por defecto
-``__config__/Auxiliares REUC``, compartida por todos los usuarios).
-
-Flujo:
-  1. Espera a que el usuario termine el login (el acceso unificado
-     rebota entre dominios; solo se acepta la URL de REUC misma).
-  2. Confirma la sesion con una peticion liviana.
-  3. Descarga cada export UNA sola vez, esperando con paciencia.
-
-Correo: si viene uno recordado se escribe solo en el campo del login
-(sin pisar lo que la persona haya empezado a escribir) y el cursor queda
-en la clave. Si en cambio lo escribe ella, se avisa por
-``al_detectar_correo(correo)`` para poder recordarlo la proxima vez.
-
-Seguridad: no se guarda nada de la sesion. Cada ejecucion abre un
-navegador nuevo y sin memoria (sin perfil, sin cookies persistidas).
-La CLAVE nunca pasa por este script ni se guarda en ninguna parte: se
-escribe directamente en la pagina real de REUC, dentro del navegador.
-Lo unico que se recuerda es el correo.
-
-Devuelve un dict {"reuc": Path, "reemplazos": Path}.
-
-#### `def ultima_fila(sheet, col_letra, desde)`
-
-Última fila con contenido en una columna (considera fórmulas).
-
-#### `def procesar_datos(carpeta_datos, archivo_cuadros, archivo_xlsb=None, archivo_xlsm=None, log=print)`
-
-Devuelve un dict con los DataFrames que se usan tanto para el archivo
-de salida como para escribir en el archivo destino.
-
-archivo_xlsb / archivo_xlsm: rutas explícitas (disco compartido). Si vienen
-en None, se buscan en la carpeta de datos como respaldo.
-
-#### `def carpeta_reemplazos_reuc(ruta_destino)`
-
-Dos niveles por encima de la carpeta del "0_CUADROS_RELIQUIDACION":
-
-    ...\SSCC\02 CASO RELIQUIDACION\00 Entregables\0_CUADROS_...xlsm
-         ^-- aca se crea "Reemplazos REUC"
-
-O sea: <carpeta del archivo>.parents[2] / "Reemplazos REUC".
-
-#### `def respaldar_fuentes(datos, carpeta, log=print)`
-
-Copia a "Reemplazos REUC" los archivos que se usaron para armar el
-resultado, para que quede todo junto y trazable. Si ya existen, se
-reemplazan.
-
-#### `def generar_archivo_salida(datos, carpeta_salida, log=print)`
-
-#### `def escribir_en_destino(ruta_destino, datos, log=print, dejar_abierto=True)`
-
-Hoja EMPRESAS del archivo destino:
-  B:C -> EMPRESA / RUT           (desde df_salida)
-  H:I -> Reemplazada / Reemplazante  (reemplazos válidos + forzados)
-Fila 1 = encabezado en ambos bloques. Se limpia el contenido antes de pegar,
-manteniendo el formato de las celdas.
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/Revisor_Reliquidacion.py`
-
-> Revisor de entregables - CASO RELIQUIDACION
-> Ventana que replica la estructura de carpetas de "02 CASO RELIQUIDACION" y permite:
->
->   * ACTUALIZAR  -> ubica todos los archivos, compara copias contra su maestro por
->                    fecha y hora de modificacion (pinta AMARILLO las copias
->                    desactualizadas, ROJO lo que falta) y revisa la vigencia de
->                    las verificaciones de valores.
->   * VERIFICAR   -> boton por archivo que compara sumas de sobrecostos entre
->                    archivos (.xlsm / .mdb) y deja registrada la verificacion
->                    con su fecha y las fechas de modificacion de sus dependencias.
->
-> Requisitos:  pip install xlwings openpyxl pyodbc
-> Para .mdb se necesita el "Microsoft Access Driver (*.mdb, *.accdb)" con la misma
-> arquitectura (32/64 bits) que el Python que ejecuta el script.
-
-**Importa:** `csv`, `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `shutil`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_RAIZ_CODIGO` | `Path(__file__).resolve().parent.parent` |  |
-| `TOLERANCIA` | `1.0` |  |
-| `UMBRAL_DESCUADRE_CPRT` | `1000.0` | Residuo maximo aceptado en el descuadre del cuadro de pago (CPRT!I3). |
-| `TOL_SOBRECOSTO_FILA` | `1.0` | Diferencia maxima aceptada en UNA fila al recalcular el sobrecosto desde sus componentes. |
-| `TOL_PAGO_EMPRESA` | `150.0` | Diferencia maxima aceptada al comparar el pago por empresa y concepto entre la planilla 1 y la 9 (o la 4). |
-| `TOTALES_PRORRATA` | `(1.0, 100.0)` | Las filas de prorrata suman el 100%, escrito como 1 o como 100 segun la planilla. |
-| `TOL_PRORRATA` | `0.0001` |  |
-| `TOL_PRORRATA_SUMA` | `0.0001` | Diferencia maxima al comparar la suma por suministrador de la prorrata de una planilla contra el Prorrata_Retiros. |
-| `RE_UNIDAD_CENTRAL` | `re.compile('-\\d+\\s*$')` | Una central que termina en "-numero" es una unidad, y las unidades son lo que tienen los embalses. |
-| `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Actualiza_SC_CO.py. |
-| `VALORES` | `dict de 56 claves: 'TOTAL_SSCC', 'TOTAL_CO', 'TOTAL_CCA', …` |  |
-| `VERIFICADORES` | `dict de 14 claves: 'V8', 'V9', 'V10', …` |  |
-| `XL` | `('.xlsm', '.xlsx', '.xlsb')` |  |
-| `DB` | `('.mdb', '.accdb')` |  |
-| `DD` | `('Detalles diarios', 'Detalle diario', 'Detalle diarios', 'Detalles diario')` | La carpeta de detalles se llama distinto segun el modulo ("Detalles diarios" en Sobrecostos, "Detalle diario" en CO y CCA). |
-| `NODOS` | `lista de 36 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
-| `NODO_POR_ID` | `{n['id']: n for n in NODOS}` |  |
-| `ACTUALIZADORES` | `dict de 10 claves: 'a_calc_sscc_01', 'a_3_p9', 'a_retiros_parq', …` | Botón "Actualizar data": qué script lanza cada archivo maestro Solo va en los MAESTROS, que son los que el usuario edita. |
-| `CLAVES_TRASPASO` | `dict de 16 claves: 'a_sscc_desempeno', 'a_cons_tab', 'a_prorrata', …` | Traduccion de los id del arbol a las claves del JSON de traspaso, que son las que esperan los actualizadores. |
-| `ARCHIVO_TRASPASO` | `'_traspaso_actualizador.json'` |  |
-| `TRASPASO_VERSION` | `_traspaso.VERSION_ACTUAL` |  |
-| `ACCIONES_INTERNAS` | `{'a_0_cuadros': [('Exportar CPRT', '_exportar_cprt')]}` | Acciones que corren DENTRO del revisor, sin lanzar otro proceso. |
-| `C_OK` | `'#1a7f1a'` | colores |
-| `C_FALTA` | `'#c00000'` |  |
-| `C_AMARILLO` | `'#ffe600'` |  |
-| `C_VENCIDA` | `'#ff9900'` |  |
-| `C_GRIS` | `'#777777'` |  |
-| `C_NEUTRO` | `'SystemButtonFace'` |  |
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `DIR_RAIZ` | `DIR_SCRIPT.parent` |  |
-| `CONFIG_PATH` | `DIR_RAIZ / '__config__' / 'config.json'` |  |
-| `DIR_CONFIG` | `DIR_RAIZ / '__config__'` |  |
-| `DIR_SALIDAS` | `DIR_RAIZ / '00_Salidas'` |  |
-| `CACHE` | `CacheValores()` |  |
-| `ESTADO` | `Estado()` |  |
-| `C_LOG_MALO` | `'#c00000'` | Coloreado del log y del detalle Los mensajes ya vienen rotulados: ">>" es fallo, "OK" es bien, "?" es sin datos y ".." es "trabajando". |
-| `C_LOG_DUDA` | `'#b45309'` |  |
-| `C_LOG_BIEN` | `'#1d6b1d'` |  |
-| `_PALABRAS_MALO` | `tupla de 13 elementos: 'FALTA ', 'FALTA EL ARCHIVO', 'NO CUADRA', …` | Palabras que pintan la linea sin importar el bloque en que caiga. |
-| `_PALABRAS_DUDA` | `tupla de 10 elementos: 'OJO', 'AMARILLO', 'ADVERTENCIA', …` | Ojo: aca NO van "omitidas" ni "descartadas". |
-| `HOJA_CPRT` | `'CPRT'` | Exportar el CPRT a csv El cuadro cero trae en su hoja "CPRT" el cuadro de pago ya armado. |
-| `CPRT_FILAS_META` | `5` |  |
-| `CPRT_FILA_ENCABEZADO` | `6` |  |
-| `CPRT_N_CAMPOS` | `7` | El csv lleva 7 campos: A:F mas UNA columna de monto. |
-| `CPRT_COL_MONTO` | `8` |  |
-| `CPRT_ROTULO_DESDE_G` | `True` | El ROTULO de esa columna se sigue tomando de la G, o sea que el encabezado dice "Monto" y no "Monto retenido". |
-| `CPRT_CODIF` | `'cp1252'` |  |
-| `UMBRAL_PAR_SEGURO` | `100.0` | El cuadro de pagos: la matriz y la tabla dinamica CuadroPago arma en 01.SSCC_Recurso_Tecnico una matriz cruzada: N8 = "Pagan" O8:..8 = las empresas que RECIBEN N9:N.. |
-
-### Clases
-
-#### `class Estado(_Estado)`
-
-Compatibilidad histórica con las dependencias del punto de entrada.
-
-- `def __init__(self)`
-
-#### `class CacheValores(_CacheValores)`
-
-Compatibilidad histórica con las dependencias del punto de entrada.
-
-- `def __init__(self)`
-
-#### `class Revisor`
-
-- `def __init__(self, root)`
-- `def log(self, msg='')`
-- `def examinar(self)`
-- `def actualizar(self, motivo=None, solo_ids=None)` — Relee la carpeta: reubica los archivos, repinta fechas y recalcula la vigencia de las verificaciones.
-- `def estado_verificador(self, vid, _visitados=None)` — OK | VENCIDA | NO CUADRA | NO SE PUDO | SIN VERIFICAR.
-- `def configurar_valores(self)` — Ventana para indicar donde esta cada valor, sin editar el codigo.
-- `def ir_a_mes(self)` — Lleva TODA la ventana al mes escrito: cambia la carpeta del caso a la que se usó ese mes, recarga el árbol y su estado…
-- `def reiniciar_mes(self)` — Borra el estado y los valores guardados de un mes, para partir limpio.
-- `def ver_detalle_verificacion(self, vid)` — Totales, comprobaciones y bitácora de la última corrida.
-- `def ver_estado_mes(self)` — Abre el estado guardado del AAMM escrito en el cuadro.
-- `def verificar(self, vid)`
-- `def verificar_todo(self)`
-
-### Funciones
-
-#### `def dir_mes(aamm, crear=False)`
-
-00_Salidas/AAAA/MM Mes, hermana de Revisor_Relq.
-
-La logica vive en __comun__/salidas.py porque los comparadores tienen que armar
-exactamente la misma ruta; si se separan, uno lee donde el otro no escribe.
-
-#### `def dir_config_mes(aamm, crear=False)`
-
-__config__/AAAA/MM Mes para estado, cache y traspasos internos.
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_valores_cfg()`
-
-La ubicacion de los valores es estructural, no por usuario: va en la
-clave compartida '_valores' de config.json.
-
-#### `def guardar_valores_cfg(clave, campos)`
-
-#### `def aplicar_valores_cfg()`
-
-#### `def abrir_en_explorador(ruta, es_archivo=False)`
-
-#### `def detectar_aamm(rutas, diarios)`
-
-Deduce el AAMM reliquidado. Primero del sufijo _AAMM_ de los nombres de
-archivo (se queda con el mas repetido); si no, de las fechas AAAAMMDD de
-los detalles diarios. Devuelve (aamm, motivo) o (None, motivo).
-
-#### `def firma_verificador(vid)`
-
-Huella corta y estable de COMO esta definida una verificacion.
-
-Existe para que un resultado guardado con una definicion vieja no se muestre
-nunca como si fuera del chequeo actual. Si se cambian las hojas, columnas,
-filas o comprobaciones de un verificador, la huella cambia y el registro
-anterior se descarta en vez de quedar mostrando datos de rangos que ya no se
-leen (por ejemplo columnas que ni existen en la definicion nueva).
-
-#### `def partir_signo(clave)`
-
-En las listas de comprobaciones una clave puede llevar '-' delante para
-entrar con signo cambiado.  '-P4_L6' -> ('P4_L6', -1.0)
-
-#### `def huella_spec(spec)`
-
-Firma de QUE se lee de un archivo. Si cambia la hoja, la celda, la
-columna o el filtro, la huella cambia y el cache no aplica.
-
-#### `def leer_estado_mes(aamm)`
-
-Lee el estado de cualquier mes sin tocar el estado en uso.
-
-#### `def configurar_tags_log(widget)`
-
-Deja el widget listo para recibir lineas con color.
-
-#### `def clasificar_linea(linea, bloque=None)`
-
-(tag, bloque_nuevo) para una linea del log.
-
-bloque recuerda si venimos de un ">>" o de un "OK", para que las lineas
-indentadas que siguen hereden el color. Devolver el bloque permite pintar
-de a una linea (log en vivo) o una lista entera (ventana de detalle).
-
-#### `def insertar_con_color(widget, lineas, bloque=None)`
-
-Inserta lineas ya coloreadas. Devuelve el bloque en que quedo.
-
-#### `def exportar_cprt(ruta_xlsm, ruta_csv, log)`
-
-Escribe el csv del CPRT. Devuelve (n_filas_datos, n_con_retencion).
-
-#### `def columnas_de_fila(ruta, hoja, fila, log)`
-
-Letras de las columnas que tienen algo en esa fila, en orden.
-
-Existe para no poner un tope fijo de columnas. La matriz del cuadro de pagos
-tiene una columna por cada empresa que RECIBE, y eso cambia todos los meses:
-con un tope escrito a mano, el mes que se pase se pierden receptores en
-silencio y las verificaciones reportan faltantes que en realidad estan ahi.
-
-#### `def leer_matriz_pago(ruta, hoja, log, fila_enc=8, col_ini='N')`
-
-Lee la matriz cruzada. Devuelve dict con:
-    pagan     : {nombre: fila}
-    reciben   : {nombre: columna}
-    montos    : {(pagador, receptor): monto}
-    ultima_fila / ultima_col  (numero de columna)
-o None si no se pudo leer.
-
-Se descartan la fila y la columna de totales: CuadroPago escribe un "Total"
-al final de cada lado, y esos no son pares de pago.
-
-#### `def leer_nombre_definido(ruta, nombre)`
-
-El rango al que apunta un nombre definido, tal como esta guardado.
-Puede venir en A1 ($N$8:$T$89) o en R1C1 localizado (F8C14:F84C22).
-
-#### `def celdas_de_rango(texto)`
-
-(fila_fin, col_fin) del final de un rango, sea A1 o R1C1 localizado.
-Devuelve None si no se entiende.
-
-#### `def plan_traer_maestro(nodo, ruta_copia, ruta_maestro, diarios_copia, diarios_maestro, carpeta_copia)`
-
-Arma la lista de operaciones, sin tocar el disco.
-
-Devuelve (acciones, avisos). Cada accion es
-    ("copiar"|"reemplazar"|"borrar", origen_o_None, destino, etiqueta)
-
-Se separa del ejecutor a proposito: asi se puede mostrar al usuario exactamente
-que se va a hacer ANTES de hacerlo, y se puede probar sin borrar nada.
-
-#### `def ids_de_verificacion(vid)`
-
-Nodos del arbol que un verificador necesita leer.
-
-Se usa para releer del disco SOLO lo que hace falta antes de verificar. La
-lectura completa recorre todas las carpetas de diarios, que en un disco de
-red es lo que se lleva el tiempo, y para verificar un archivo no aporta nada.
-
-Se juntan de todos lados para no dejar ninguno afuera: el archivo propio, los
-"depende", los archivos que nombra cada comprobacion (incluidos los anidados
-en referencia/lado_a/lado_b) y los de los VALORES que use.
-
-#### `def ids_de_verificaciones(vids)`
-
-Union de los nodos que necesitan varios verificadores, con sus previas.
-
-#### `def ultimo_significativo(datos, columna)`
-
-(fila, valor) del ultimo dato util de una columna, omitiendo vacios,
-ceros y errores. (None, None) si no hay ninguno.
-
-#### `def leer_valor_por_etiqueta(ruta, hoja, col_etiqueta, texto, col_valor, fila_inicio, log)`
-
-Busca la fila cuya col_etiqueta diga `texto` y devuelve el numero que hay
-en col_valor de esa misma fila. Sirve para tablas que cambian de largo: no
-importa en que fila quede el "Total general", se lo busca por el rotulo.
-Si aparece mas de una vez se usa la ULTIMA.
-
-#### `def leer_valor_excel(ruta, hoja, celda, log)`
-
-Lee una celda o la suma de un rango. Tres caminos, del mas rapido al mas
-lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
-
-#### `def obtener_hojas(ruta)`
-
-#### `def listar_hojas(ruta, log)`
-
-#### `def conexion_mdb(ruta)`
-
-#### `def listar_tablas_mdb(ruta, log)`
-
-#### `def obtener_tablas_columnas(ruta)`
-
-#### `def desglose_por_tipo(ruta, tabla, columna, columna_tipo, where, log)`
-
-#### `def leer_valor_mdb(ruta, tabla, columna, where, log)`
-
-#### `def obtener_valor(clave, rutas, log, usar_cache=True)`
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`
-
-> Actualiza el Access de la planilla 9
-> (Ocupar_este_para_Reliquidacion_AAMM_*.mdb)
-> Reemplaza a "para ricardo.py" + archivo_de_configuracion.yaml.
->
-> Actualiza DOS tablas:
->
->   Sobrecostos      (Clave Año_Mes, Tipo_sobrecosto, Central, Hora Mensual,
->                     Sobrecosto), desde cuatro bloques de las planillas 3, 5 y 6
->   Central_Empresa  (Central, Empresa), desde tres hojas de propietarios
->
-> DE DONDE SALE CADA DATO  —  replicado del script original
-> Sobrecostos (4 bloques de 5 columnas cada uno):
->
->  | Fuente   | Archivo | Hoja                        | Cols    | Datos desde |
->  |----------|---------|-----------------------------|---------|-------------|
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| **— motor de Access, reutilizado —** | | |
-| `_AYUDA` | `f'Los dos archivos tienen que estar en la misma carpeta y ser de la\nmisma versión. Copia…` |  |
-| `_NECESITA` | `conjunto de 5 elementos: 'fuentes_externas', 'filtro_por_valores', 'borrar_todo', …` | Las cuatro hacen falta: borrar_todo para vaciar la tabla, cols_no_cero para el filtro de Central != 0, y las otras dos para pasar fuentes propias. |
-| `_TIENE` | `set(getattr(_ADA, 'CAPACIDADES', ()))` |  |
-| **— CONFIGURACION —** | | |
-| `TABLA_SOB` | `'Sobrecostos'` |  |
-| `TABLA_CE` | `'Central_Empresa'` |  |
-| `IDX_CLAVE` | `0` | Indices DENTRO del bloque de 5 columnas (0-based), segun el orden de la tabla: 0 Clave Año_Mes \| 1 Tipo_sobrecosto \| 2 Central \| 3 Hora Mensual \| 4 Sobrecosto |
-| `IDX_CENTRAL` | `2` |  |
-| `IDX_MONTO` | `4` |  |
-| `RE_AAMM` | `re.compile('[_\\s](\\d{4})[_\\s]*[Rr]\\d')` | La Clave Año_Mes viene MAL desde el origen: siempre trae 23xx aunque el mes sea otro (2405 llega como 2305). |
-| `ENCABEZADOS_ESPERADOS` | `('clave', 'tipo', 'central', 'hora', 'pago')` | Encabezados que se esperan, solo para avisar si el archivo cambio. |
-| `PLANILLAS` | `dict de 3 claves: 'p3', 'p5', 'p6', …` | Todo se organiza POR PLANILLA: una casilla por planilla, y al marcarla se actualizan sus bloques de Sobrecostos Y sus propietarios. |
-| `ORDEN_PL` | `['p3', 'p5', 'p6']` |  |
-| `CARPETA_P9` | `'04 Planilla 9'` |  |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def aamm_de_nombre(ruta)`
-
-El AAMM del nombre de un archivo: '..._2502_R01P.xlsm' -> 2502.
-None si no se puede sacar.
-
-#### `def detectar_aamm(rutas, log)`
-
-El AAMM comun a los archivos. Si no coinciden entre si, lo dice: son
-archivos de meses distintos y eso es un problema en si mismo.
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def abrir_en_explorador(ruta, es_archivo=False)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def leer_propietarios(ruta, cfg, log)`
-
-(Central, Empresa) de una hoja de propietarios, SIN abrir Excel.
-
-El largo lo manda la columna de la CENTRAL: se corta en su primera celda
-vacia aunque la de empresa siga con datos. En CONSUMOS_PROPIOS las dos
-columnas no son contiguas (B y H) y HAY centrales sin propietario, que se
-conservan con la empresa en None.
-
-#### `def revisar_encabezados(ruta, cfg, log)`
-
-Lee la fila de encabezado del bloque y avisa si no se parece a lo
-esperado. No corta el proceso: los datos se leen por POSICION, asi que un
-encabezado distinto no rompe nada, pero conviene saberlo.
-
-#### `def cargar_central_empresa(ruta_mdb, filas, solo_lectura, log)`
-
-Vacia Central_Empresa y carga UNA fila por central.
-
-filas: lista de (central, empresa, origen). El origen es solo para poder
-decir de que planilla vino cada una cuando hay conflicto.
-Devuelve (ok, n_insertadas, n_sin_dueno).
-
-Transaccion unica: si algo falla, se revierte y la tabla queda como estaba.
-Las centrales SIN propietario se cargan igual, con la empresa en NULL: son
-datos validos. El Revisor comprueba despues si alguna de esas tiene plata.
-
-#### `def columnas_tabla_de(cur, tabla)`
-
-Nombres de columna de una tabla cualquiera del Access.
-
-#### `def guardar_excel_dump(ruta_mdb, tabla, encabezados, filas, log)`
-
-Guarda en un Excel lo que se cargo, al lado del .mdb.
-
-Es el equivalente del df_ricardo_salida.xlsx del script viejo, pero con el
-nombre de la tabla y del mes, y junto al Access en vez del directorio de
-trabajo del momento.
-
-#### `def ejecutar(rutas, seleccion, solo_lectura, guardar_dump, log, progreso, aamm=None)`
-
-seleccion: lista de planillas ('p3','p5','p6'). Por cada una se cargan sus
-bloques de Sobrecostos Y sus propietarios.
-
-aamm: el mes que se escribe en la Clave Año_Mes de TODAS las filas. Si no
-viene, se saca del nombre de los archivos. Nunca se usa el valor del origen,
-que viene mal (siempre 23xx).
-
-Devuelve (ok, resumen).
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/actualizadores/Actualiza_Cuadro0.py`
-
-> Actualiza Cuadro 0   (0_CUADROS_RELIQUIDACION SSCC)
-> ALCANCE: deja los DATOS y las FORMULAS al dia, nada mas.
->     - pega la tabla del 1_CUADROS
->     - la tasa de O2, si se le da una
->     - reescribe las listas de empresas (K de la hoja #3, I de 01.SSCC)
->     - estira o corta las formulas de L:P, R:U, A:G y J:K
-> NO llama a Cuadro de pagos, NO llama a Actualiza Rango y NO refresca la tabla
-> dinamica de CPRT: eso se hace a mano en Excel despues de correr esto. La
-> dinamica cuelga de una Power Query ("Consulta - TEE") que depende de un libro
-> externo, y automatizarla escondia los errores en vez de resolverlos.
->
-> ES EL ARCHIVO QUE SE VA A PAGO, asi que cada paso queda escrito en el log con
-> lo que habia antes y lo que quedo despues.
->
-> COMO ESTA ARMADO EL LIBRO  (lo que hay que entender antes de tocar nada)
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| **— Hojas y celdas —** | | |
-| `IDX_HOJA_3` | `2` |  |
-| `HOJA_SSCC` | `'01.SSCC_Recurso_Técnico'` |  |
-| `HOJA_ORIGEN_CUADRO1` | `'01.SSCC_Recurso_Técnico'` |  |
-| `CELDA_TASA` | `'O2'` |  |
-| `ORIGEN_TABLA` | `('I', 'K')` | Tabla que se pega del 1_CUADROS: I9:K de su hoja -> A5:C de la hoja #3 |
-| `ORIGEN_TABLA_FILA` | `9` |  |
-| `DESTINO_TABLA` | `('A', 'C')` |  |
-| `DESTINO_TABLA_FILA` | `5` |  |
-| `BLOQUES_TABLA` | `[('D', 'D')]` | La D de la hoja #3 es una formula que acompaña a la tabla A:C: D5 = B5 + C5 (el neto por empresa: lo que paga mas lo que recibe) O sea que su largo lo manda la TABLA PEGADA, no la lista K. |
-| `FILA_K` | `5` | --- Formulas que se escriben ---------------------------------------------- IMPORTANTE: por COM las formulas se escriben en INGLES y con COMA como separador, aunque en pantalla se vean en espanol con… |
-| `FORMULA_K` | `'=LET(x,UNIQUE(VSTACK(F{f}:F{tope},A{f}:A{tope})),FILTER(x,(x<>0)*(x<>"")))'` |  |
-| `TOPE_K` | `1000` |  |
-| `FILA_I` | `9` |  |
-| `FORMULA_I` | `'=LET(x,UNIQUE(C{f}:C{tope}),FILTER(x,(x<>0)*(x<>"")))'` |  |
-| `TOPE_I` | `4345` |  |
-| `BLOQUES` | `lista de 3 elementos: ('#3', 5, [('L', 'P'), ('R', 'U')], 'K'), ('SSCC', 9, [('A', 'G')], 'K'), ('SSCC', 9, [('J', 'K')], 'I'), …` | --- Bloques de formulas que hay que estirar o cortar ---------------------- (hoja, primera_fila, [(col_ini, col_fin), ...], que define el largo) "K" -> tantas filas como empresas haya en K de la hoja… |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_tasa_guardada(cfg, aamm)`
-
-(valor, fecha) de la tasa guardada para ese mes, o (None, None).
-
-Se guarda POR MES a proposito: la tasa es del periodo. Guardada suelta, el
-mes siguiente arrastraria la del anterior sin que se note.
-
-#### `def guardar_tasa(aamm, valor)`
-
-#### `def abrir_en_explorador(ruta, es_archivo=False)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def buscar_hoja(wb, nombre)`
-
-Busca la hoja tolerando tildes y mayusculas.
-
-#### `def col_num(letra)`
-
-#### `def ultima_fila(sh, col, desde=1)`
-
-Ultima fila con ALGO en la columna, mirando de abajo hacia arriba.
-Cuenta las cadenas vacias como contenido: para el desbordamiento un "" es
-tan estorbo como un numero.
-
-#### `def recalcular(app, log, motivo)`
-
-Recalcula UNA vez y dice cuanto tardo.
-
-El libro se queda en calculo MANUAL de punta a punta. Con automatico, cada
-AutoFill dispara un recalculo completo, y las formulas de aca son caras: L5
-es =SUMIF(A:A,K5,D:D), un SUMIF de COLUMNA ENTERA repetido por cada empresa,
-y J9/K9 evaluan su SUMIF dos veces (una en la condicion y otra en el
-resultado). Recalcular cuatro veces a proposito, en vez de una por cada
-escritura, es la diferencia entre segundos y minutos.
-
-Se cronometra y queda en el log: si algun mes se pone lento, se ve donde.
-
-#### `def fmt_tiempo(seg)`
-
-#### `def paso_pegar_tabla(sh1, sh3, log)`
-
-I9:K del cuadro 1 -> A5:C de la hoja #3. Solo valores.
-
-#### `def paso_tasa(sh3, valor, log)`
-
-#### `def paso_formula_desbordada(sh, celda, formula, col, fila, log, etiqueta)`
-
-Limpia la columna y escribe la formula. Devuelve la ultima fila ocupada.
-
-Limpiar PRIMERO es obligatorio: cualquier celda no vacia debajo hace que la
-formula desbordada tire #DESBORDAMIENTO, y al reliquidar el archivo llega
-con los datos del mes anterior.
-
-#### `def paso_estirar(sh, fila_ini, bloques, hasta, log)`
-
-Deja las formulas de esos bloques cubriendo exactamente hasta 'hasta'.
-
-#### `def paso_validar_signos(sh, log)`
-
-AVISO, no corta. Comprueba lo mismo que valida CuadroPago antes de armar
-la matriz: en la tabla I:K, todo numero de la columna J (paga) tiene que ser
-NEGATIVO y todo numero de la K (recibe) POSITIVO.
-
-Se avisa aca porque CuadroPago ATRAPA su propio error: muestra un MsgBox y
-sale con Exit Sub sin escribir la matriz. Corriendola a mano se ve el cartel,
-pero conviene saber de antemano si va a fallar. Devuelve True si esta OK.
-
-#### `def ejecutar(rutas, op, log, progreso)`
-
-Corre la secuencia completa. Lo unico opcional es la tasa, porque puede
-llegar al final del mes, y guardar.
-
-op: {"tasa": float o None para no tocarla, "guardar": bool}
-Devuelve (ok, resumen).
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`
-
-> Actualiza la tabla [Sobrecostos] de un Access .mdb consolidando la informacion
-> de tres archivos Excel con macros (.xlsm).
->
-> Estructura de carpetas esperada:
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `decimal`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `FUENTES` | `dict de 3 claves: 'SSCC', 'CO', 'CCA', …` | base: de donde cuelga la "carpeta" de cada fuente. |
-| `ORDEN_FUENTES` | `['SSCC', 'CO', 'CCA']` |  |
-| `CAPACIDADES` | `frozenset({'fuentes_externas', 'filtro_por_valores', 'borrar_todo', 'cols_no_cero', 'forz…` | Capacidades que este modulo le ofrece a quien lo importe (Actualiza_Energia.py). |
-| `TABLA_ACCESS` | `'Sobrecostos'` |  |
-| `COLUMNAS_ESPERADAS` | `['Clave Año_Mes', 'Tipo_sobrecosto', 'Central', 'Hora Mensual', 'Sobrecosto']` |  |
-| `CONFIG_PATH` | `Path(__file__).resolve().parent.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, que viven un nivel arriba (en scripts/, junto al Revisor). |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | TRASPASO DESDE EL REVISOR El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-| `NS_XL` | `_excel_xml.NS_XL` | Lectura rapida: el .xlsx/.xlsm como ZIP, sin abrir Excel Las planillas son pesadas y aca solo hay que LEERLAS. |
-| `NS_REL` | `_excel_xml.NS_REL` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_traspaso(argv)`
-
-**— UTILIDADES —**
-
-#### `def abrir_en_explorador(ruta, es_archivo=False)`
-
-#### `def buscar_carpeta(base, nombre)`
-
-Busca una subcarpeta comparando nombres normalizados (tildes/mayusculas).
-
-#### `def buscar_archivo(carpeta, patron_regex, extensiones=('.xlsm', '.xlsx', '.xlsb'))`
-
-Archivo mas reciente cuyo nombre normalizado calza con el patron.
-
-#### `def col_letra(n)`
-
-4 -> "D".  Al reves de col_letra_a_num.
-
-#### `def col_letra_a_num(letra)`
-
-#### `def fmt_tiempo(seg)`
-
-#### `def es_vacio(v)`
-
-#### `def es_cero(v)`
-
-**— LECTURA DE EXCEL (xlwings, solo lectura) —**
-
-#### `def buscar_hoja(wb, nombre)`
-
-#### `def ultima_fila(sheet, col_num, desde)`
-
-Ultima fila con contenido en una columna, usando .formula (capta formulas).
-
-#### `def leer_bloque(sheet, f1, c1, f2, c2)`
-
-Devuelve siempre una lista de filas (listas).
-
-#### `def leer_matriz_rapida(ruta, cfg, log)`
-
-La matriz de la fuente leyendo el ZIP, sin Excel. None si no se pudo.
-
-#### `def leer_fuente(app, ruta_xlsm, cfg, log)`
-
-La matriz de 5 columnas de una fuente, ya filtrada.
-
-Primero intenta el lector rapido (ZIP + XML, sin Excel). Si el archivo no es
-un .xlsx/.xlsm o algo falla, cae a xlwings.
-
-`app` puede ser una instancia de xlwings, None, o una FUNCION que la crea al
-llamarla. Lo ultimo es lo que usa proceso(): asi Excel se abre solo si de
-verdad hace falta, que con planillas normales no pasa nunca.
-
-#### `def driver_access()`
-
-El nombre del driver ODBC de Access. Lanza con un mensaje util si no hay.
-
-El mensaje LISTA los drivers que pyodbc si ve, y dice que Python se esta
-usando. Sin eso no se puede distinguir entre "no hay ningun driver ODBC"
-(instalacion rota o pyodbc mal), "hay drivers pero ninguno de Access"
-(falta el Access Database Engine) y "hay uno de Access pero de otra
-arquitectura" (Office de 32 bits con Python de 64).
-
-Tambien importa cuando el mismo script funciono antes en el mismo PC: casi
-siempre significa que se lanzo con OTRO Python (otra instalacion, otro
-entorno virtual, o pythonw vs python), y por eso se muestra el ejecutable.
-
-#### `def conectar_access(ruta_mdb)`
-
-#### `def columnas_tabla(cur)`
-
-Devuelve [(nombre, tipo_python)] de la tabla, en orden.
-
-#### `def mapear_columnas(cols_tabla, log)`
-
-Elige las 5 columnas destino: por nombre si calzan, si no las 5 primeras.
-
-#### `def a_numero(valor)`
-
-Convierte a int/float lo que venga (numero, o texto con formato chileno/ingles).
-Devuelve None si no se puede.
-
-#### `def clave_a_numero(valor)`
-
-La columna 'Clave Año_Mes' SIEMPRE se entrega como numero (AAAAMM).
-Acepta 202506, '202506', '2025-06', '06/2025', ' 202.506 ' o una fecha.
-
-#### `def coercionar(valor, tipo)`
-
-Adapta el valor leido de Excel al tipo de la columna en Access.
-
-#### `def coercionar_clave(valor, tipo)`
-
-Igual que coercionar pero forzando la clave a numero, sea cual sea el tipo destino.
-
-#### `def armar_lote(filas, destino, log)`
-
-Convierte las filas leidas a los tipos del Access. La columna 1 (clave) va a numero.
-Devuelve (lote, excluidas).
-
-#### `def clave_tipo(t)`
-
-Clave homogenea para comparar tipos entre el Access y los Excel.
-
-#### `def estado_access(cur, col_tipo, col_valor, con_suma=True)`
-
-{clave_tipo: {'n': filas, 'suma': monto o None}} agrupado por Tipo_sobrecosto.
-
-#### `def fmt_int(n, signo=False)`
-
-#### `def fmt_monto(v, signo=False)`
-
-#### `def resumen_cambios(antes, despues, log, proyectado=False)`
-
-Detalle de diferencias por tipo y total, antes vs despues (o proyectado).
-
-#### `def proceso(ruta_mdb, archivos, seleccion, solo_lectura, log, progreso, fuentes=None, borrar_todo=False)`
-
-archivos: {clave: ruta_xlsm}; seleccion: lista de claves a actualizar.
-
-fuentes: diccionario de configuracion de las fuentes. Por omision el FUENTES
-de este modulo (SSCC/CO/CCA); Actualiza_Energia.py y Actualiza_Access_P9.py
-pasan el suyo para reusar todo este motor de Access sin duplicarlo.
-
-borrar_todo: vaciar la tabla entera en vez de borrar solo los
-Tipo_sobrecosto que vienen en los Excel. Lo usa el .mdb de la planilla 9,
-que se arma COMPLETO desde sus fuentes; ahi el borrado por tipo dejaria
-filas viejas si un tipo desaparece del origen. El vaciado ocurre UNA sola
-vez, antes de insertar (ver ya_vaciada mas abajo).
-
-Si se agrega un parametro nuevo aca, hay que sumarlo tambien a CAPACIDADES,
-o los scripts que lo usen se caen con un TypeError en vez de decir "copia el
-archivo actualizado".
-
-**— VENTANA —**
-
-#### `def actualizar_color_label(lbl, valor, es_archivo=False)`
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/actualizadores/Actualiza_Energia.py`
-
-> Actualizar Energia
-> Actualiza los dos entregables de "01.a Sobrecostos de Energia" a partir del
-> "02 Consolidado_Tabulado", hoja "Sobrecostos":
->
->   1) 03b ENTRADA_SOB_AAMM_*.mdb   (tabla [Sobrecostos] del Access)
->   2) Consolidado_AAMM_*.xlsm      (hoja "Sobrecostos")
->
-> En los dos casos se toman SOLO las filas cuyo Tipo sobrecosto es SCMT o SCPC,
-> que es justo lo que el revisor comprueba en V5 y V6.
->
-> El motor de Access se reutiliza de Actualiza_Data_Access.py en vez de
-> copiarlo: es el mismo destino (tabla [Sobrecostos], mismas 5 columnas, misma
-> regla de "borrar solo los tipos que trae el Excel"). Los dos .py tienen que
-> estar en la misma carpeta.
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| `_AYUDA_COPIAR` | `f'Los dos archivos tienen que estar en la misma carpeta y ser de la misma\nversion. Copia…` | --- motor de Access, reutilizado ------------------------------------------ Este script NO duplica el motor de Access: usa el de Actualiza_Data_Access.py, que tiene que estar en la MISMA carpeta y se… |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| `_NECESITA` | `{'fuentes_externas', 'filtro_por_valores'}` |  |
-| `_TIENE` | `set(getattr(_ADA, 'CAPACIDADES', ()))` |  |
-| `FILA_DATOS_TABULADO` | `3` | CONFIGURACION El encabezado del "02 Consolidado_Tabulado" (hoja Sobrecostos) esta en la fila 2, asi que los datos arrancan en la 3. |
-| `TIPOS` | `('SCMT', 'SCPC')` | Tipos que se traen. |
-| `HOJA_ORIGEN` | `'Sobrecostos'` |  |
-| `HOJA_DESTINO_CONSOLIDADO` | `'Sobrecostos'` |  |
-| `FUENTES_ENERGIA` | `dict de 1 claves: 'MDB', …` | ---- 1) Access ------------------------------------------------------------- Columnas AA:AE del tabulado, que ya vienen en el mismo orden que la tabla: AA Clave Año_Mes \| AB Tipo sobrecosto \| AC Cent… |
-| `BLOQUES_CONSOLIDADO` | `[('A', 'G'), ('I', 'J'), ('H', 'H')]` | ---- 2) Consolidado_AAMM --------------------------------------------------- Bloques de origen EN ESTE ORDEN -> se pegan corridos en A:J del destino. |
-| `COL_FILTRO_CONSOLIDADO` | `'AB'` |  |
-| `COL_DESTINO_INI` | `'A'` |  |
-| `FILA_DESTINO_INI` | `2` |  |
-| `N_COLS_CONSOLIDADO` | `10` |  |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def abrir_en_explorador(ruta, es_archivo=False)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def buscar_tabulado(carpeta_reliq)`
-
-01 Sobrecostos/<Detalles diarios>/02 Consolidado_Tabulado_AAMM_*
-
-#### `def carpeta_energia(carpeta_reliq)`
-
-#### `def buscar_mdb_energia(carpeta_reliq)`
-
-#### `def buscar_consolidado_energia(carpeta_reliq)`
-
-#### `def actualizar_consolidado(app_xw, ruta_tabulado, ruta_destino, log, progreso=None)`
-
-Pega en el Consolidado_AAMM las filas SCMT/SCPC del tabulado.
-Devuelve la cantidad de filas escritas.
-
-#### `def ejecutar(rutas, hacer_mdb, hacer_consolidado, solo_prueba, log, progreso)`
-
-rutas: {"tabulado","mdb","consolidado"}. Devuelve (ok, resumen:str).
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/actualizadores/Actualiza_SC_CO.py`
-
-> Actualiza la hoja "SC y CO" de la planilla 5_
-> Pega los SC y los CO de los EMBALSES, con su prorrata de instruccion directa.
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
-| `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Revisor_Reliquidacion.py. |
-| **— Configuracion de origenes y destino —** | | |
-| `HOJA_DESTINO` | `'SC y CO'` |  |
-| `FILA_DESTINO` | `9` |  |
-| `COLS_ID` | `('C', 'G')` | Bloque de identificacion (C:G) y de prorrata (I:X), y las formulas (Y:AF). |
-| `COLS_PRO` | `('I', 'X')` |  |
-| `BLOQUES_FORMULA` | `[('Y', 'AB'), ('AD', 'AF')]` | Bloques de formulas, EN BLOQUES y no un rango corrido: la AC queda AFUERA a proposito. |
-| `COL_TIPO` | `'D'` |  |
-| `COL_CLAVE` | `'C'` |  |
-| `COL_CENTRAL` | `'E'` |  |
-| `N_ID` | `5` |  |
-| `N_PRO` | `16` |  |
-| `TIPO_SC` | `'SCCF'` |  |
-| `TIPO_CO` | `'CO'` |  |
-| `FUENTES` | `dict de 2 claves: 'SC', 'CO', …` |  |
-| `ORDEN` | `['SC', 'CO']` |  |
-| `RE_UNIDAD` | `re.compile('-\\d+\\s*$')` | Una central "-numero" que no este en la lista es sospechosa: el sufijo indica unidad, y las unidades son justamente lo que tienen los embalses. |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def abrir_en_explorador(ruta, es_archivo=False)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def buscar_hoja(wb, nombre)`
-
-#### `def col_num(letra)`
-
-#### `def col_letra(n)`
-
-#### `def ultima_fila(sh, col, desde=1)`
-
-#### `def fmt_tiempo(seg)`
-
-#### `def leer_fuente(app, ruta, cfg, log)`
-
-Devuelve (filas_id, filas_pro, avisos).
-
-filas_id: lista de listas de 5 valores (C:G). Si la fuente no trae la Clave
-          Año_Mes, el primer valor queda en None y se completa despues.
-filas_pro: lista de listas de 16 valores (I:X), alineada con filas_id.
-
-#### `def leer_bloque_destino(sh, tipo, log)`
-
-Lee del propio destino las filas de un tipo (SCCF o CO).
-
-Sirve para conservar el bloque que el usuario NO eligio actualizar: como los
-dos bloques van uno debajo del otro, hay que reescribirlos juntos.
-
-#### `def ejecutar(rutas, hacer, aamm_respaldo, log, progreso)`
-
-hacer: subconjunto de ["SC", "CO"]. Devuelve (ok, resumen).
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/actualizadores/Actualiza_datos.py`
-
-**Importa:** `json`, `os`, `pathlib`, `re`, `socket`, `subprocess`, `sys`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| **— Constantes configurables —** | | |
-| `INSTRUCCIONES` | `"Selecciona la carpeta '02 CASO RELIQUIDACION'.\nEl script detecta automáticamente todos …` |  |
-| `CONFIG_PATH` | `Path(__file__).resolve().parent.parent.parent / '__config__' / 'config.json'` | ── Config por usuario/PC ─────────────────────────────────────────────────── config.json es compartido con el Revisor y el resto de los actualizadores, que viven un nivel arriba (en scripts/, junto a… |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | ── Traspaso desde el Revisor ─────────────────────────────────────────────── El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-| `MAPEO_SOBRECOSTOS_FD` | `lista de 6 elementos: {'hoja_origen': 'CT Diario', 'cols_origen': [('D', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'D', 'hoja_destino': 'FD_CT', 'cols_destino': [('C', 'H')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B')]}, {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CPF', 'cols_destino': [('C', 'K')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B'), ('L', 'P')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CSF', 'cols_destino': [('C', 'I')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('A', 'B'), ('J', 'M')]}, …` |  |
-| `MAPEO_SOBRECOSTOS_CONSOLIDADO` | `lista de 1 elementos: {'hoja_origen': 'Sobrecostos', 'cols_origen': [('A', 'G'), ('I', 'J'), ('Q', 'W')], 'fila_ini_origen': 3, 'fila_det_origen': 'A', 'hoja_destino': 'SOBRECOSTOS', 'cols_destino': [('A', 'G'), ('I', 'J'), ('K', 'Q')], 'fila_ini_destino': 7, 'fila_det_destino': 'A', 'cols_formulas': [('R', 'EB')], 'filtro_col': 'C', 'filtro_valor': 'C.Frec', 'detectar_fin_primera_vacia': True, 'ajustar_formulas': True}, …` |  |
-| `MAPEO_P3_FD` | `lista de 3 elementos: {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CPF_FD', 'cols_destino': [('D', 'L')], 'fila_ini_destino': 9, 'fila_det_destino': 'D', 'cols_formulas': [('A', 'B'), ('N', 'P')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CSF_FD', 'cols_destino': [('E', 'K')], 'fila_ini_destino': 9, 'fila_det_destino': 'E', 'cols_formulas': [('A', 'D'), ('M', 'N'), ('P', 'X')]}, {'hoja_origen': 'CTF Horario', 'cols_origen': [('B', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CTF_FD', 'cols_destino': [('E', 'L')], 'fila_ini_destino': 9, 'fila_det_destino': 'E', 'cols_formulas': [('A', 'D'), ('N', 'P'), ('R', 'Y')]}, …` |  |
-| `MAPEO_P5_FD` | `lista de 3 elementos: {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CPF', 'cols_destino': [('B', 'J')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CSF', 'cols_destino': [('B', 'H')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, {'hoja_origen': 'CTF Horario', 'cols_origen': [('B', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CTF', 'cols_destino': [('B', 'I')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, …` |  |
-| `MAPEO_P6_FD` | `lista de 1 elementos: {'hoja_origen': 'CT Diario', 'cols_origen': [('B', 'B'), ('D', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD', 'cols_destino': [('B', 'H')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': []}, …` |  |
-| `PRORRATA_CONFIG` | `dict de 9 claves: 'hoja_origen', 'fila_ini_origen', 'col_hora', …` | ── Configuración Prorrata (pivot tabla→matriz) ────────────────────────────── Origen: hoja PRORRATA_HORARIA_TABULAR, fila 2 en adelante Col A: Hora Mensual \| Col B: Suministrador \| Col C: Prorrata_ho… |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_traspaso(argv)`
-
-**— Utilidades —**
-
-#### `def abrir_en_explorador(ruta: str, es_archivo: bool=False)`
-
-#### `def buscar_sscc_desempeno(carpeta_reliq: Path) -> Path | None`
-
-FD está un nivel arriba de 02 CASO RELIQUIDACION.
-
-#### `def buscar_consolidado(carpeta_reliq: Path) -> Path | None`
-
-01 Sobrecostos/Detalles diarios/02 Consolidado_Tabulado_AAMM…
-
-#### `def buscar_sobrecostos_xlsm(carpeta_reliq: Path) -> Path | None`
-
-#### `def buscar_planilla9(carpeta_reliq: Path, prefijo: str) -> Path | None`
-
-#### `def buscar_prorrata(carpeta_reliq: Path) -> Path | None`
-
-04 Planilla 9/Prorrata_Retiros_AAMM…
-
-**— Lógica xlwings —**
-
-#### `def col_letra_a_num(letra: str) -> int`
-
-#### `def expandir_cols(rangos: list) -> list`
-
-#### `def ultima_fila(sheet, col_letra: str, desde: int) -> int`
-
-Última fila con valor O fórmula en la columna, desde 'desde'.
-
-#### `def sheet_last_row_col(sheet, col_num: int, desde: int) -> int`
-
-Última fila con valor o fórmula en columna por número, desde 'desde'.
-
-#### `def ultima_fila_usedrange(sheet, fila_ini: int) -> int`
-
-Última fila usada en la hoja según UsedRange (incluye fórmulas y formatos).
-
-#### `def fmt_tiempo(segundos)`
-
-#### `def aplicar_mapeo(app_xw, wb_o, wb_d, mapeo: list, log_func=print, progreso_func=None)`
-
-Aplica una lista de mapeos entre wb_o (origen) y wb_d (destino).
-
-#### `def aplicar_prorrata(app_xw, wb_o, wb_d, cfg: dict, log_func=print, progreso_func=None)`
-
-Transforma tabla larga (Hora,Suministrador,Valor) a matriz pivote en destino.
-
-#### `def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str, hacer_fd: bool, hacer_otro: bool, log_func=print, progreso_func=None, rutas: dict | None=None) -> tuple[bool, list]`
-
-planilla: 'sc' | 'p3' | 'p5' | 'p6'
-hacer_fd: actualizar FD
-hacer_otro: para sc=Consolidado; p3/p5/p6=Prorrata (próximamente)
-rutas: dict del traspaso del Revisor. Las claves que vengan se usan tal
-       cual y NO se vuelve a buscar el archivo; las que falten caen al
-       buscar_* de siempre.
-Retorna (ok, lista_rutas_modificadas)
-
-**— Ventana —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/actualizadores/Carga_Retiros.py`
-
-> Carga Retiros_h.parquet a SQL Server
-> Version con ventana del script original. Lo que hace es lo mismo:
->     1. lee el parquet
->     2. BORRA del servidor los periodos que trae el parquet (o la tabla entera)
->     3. carga por trozos
->     4. verifica que la cuenta cuadre
->
-> ESTO ESCRIBE EN UNA BASE DE DATOS Y BORRA FILAS. Por eso:
->   - antes de borrar muestra exactamente que va a borrar y pide confirmacion
->   - hay un modo SOLO MIRAR que hace los conteos y no toca nada
->   - todo queda en el log con las cuentas antes y despues
->
-> SI FALLA A MITAD DE LA CARGA: el borrado ya se hizo y quedan filas a medias.
-> No es grave: volver a correrlo borra ese periodo otra vez y recarga. Lo que NO
-> hay que hacer es dejarlo asi, porque la tabla queda con datos incompletos.
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| **— Configuracion —** | | |
-| `NOMBRE_PARQUET` | `'Retiros_h.parquet'` |  |
-| `CARPETA_PARQUET` | `'04 Planilla 9'` |  |
-| `TABLA` | `'Retiros'` |  |
-| `SERVER` | `'SRV-DTE'` |  |
-| `DRIVER` | `'ODBC Driver 17 for SQL Server'` |  |
-| `BASES` | `['02_RETIROS', '14_RETIROS_RELIQUIDACION']` | Las bases entre las que se puede elegir. |
-| `CHUNK` | `50000` |  |
-| `LARGO_TEXTO` | `255` | Largo de las columnas de texto SI HAY QUE CREAR la tabla. |
-| `COL_PERIODO` | `'Clave Año_Mes'` | Los nombres de columna NO se escriben igual en todos lados: el parquet a veces trae "Clave Año_Mes" (con espacio y ñ) y a veces "Clave_Anio_Mes" o "Clave_anio_mes", y la tabla de SQL Server tiene el… |
-| `COL_SUMINISTRADOR` | `'Suministrador'` |  |
-| `COL_HORA` | `'Hora Mensual'` |  |
-| `HORA_CAMBIO_POR_OMISION` | `145` | El mes del cambio de hora de primavera tiene una hora MENOS: esa hora no existe. |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def resolver_columna(columnas, objetivo)`
-
-El nombre REAL de la columna, o None. Primero exacto, despues normalizado.
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def abrir_en_explorador(ruta, es_archivo=False)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def fmt_tiempo(seg)`
-
-#### `def fmt_n(n)`
-
-12345 -> '12.345'  (separador de miles chileno).
-
-#### `def buscar_parquet(carpeta_reliq)`
-
-El Retiros_h.parquet dentro de '04 Planilla 9'.
-
-#### `def aplicar_cambio_hora(df, col_hora, hora_cambio, log)`
-
-Empuja una hora hacia arriba todo lo que este DESDE hora_cambio.
-
-En el mes del cambio de primavera la hora `hora_cambio` no existe. Si el
-archivo viene corrido (1..719), lo que esta guardado como 145 es en realidad
-la 146, lo que esta como 146 es la 147, y asi. Sumando 1 desde ahi queda
-1..144 y 146..720, con la 145 ausente, que es lo correcto.
-
-Devuelve (df, aplicado, motivo).
-
-COMO SE DETECTA SI YA VIENE APLICADO: mirando si la hora del cambio EXISTE
-en los datos.
-  - si existe  -> todavia no se aplico, hay que empujar
-  - si no esta -> ya se aplico (o no hay retiros a esa hora), no se toca
-Es la comprobacion correcta porque el desplazamiento es justamente lo que
-deja ese hueco: no se puede aplicar dos veces sin que se note.
-
-#### `def ejecutar(ruta_parquet, base_datos, hora_cambio, log, progreso)`
-
-Carga el parquet en la tabla, vaciandola antes.
-
-hora_cambio: None, o la hora mensual del cambio de horario de primavera.
-Si viene, se empuja una hora todo lo que este desde ahi (ver
-aplicar_cambio_hora). El parquet NO se toca.
-
-Devuelve (ok, resumen).
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/actualizadores/Prorratear.py`
-
-> Prorratear: del Access a SQL Server
-> Automatiza lo que hoy se hace a mano en SQL Server Management Studio:
->
->   1. Borrar de la base de sobrecostos las tablas:
->        Central_Empresa, Pago_Retiro_reporte_tabla, Sobrecostos, TIPOS
->   2. Importarlas del Access (el "Tasks -> Import Data"):
->        Central_Empresa_Actualizada  ->  Central_Empresa
->          (el .mdb de la planilla 9 no la tiene: ahi la tabla ya se llama
->           Central_Empresa y se copia tal cual)
->        Sobrecostos                  ->  Sobrecostos
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| **— Configuracion —** | | |
-| `SERVER` | `'SRV-DTE'` |  |
-| `DRIVER_SQL` | `'ODBC Driver 17 for SQL Server'` |  |
-| `ESCENARIOS` | `dict de 2 claves: 'normal', 'reliq', …` | Los dos escenarios. |
-| `ORDEN_ESC` | `['normal', 'reliq']` |  |
-| `TABLAS_A_BORRAR` | `['Central_Empresa', 'Pago_Retiro_reporte_tabla', 'Sobrecostos', 'TIPOS']` | Tablas que se borran antes de importar, en la base de sobrecostos. |
-| `IMPORTAR` | `lista de 3 elementos: {'destino': 'Central_Empresa', 'origen': ['Central_Empresa_Actualizada', 'Central_Empresa']}, {'destino': 'Sobrecostos', 'origen': ['Sobrecostos']}, {'destino': 'TIPOS', 'origen': ['TIPOS']}, …` | Que se copia del Access. |
-| `COL_CLAVE_ACCESS` | `'Clave Año_Mes'` | Columnas del periodo, para comprobar que los retiros y los sobrecostos sean del MISMO mes antes de prorratear. |
-| `COL_CLAVE_RETIROS` | `'Clave_Anio_Mes'` |  |
-| `TABLA_RETIROS` | `'Retiros'` |  |
-| `VISTA_PAGO` | `'10_Pago_retiros'` |  |
-| `TABLA_REPORTE` | `'Pago_Retiro_reporte_tabla'` |  |
-| `SQL_REPORTE` | `'\nSELECT Tipo_sobrecosto, Concepto, Barra, Suministrador, Retiro, clave, Tipo,\n SUM(pag…` |  |
-| `CHUNK` | `20000` |  |
-| `LARGO_TEXTO` | `255` | Largo de las columnas de texto al crear las tablas. |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def abrir_en_explorador(ruta, es_archivo=False)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def fmt_tiempo(seg)`
-
-#### `def fmt_n(n)`
-
-#### `def driver_access()`
-
-#### `def tablas_access(ruta_mdb)`
-
-Nombres de las tablas de usuario del .mdb.
-
-#### `def elegir_origen(disponibles, candidatos)`
-
-El primer candidato que exista, comparando sin mayusculas ni tildes.
-
-#### `def objeto_existe(cn, nombre, text, tipos=('U',))`
-
-True si el objeto existe en la base conectada.
-
-OJO con el tipo: en OBJECT_ID(nombre, tipo) la 'U' es TABLA DE USUARIO y la
-'V' es VISTA. Preguntando por 'U' una vista devuelve NULL aunque exista,
-que es justo lo que pasaba con 10_Pago_retiros.
-
-Se consulta sys.objects, que no obliga a elegir un tipo y ademas permite
-preguntar por varios de una.
-
-#### `def tabla_existe(cn, nombre, text)`
-
-Solo tablas: es lo que se puede borrar con DROP TABLE.
-
-#### `def vista_o_tabla_existe(cn, nombre, text)`
-
-Vista o tabla. La 10_Pago_retiros es una VISTA, pero si algun dia fuera
-una tabla el paso final funcionaria igual, asi que se aceptan las dos.
-
-#### `def contar(cn, nombre, text)`
-
-#### `def tipos_sql(df)`
-
-(tipos, avisos) para crear la tabla en SQL Server.
-
-Hace falta porque to_sql, sin decirle nada, crea las columnas de texto como
-NVARCHAR(MAX). Y NVARCHAR(MAX) **no se puede indexar**: un join sobre esa
-columna obliga al servidor a recorrer la tabla entera. El asistente
-"Import Data" de Management Studio crea longitudes concretas, y por eso las
-tablas que hizo el asistente andan mas rapido que las que haria to_sql a
-secas.
-
-El texto va en NVARCHAR(255), igual que lo que crea el asistente y que lo
-que tienen hoy las tablas. Solo se agranda si algun dato no entra.
-
-#### `def periodos_access(ruta_mdb, tabla, columna)`
-
-Los Clave Año_Mes que hay en una tabla del .mdb.
-
-#### `def periodos_retiros(base_retiros, text, create_engine)`
-
-Los Clave_Anio_Mes que hay hoy en la tabla Retiros de esa base.
-
-#### `def ejecutar(ruta_mdb, escenario, solo_mirar, log, progreso)`
-
-Devuelve (ok, resumen).
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq/revisor/archivos.py`
-
-> Búsqueda de carpetas y archivos con caché acotada a una relectura.
->
-> Por qué existe el caché: una relectura completa hacía 68 recorridos de carpeta
-> para 13 carpetas distintas — cada nodo del árbol recorría la carpeta entera de
-> nuevo, y encima ``resolver_carpeta`` recorría la raíz una vez por nodo. En un
-> disco local no se nota; en la T: cada recorrido es un viaje de red y ahí está el
-> tiempo.
->
-> Se usa ``os.scandir`` y no ``iterdir`` porque trae la fecha y el tamaño en el
-> mismo recorrido: con ``Path.iterdir`` + ``.stat()`` cada archivo cuesta un viaje
-> aparte.
->
-> El caché está **apagado por omisión** y solo se enciende dentro de
-> ``with cache_directorios():``. Fuera de ahí todo lee del disco como siempre, que
-> es lo que hace falta para que ``mtime()`` no devuelva datos viejos cuando se
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `__comun__`, `datetime`, `os`, `pathlib`, `re`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `TOL_MTIME` | `2` | Segundos de tolerancia al comparar fechas de modificacion entre una copia y su maestro. |
-| `RE_COPIA` | `_archivos.PATRON_COPIA` |  |
-| `_DIR_CACHE` | `{'on': False, 'datos': {}, 'hits': 0, 'scans': 0}` | Apagado por omisión: fuera del context manager las fechas siempre vienen del disco. |
-
-### Clases
-
-#### `class cache_directorios`
-
-Enciende el caché durante un bloque y publica ``(scans, hits)`` al salir.
-
-
-### Funciones
-
-#### `def leer_dir(carpeta)`
-
-Obtiene el listado de una carpeta, usando el caché si está encendido.
-
-#### `def buscar_carpeta(base, nombre)`
-
-Busca una subcarpeta tolerando tildes, mayúsculas y espacios extra.
-
-#### `def resolver_carpeta(base, partes)`
-
-Resuelve partes sucesivas; cada una puede ofrecer nombres alternativos.
-
-#### `def buscar_archivo(carpeta, patron_regex, extensiones)`
-
-Devuelve el archivo original más reciente que coincide con el patrón.
-
-#### `def listar_diarios(carpeta, patron_regex, extensiones)`
-
-Devuelve ``{fecha_AAAAMMDD: Path}`` para las planillas diarias.
-
-#### `def mtime(ruta)`
-
-Fecha de modificación, tomada del recorrido cuando el caché está activo.
-
-#### `def tamano(ruta)`
-
-Tamaño, tomado del recorrido cuando el caché está activo.
-
-#### `def fmt_fecha(ts)`
-
-#### `def iguales_mtime(a, b)`
-
-#### `def fmt_monto(valor)`
-
-
----
-
-## `Revisor_Relq/revisor/estado.py`
-
-> Persistencia del estado de verificaciones y del caché de valores.
-
-**Importa:** `datetime`, `json`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `ARCHIVO_ESTADO` | `'_revisor_verificaciones.json'` |  |
-| `ARCHIVO_CACHE` | `'_revisor_cache_valores.json'` |  |
-
-### Clases
-
-#### `class Estado`
-
-Verificaciones de un mes. Se guardan en ``__config__/AAAA/MM Mes``.
-
-Las rutas, la escritura y la firma se reciben explícitamente.
-
-- `def __init__(self, dir_mes, escribir_json, firma_verificador)`
-- `def cargar(self, aamm)`
-- `def existe(self)`
-- `def guardar(self)`
-- `def get(self, vid)`
-- `def vigente(self, vid)` — El registro guardado, si hay alguno.
-- `def firma_guardada_distinta(self, vid)` — True si hay un registro pero es de una definición anterior.
-- `def set(self, vid, registro)`
-
-#### `class CacheValores`
-
-Guarda el valor ya leído de cada origen junto con la ruta y la fecha de
-modificación del archivo. Si el archivo no cambió y se pide lo mismo, no se
-vuelve a abrir. Se guarda en ``__config__/AAAA/MM Mes`` entre ejecuciones.
-
-Las dependencias de disco las inyecta el punto de entrada.
-
-- `def __init__(self, dir_mes, escribir_json, mtime, tamano, fmt_fecha)`
-- `def cargar(self, aamm)`
-- `def guardar(self)`
-- `def obtener(self, clave, ruta, huella)`
-- `def poner(self, clave, ruta, huella, valor, filas=None)`
-- `def descartar(self, claves=None)`
-
-### Funciones
-
-#### `def leer_estado_mes(aamm, dir_mes)`
-
-Lee el estado de otro mes sin modificar la instancia activa.
-
-
----
-
-## `Revisor_Relq/revisor/lanzamiento.py`
-
-> Traspaso y lanzamiento de los actualizadores desde el Revisor.
->
-> Las dependencias de UI, rutas y configuración se inyectan desde el punto de
-> entrada para que este módulo no lo importe ni forme ciclos.
-
-**Importa:** `pathlib`, `re`
-
-### Funciones
-
-#### `def configurar(dependencias)`
-
-Inyecta el espacio histórico del Revisor sin importar su ventana.
-
-#### `def bloqueado_para_escritura(self, ruta)`
-
-True si otro proceso tiene el archivo tomado y no se va a poder
-guardar. Es la prueba DIRECTA de lo que importa: se pide permiso de
-escritura y se cierra al instante, sin escribir ni un byte.
-
-Es mejor que mirar el "~$": Excel deja ese archivo huérfano cuando se
-cae o lo matan, y entonces el "~$" existe para siempre aunque el libro
-esté cerrado. Esta prueba, en cambio, dice la verdad de ahora.
-
-#### `def lock_excel(self, ruta)`
-
-Ruta del "~$" que Excel deja al lado del libro abierto, si existe.
-
-#### `def dueno_del_lock(self, lock)`
-
-Nombre de quien tiene el libro abierto. Excel lo guarda dentro del
-"~$": un byte con el largo y despues el nombre, a veces en ANSI y a
-veces en UTF-16. El formato no esta documentado, asi que esto es al
-mejor esfuerzo: si no se entiende se devuelve None y listo.
-
-#### `def armar_traspaso(self, aamm, planilla, nid=None)`
-
-JSON que reciben los actualizadores. Solo se escriben las rutas que
-el revisor pudo resolver; el actualizador tolera que falte alguna.
-
-nid: la fila DESDE LA QUE se apreto el boton. Hace falta cuando el mismo
-script cuelga de varias filas (Prorratear esta en los tres .mdb): sin
-esto el script no puede saber a cual le dieron y tiene que adivinar.
-Se manda el id del nodo y tambien la clave de su ruta, ya resuelta.
-
-#### `def lanzar_actualizador(self, nid, indice=0)`
-
-
----
-
-## `Revisor_Relq/revisor/lectores.py`
-
-> Adaptadores de lectura Excel usados por los verificadores del Revisor.
->
-> Este módulo no conoce la ventana ni las reglas V4…V17. Conserva los fallbacks
-> openpyxl/xlwings y los diagnósticos OOXML del punto de entrada histórico.
-
-**Importa:** `__comun__`, `pathlib`, `re`, `revisor`, `sys`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `CACHE_COLUMNAS` | `{}` |  |
-| `NS_XL` | `_excel_xml.NS_XL` |  |
-| `NS_REL` | `_excel_xml.NS_REL` |  |
-
-### Funciones
-
-#### `def col_letra(n)`
-
-4 -> "D".  Al reves de col_letra_a_num.
-
-#### `def col_letra_a_num(letra)`
-
-#### `def leer_columna_excel(ruta, hoja, columna, fila_inicio, col_filtro, valores_filtro, log)`
-
-Suma una columna completa desde fila_inicio hacia abajo.
-Si se indica col_filtro, suma solo las filas cuyo valor de esa columna esta
-en valores_filtro (comparacion sin tildes ni mayusculas).
-Devuelve (suma, n_filas, {valor_filtro: suma}) o (None, 0, {}).
-
-#### `def buscar_marcas_rapido(ruta, hoja, fila_inicio, reglas, log, tope_detalle=30)`
-
-Busca errores de fórmula y textos prohibidos en columnas puntuales,
-escaneando el XML de la hoja por trozos en vez de cargar el libro.
-
-reglas: [{"rangos": ["CF:CI"], "errores": True, "textos": ["REVISAR"]}, ...]
-Devuelve {"conteo": {motivo: n}, "marcas": [(celda, motivo, valor)]} o None.
-
-#### `def leer_celdas_rapido(ruta, hoja, celdas)`
-
-Lee celdas puntuales de un .xlsx/.xlsm sin cargar el libro completo.
-
-Un .xlsm es un ZIP con XML adentro. Se recorre el XML de la hoja en
-streaming y se corta en cuanto se pasa de la ultima fila pedida, asi que
-para celdas de las primeras filas (H1, EE6) casi no se lee nada, aunque el
-archivo tenga miles de filas y millones de formulas.
-
-Devuelve {celda: valor} con los valores YA CALCULADOS que Excel dejo
-guardados. Si el archivo nunca fue calculado y guardado, no habra valores.
-Devuelve None si no se pudo (formato distinto, hoja inexistente, etc.).
-
-#### `def diagnosticar_celda(ruta, hoja, celda, log)`
-
-Cuando una celda no entrega valor, explica POR QUE mirando el XML crudo:
-si esta vacia, si tiene formula sin resultado guardado, si trae texto, si es
-un error, o si es parte de una celda combinada.
-
-#### `def resolver_hoja(nombres, hoja)`
-
-Traduce lo pedido al nombre real de la hoja: acepta '#1' (por posicion) y
-tolera tildes y mayusculas. Devuelve None si no calza ninguna.
-
-#### `def es_significativo(v)`
-
-Sirve para decidir si una celda 'cuenta' al buscar el ultimo dato de una
-columna: se omiten vacios, ceros y errores de formula (#REF!, #N/D...).
-
-#### `def leer_formulas_rapido(ruta, hoja, columnas, fila_inicio, log)`
-
-Devuelve {"COL": set(filas_que_TIENEN_formula)}.
-
-A diferencia de leer_columnas_rapido, que lee el resultado, esto detecta la
-PRESENCIA del nodo <f>, o sea si la celda es una formula o un valor escrito
-a mano. Sirve para saber hasta donde se arrastro una formula.
-
-Ojo con las formulas compartidas: la primera celda trae la formula completa
-(<f t="shared" ref="L5:L120" si="0">...) y las siguientes solo <f t="shared"
-si="0"/> sin texto. Como aca solo importa que exista un <f>, las dos formas
-cuentan igual.
-
-#### `def armar_tabla(datos, col_clave, cols_valor, log, etiqueta='', excluir=('0',), info=None)`
-
-Convierte {"A":{fila:val}} en {clave_normalizada: (nombre, [valores])}.
-Se salta las filas sin clave, que es lo que aparece como vacios al final.
-
-excluir: claves normalizadas que NO son empresas y hay que descartar. Por
-         defecto el "0", porque ninguna empresa se llama asi y se cuela
-         cuando sobran formulas arrastrando ceros.
-info:    dict opcional que se rellena con {"duplicadas", "excluidas",
-         "vacias"} para que quien llame decida si eso es un fallo.
-
-#### `def configurar(dependencias)`
-
-Inyecta VALORES, CACHE y helpers del punto de entrada sin importarlo.
-
-#### `def conexion_mdb(ruta)`
-
-#### `def listar_tablas_mdb(ruta, log)`
-
-#### `def obtener_tablas_columnas(ruta)`
-
-{tabla: [columnas]} de una base Access. {} si no se pudo abrir.
-
-#### `def desglose_por_tipo(ruta, tabla, columna, columna_tipo, where, log)`
-
-Escribe en el log la suma agrupada por tipo. Solo informativo.
-
-#### `def leer_valor_mdb(ruta, tabla, columna, where, log)`
-
-#### `def obtener_valor(clave, rutas, log, usar_cache=True)`
-
-Devuelve (valor, mensaje_error_o_None).
-Si el archivo no cambio desde la ultima lectura y se pide exactamente lo
-mismo, devuelve el valor guardado sin abrir el archivo.
-
-
----
-
-## `Revisor_Relq/revisor/verificaciones.py`
-
-> Motor de las comprobaciones V4…V17 del Revisor.
->
-> No importa el punto de entrada para evitar ciclos. ``configurar`` recibe una vez
-> las constantes y adaptadores históricos que usa el motor; la ventana solo llama
-> a ``comprobar`` y conserva el orden observable de ejecución.
-
-### Funciones
-
-#### `def configurar(dependencias)`
-
-Inyecta el espacio histórico del Revisor sin importar su ventana.
-
-#### `def comprobar(self, c, valores, L)`
-
-Corre una comprobacion y devuelve un dict con su resultado.
-
-
----
-
-## `Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py`
+## `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`
 
 > ActualizaRemplazos.py
 >
@@ -2360,12 +755,12 @@ Corre una comprobacion y devuelve un dict con su resultado.
 
 | Nombre | Valor | |
 |---|---|---|
-| `DIR_CONFIG` | `Path(__file__).resolve().parents[2] / '__config__'` | CONFIG POR PC/USUARIO La carpeta de auxiliares vive en __config__/, junto al resto de los datos intermedios del sistema, y es compartida por todos los usuarios. |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `DIR_CONFIG` | `_cfg.carpeta_config()` | La carpeta de auxiliares vive en __config__/, junto al resto de los datos intermedios del sistema, y es compartida por todos los usuarios. |
 | `NOMBRE_AUXILIARES` | `'Auxiliares REUC'` |  |
 | `CARPETA_AUXILIARES` | `DIR_CONFIG / NOMBRE_AUXILIARES` |  |
-| `CARPETA_AUXILIARES_LEGADO` | `Path(__file__).parent / 'Auxiliares'` | Donde estaba antes: al lado del .py. |
+| `CARPETA_AUXILIARES_LEGADO` | `Path(__file__).resolve().parents[3] / 'Revisor_Relq_15min' / 'Reemplazos REUC' / 'Auxilia…` | Donde estaba antes: al lado del .py. |
 | `CONFIG_PATH` | `DIR_CONFIG / 'reemplazos_reuc.json'` |  |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: reemplazos_reuc.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | UTILIDADES TRASPASO DESDE EL REVISOR El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
@@ -2608,9 +1003,2805 @@ manteniendo el formato de las celdas.
 
 ---
 
-## `Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`
+## `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`
 
-> Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+> Actualiza Cuadro 0   (0_CUADROS_RELIQUIDACION SSCC)
+> ALCANCE: deja los DATOS y las FORMULAS al dia, nada mas.
+>     - pega la tabla del 1_CUADROS
+>     - la tasa de O2 NO se toca (15 minutos, usuaria 2026-10-29): queda la que
+>       tenga el Excel y solo se anota su valor en el log
+>     - reescribe las listas de empresas (K de la hoja #3, I de 01.SSCC)
+>     - estira o corta las formulas de L:P, R:U, A:G y J:K
+> NO llama a Cuadro de pagos, NO llama a Actualiza Rango y NO refresca la tabla
+> dinamica de CPRT: eso se hace a mano en Excel despues de correr esto. La
+> dinamica cuelga de una Power Query ("Consulta - TEE") que depende de un libro
+> externo, y automatizarla escondia los errores en vez de resolverlos.
+>
+> ES EL ARCHIVO QUE SE VA A PAGO, asi que cada paso queda escrito en el log con
+> lo que habia antes y lo que quedo despues.
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `json`, `os`, `pathlib`, `re`, `socket`, `sys`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| **— Hojas y celdas —** | | |
+| `IDX_HOJA_3` | `2` |  |
+| `HOJA_SSCC` | `'01.SSCC_Recurso_Técnico'` |  |
+| `HOJA_ORIGEN_CUADRO1` | `'01.SSCC_Recurso_Técnico'` |  |
+| `CELDA_TASA` | `'O2'` |  |
+| `ORIGEN_TABLA` | `('I', 'K')` | Tabla que se pega del 1_CUADROS: I9:K de su hoja -> A5:C de la hoja #3 |
+| `ORIGEN_TABLA_FILA` | `9` |  |
+| `DESTINO_TABLA` | `('A', 'C')` |  |
+| `DESTINO_TABLA_FILA` | `5` |  |
+| `BLOQUES_TABLA` | `[('D', 'D')]` | La D de la hoja #3 es una formula que acompaña a la tabla A:C: D5 = B5 + C5 (el neto por empresa: lo que paga mas lo que recibe) O sea que su largo lo manda la TABLA PEGADA, no la lista K. |
+| `FILA_K` | `5` | --- Formulas que se escriben ---------------------------------------------- IMPORTANTE: por COM las formulas se escriben en INGLES y con COMA como separador, aunque en pantalla se vean en espanol con… |
+| `FORMULA_K` | `'=LET(x,UNIQUE(VSTACK(F{f}:F{tope},A{f}:A{tope})),FILTER(x,(x<>0)*(x<>"")))'` |  |
+| `TOPE_K` | `1000` |  |
+| `FILA_I` | `9` |  |
+| `FORMULA_I` | `'=LET(x,UNIQUE(C{f}:C{tope}),FILTER(x,(x<>0)*(x<>"")))'` |  |
+| `TOPE_I` | `4345` |  |
+| `BLOQUES` | `lista de 3 elementos: ('#3', 5, [('L', 'P'), ('R', 'U')], 'K'), ('SSCC', 9, [('A', 'G')], 'K'), ('SSCC', 9, [('J', 'K')], 'I'), …` | --- Bloques de formulas que hay que estirar o cortar ---------------------- (hoja, primera_fila, [(col_ini, col_fin), ...], que define el largo) "K" -> tantas filas como empresas haya en K de la hoja… |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
+| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def buscar_hoja(wb, nombre)`
+
+Busca la hoja tolerando tildes y mayusculas.
+
+#### `def col_num(letra)`
+
+#### `def ultima_fila(sh, col, desde=1)`
+
+Ultima fila con ALGO en la columna, mirando de abajo hacia arriba.
+Cuenta las cadenas vacias como contenido: para el desbordamiento un "" es
+tan estorbo como un numero.
+
+#### `def recalcular(app, log, motivo)`
+
+Recalcula UNA vez y dice cuanto tardo.
+
+El libro se queda en calculo MANUAL de punta a punta. Con automatico, cada
+AutoFill dispara un recalculo completo, y las formulas de aca son caras: L5
+es =SUMIF(A:A,K5,D:D), un SUMIF de COLUMNA ENTERA repetido por cada empresa,
+y J9/K9 evaluan su SUMIF dos veces (una en la condicion y otra en el
+resultado). Recalcular cuatro veces a proposito, en vez de una por cada
+escritura, es la diferencia entre segundos y minutos.
+
+Se cronometra y queda en el log: si algun mes se pone lento, se ve donde.
+
+#### `def paso_pegar_tabla(sh1, sh3, log)`
+
+I9:K del cuadro 1 -> A5:C de la hoja #3. Solo valores.
+
+#### `def paso_formula_desbordada(sh, celda, formula, col, fila, log, etiqueta)`
+
+Limpia la columna y escribe la formula. Devuelve la ultima fila ocupada.
+
+Limpiar PRIMERO es obligatorio: cualquier celda no vacia debajo hace que la
+formula desbordada tire #DESBORDAMIENTO, y al reliquidar el archivo llega
+con los datos del mes anterior.
+
+#### `def paso_estirar(sh, fila_ini, bloques, hasta, log)`
+
+Deja las formulas de esos bloques cubriendo exactamente hasta 'hasta'.
+
+#### `def paso_validar_signos(sh, log)`
+
+AVISO, no corta. Comprueba lo mismo que valida CuadroPago antes de armar
+la matriz: en la tabla I:K, todo numero de la columna J (paga) tiene que ser
+NEGATIVO y todo numero de la K (recibe) POSITIVO.
+
+Se avisa aca porque CuadroPago ATRAPA su propio error: muestra un MsgBox y
+sale con Exit Sub sin escribir la matriz. Corriendola a mano se ve el cartel,
+pero conviene saber de antemano si va a fallar. Devuelve True si esta OK.
+
+#### `def ejecutar(rutas, op, log, progreso)`
+
+Corre la secuencia completa. Lo unico opcional es guardar. La tasa (O2)
+no se toca: solo se anota en el log.
+
+op: {"guardar": bool}
+Devuelve (ok, resumen).
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`
+
+> Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC  (15 MIN)
+> Junta, en una sola tabla apilada, los pagos por empresa de:
+>
+>   PLANILLA 4  (4_REMUNERACIÓN_SC_CO_Y_Pagos_Retiros_*), una hoja por tipo:
+>       hojas PAGO_EMPRESAS_*  (SC_SSCC, CO, CO_ERNC, BESS, CPF(-), CRA, ...)
+>       B1 (celda combinada B1:D1) -> el tipo de pago
+>       A3:D  Empresa | RECIBE | PAGA | Paga+Recibe   (la fila TOTAL no entra)
+>
+>   PLANILLA 8  (8_REMUNERACIÓN_CONTROL_CONTINGENCIAS_*), hoja RESUMEN, fila 9:
+>       C tipo | D empresa | E recibe | F paga | G neto
+>
+> DESTINO, hoja 01.SSCC_Recurso_Técnico, desde la fila 9:
+>     B  tipo de pago        C  Empresa      D  RECIBE      E  PAGA     F  SEN
+>     A y G son formula: se estiran o se cortan al largo de la tabla.
+>     Las filas con RECIBE y PAGA en 0 no se pegan (se ve mas limpio).
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `pathlib`, `re`, `sys`, `time`, `tkinter`, `traceback`, `zipfile`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| **— CONFIGURACION —** | | |
+| `HOJA_DESTINO` | `'01.SSCC_Recurso_Técnico'` |  |
+| `FILA_DESTINO` | `9` |  |
+| `COLS_DATOS` | `('B', 'F')` |  |
+| `COLS_FORMULA` | `('A', 'G')` |  |
+| `COLS_EMPRESAS` | `('I', 'K')` |  |
+| `PREFIJO_HOJAS_P4` | `'PAGO_EMPRESA'` | Planilla 4 |
+| `FILA_DATOS_P4` | `3` |  |
+| `CELDA_TIPO_P4` | `('B', 1)` |  |
+| `HOJA_P8` | `'RESUMEN'` | Planilla 8 |
+| `FILA_DATOS_P8` | `9` |  |
+| `COLS_P8` | `{'tipo': 'C', 'empresa': 'D', 'recibe': 'E', 'paga': 'F', 'neto': 'G'}` |  |
+| `CARPETA_ENT` | `'00 Entregables'` |  |
+| `PATRONES` | `{'p4': '^4_remuneracion_sc', 'p8': '^8_remuneracion_control', 'cuadro_1': '^1_cuadros'}` |  |
+| `F_EMPRESAS` | `'=LET(c,$C$9:$C${u},e,UNIQUE(FILTER(c,c<>"")),s,SUMIF(c,e,$G$9:$G${u}),FILTER(e,ABS(s)>0.…` | Formulas de I9, J9 y K9, en ingles y con coma (por COM no se pueden escribir en espanol): UNIQUE = UNICOS, FILTER = FILTRAR, SUMIF = SUMAR.SI. |
+| `F_PAGA` | `'=LET(s,SUMIF($C$9:$C${u},I9#,$G$9:$G${u}),IF(s<-0.00001,s,""))'` |  |
+| `F_RECIBE` | `'=LET(s,SUMIF($C$9:$C${u},I9#,$G$9:$G${u}),IF(s>0.00001,s,""))'` |  |
+| `EPS_CERO` | `1e-05` | Tolerancia para decir que una fila o una empresa "es 0". |
+| `F_TOTALES` | `dict de 6 claves: 'F3', 'G3', 'F4', …` | Totales de arriba (F3:G5) |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
+| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def col_num(letra)`
+
+#### `def buscar_archivo(carpeta_reliq, patron)`
+
+El mas reciente de 00 Entregables que calce, sin temporales ni copias.
+
+**— LECTURA DE LOS ORIGENES (sin Excel) —**
+
+#### `def hojas_de(ruta)`
+
+#### `def leer_p4(ruta, log)`
+
+(tipos en orden, filas). filas: [tipo, empresa, recibe, paga, sen].
+
+#### `def leer_p8(ruta, log)`
+
+(tipos en orden, filas) del RESUMEN de la planilla 8.
+
+#### `def combinar(existentes, tipos_p4, tipos_p8, nuevas_p4, nuevas_p8, hacer_p4, hacer_p8, log)`
+
+La tabla final, B:F. La planilla que no se actualiza se toma de las filas
+que ya estaban (`existentes`), clasificadas por su tipo.
+
+tipos_p8 None: no se pudo leer la planilla 8, y entonces es de la 8 todo lo
+que no es de la 4. Devuelve (filas, n_p4, n_p8).
+
+#### `def sin_ceros(filas)`
+
+(filas sin las que traen RECIBE y PAGA en 0, cuantas se sacaron).
+
+#### `def n_empresas(filas)`
+
+Las empresas que va a listar I9: distintas en C (UNICOS no distingue
+mayusculas, asi que aca tampoco) y con total (columna SEN) distinto de 0.
+Es solo para el log: la lista la arma la formula.
+
+#### `def formulas_empresas(ultima)`
+
+Las formulas de I9, J9 y K9 para una tabla que llega a `ultima`.
+
+**— ESCRITURA (xlwings) —**
+
+#### `def ultima_fila(sh, col, desde=1)`
+
+#### `def actualizar_en_libro(sh, rutas, hacer_p4, hacer_p8, log, progreso=lambda *a: None)`
+
+Trabaja sobre la hoja destino YA ABIERTA. No recalcula ni guarda.
+Devuelve (n_filas, n_p4, n_p8, n_empresas).
+
+#### `def ejecutar(rutas, hacer_p4, hacer_p8, log, progreso)`
+
+Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen).
+
+**— VENTANA (chica, a proposito) —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`
+
+> Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6  —  VERSION 15 MIN
+> Reemplaza, en el modo 15 minutos, a Actualiza_Access_P9.py: los mismos cuatro
+> bloques de las planillas 3, 5 y 6 ya no se cargan en el Access
+> Ocupar_este_para_Reliquidacion, sino que se escriben en un CSV:
+>
+>     04 Planilla 9/pagos_varios_AAMM.csv
+>     Fecha_Hora,CONFIGURACION,Central,Pago,Tipo_pago,Bloque_15min
+>
+> DE DONDE SALE CADA DATO  —  confirmado por la usuaria el 2026-10-28
+>  | Fuente   | Archivo | Hoja                       | Fecha | Central | Pago | Tipo | Bloque |
+>  |----------|---------|----------------------------|-------|---------|------|------|--------|
+>  | SUBASTAS | 3_      | DB                         |  (*)  |   BF    |  BH  |  BE  |   BG   |
+>  | CRA      | 5_      | CÁLCULO_CRA                |  AV   |   AX    |  AY  |  AZ  |   BA   |
+>  | CO_ERNC  | 6_      | ENERGIA_Y_CALCULO_CO_ERNC  |  BB   |   BE    |  BF  |  BG  |   BD   |
+>  | REA      | 6_      | CALCULO_REA_CENTRAL        |  matriz (ver abajo)                    |
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `csv`, `datetime`, `io`, `os`, `pathlib`, `re`, `sys`, `time`, `tkinter`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| **— CONFIGURACION —** | | |
+| `CARPETA_P9` | `'04 Planilla 9'` |  |
+| `ENCABEZADO_CSV` | `['Fecha_Hora', 'CONFIGURACION', 'Central', 'Pago', 'Tipo_pago', 'Bloque_15min']` |  |
+| `FORMATO_FECHA` | `'%d/%m/%Y %H:%M'` |  |
+| `BLOQUES_POR_DIA` | `96` |  |
+| `EPS_CERO` | `1e-12` |  |
+| `FILAS_BUSCAR_ENCABEZADO` | `20` |  |
+| `PLANILLAS` | `dict de 3 claves: 'p3', 'p5', 'p6', …` |  |
+| `ORDEN_PL` | `['p3', 'p5', 'p6']` |  |
+| `FUENTES` | `lista de 4 elementos: {'nombre': 'SUBASTAS', 'planilla': 'p3', 'hoja': 'DB', 'fila_datos': 3, 'fecha': None, 'central': 'BF', 'pago': 'BH', 'tipo': 'BE', 'bloque': 'BG'}, {'nombre': 'CRA', 'planilla': 'p5', 'hoja': 'CÁLCULO_CRA', 'fila_datos': 9, 'fecha': 'AV', 'central': 'AX', 'pago': 'AY', 'tipo': 'AZ', 'bloque': 'BA'}, {'nombre': 'CO_ERNC', 'planilla': 'p6', 'hoja': 'ENERGIA_Y_CALCULO_CO_ERNC', 'fila_datos': 9, 'fecha': 'BB', 'central': 'BE', 'pago': 'BF', 'tipo': 'BG', 'bloque': 'BD'}, …` | Los cuatro bloques, en el orden en que van en el CSV. |
+| `ENCABEZADOS` | `dict de 5 claves: 'pago', 'central', 'tipo', …` | Encabezados aceptados por campo, en orden de preferencia (se comparan sin tildes, espacios ni guiones bajos). |
+| `CAMPOS_OPCIONALES` | `('fecha',)` |  |
+| `ZONA_ENCABEZADO` | `('A', 'EZ')` |  |
+| `MAX_DISTANCIA_ENCABEZADO` | `8` |  |
+| `FUENTES_POR_NOMBRE` | `{f['nombre']: f for f in FUENTES}` |  |
+| `RE_AAMM` | `re.compile('[_\\s](\\d{4})(?=[_\\s.])')` | AAMM del nombre del archivo: '..._2609_R01D.xlsm' -> 2609. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
+| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def aamm_de_nombre(ruta)`
+
+El AAMM del nombre de un archivo, o None. Un AAMM valido tiene mes 1..12.
+
+#### `def detectar_aamm(rutas)`
+
+(aamm, motivo). Si los archivos son de meses distintos, devuelve None.
+
+#### `def buscar_planilla(carpeta_reliq, patron)`
+
+El archivo mas reciente de 04 Planilla 9 que calce con el patron,
+descartando temporales y copias de Windows.
+
+#### `def ruta_salida(carpeta_p9, aamm)`
+
+#### `def fecha_de(v)`
+
+Lo que venga en la celda de fecha -> datetime redondeado al minuto, o None.
+Por ZIP llega el numero de serie de Excel; por xlwings, un datetime.
+
+#### `def bloque_de_fecha(f)`
+
+(dia-1)*96 + hora*4 + minuto/15 + 1: la regla con la que calza el
+pagos_varios de referencia en todas sus filas. En un mes con cambio de hora
+no calza los dias siguientes: se avisa.
+
+#### `def fecha_de_bloque(bloque, anio, mes)`
+
+#### `def fmt_pago(v)`
+
+Como el de referencia: la representacion mas corta que vuelve al mismo
+numero (3112.342612166663), sin '.0' en los enteros.
+
+#### `def leer_columnas(ruta, hoja, columnas, log)`
+
+{COL: {fila: valor}} desde la fila 1. Primero sin Excel (ZIP/XML); si eso
+no funciona, con xlwings en solo lectura.
+
+#### `def leer_zona(ruta, hoja, col_ini, col_fin, fila_fin, log)`
+
+{COL: {fila: valor}} de col_ini:col_fin, filas 1..fila_fin (para buscar
+encabezados). Sin Excel si se puede; si no, con xlwings.
+
+#### `def ubicar_encabezado(zona, respaldo=None, encabezados=ENCABEZADOS, opcionales=CAMPOS_OPCIONALES, max_dist=MAX_DISTANCIA_ENCABEZADO)`
+
+Busca la tabla por sus encabezados. Devuelve (fila, {campo: COL}, n_tablas)
+o None. respaldo: {campo: COL} de la tabla esperada, para elegir si hay mas
+de una que calce (la mas cercana a su "pago").
+
+#### `def leer_matriz(ruta, fte, anio_mes, log)`
+
+REA como matriz: una fila del CSV por central (columna) y bloque (fila)
+con monto distinto de 0. Orden: central por central, como la tabla de antes.
+Si B viene solo en la primera fila de cada dia (celdas combinadas), se
+arrastra hacia abajo.
+
+#### `def leer_fuente(ruta, fte, anio_mes, log)`
+
+Las filas de una fuente, ya en el formato del CSV, y los avisos.
+
+#### `def generar(rutas, aamm, salida, log, progreso=lambda *a: None)`
+
+rutas: {"p3":..., "p5":..., "p6":...}. Escribe `salida` y devuelve
+(filas, resumen_por_tipo, avisos). Ante un problema lanza la excepcion sin
+tocar el archivo anterior.
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`
+
+> Actualiza la hoja "SC y CO" de la planilla 5_  —  VERSION 15 MINUTOS
+> Pega los SC y los CO de los EMBALSES, con su prorrata por servicio.
+> Metodologia: la del CRA de Balance_SSCC (trazabilidad v5, seccion 6.6),
+> confirmada por la usuaria el 2026-10-23.
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `json`, `os`, `pathlib`, `re`, `socket`, `sys`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Revisor_Reliquidacion_15min.py. |
+| **— Configuracion de origenes y destino —** | | |
+| `HOJA_DESTINO` | `'SC y CO'` |  |
+| `FILA_DESTINO` | `9` |  |
+| `COLS_ID` | `('C', 'G')` | Tres bloques de VALORES: identificacion (C:G), las 18 prorratas (I:Z) y las tres sumas por servicio (AA:AC). |
+| `COLS_PRO` | `('I', 'Z')` |  |
+| `COLS_SUMA` | `('AA', 'AC')` |  |
+| `BLOQUES_FORMULA` | `[('AD', 'AD'), ('AF', 'AG'), ('AI', 'AI')]` | Bloques de formulas, EN BLOQUES y no un rango corrido: AE y AH no llevan formula, y a la derecha (AT:AV) esta la tabla dict_SCCO, que es un maestro. |
+| `COL_FIN_CONTROL_FORMULAS` | `'AS'` | Hasta donde se mira la fila 9 para avisar si hay formulas fuera de la particion (la tabla dict_SCCO empieza en AT). |
+| `COL_TIPO` | `'D'` |  |
+| `COL_CLAVE` | `'C'` |  |
+| `COL_CENTRAL` | `'E'` |  |
+| `N_ID` | `5` |  |
+| `N_PRO` | `18` |  |
+| `N_SUMA` | `3` |  |
+| `TIPO_SC` | `'SCCF'` |  |
+| `TIPO_CO` | `'CO'` |  |
+| `BLOQUES_POR_DIA` | `96` | Bloques de 15 minutos por dia en la formula de Clave_Bloque de SC (la del Excel). |
+| `SUMAS_SC` | `{'CPF': (0, 1, 6, 7, 12, 13), 'CSF': (2, 4, 8, 10, 14, 16), 'CTF': (3, 5, 9, 11, 15, 17)}` | Posiciones dentro de I:Z (0 = I) que suma cada servicio, igual que las formulas AA:AC del libro. |
+| `FUENTES` | `dict de 2 claves: 'SC', 'CO', …` |  |
+| `ORDEN` | `['SC', 'CO']` |  |
+| `RE_UNIDAD` | `re.compile('-\\d+\\s*$')` | Una central "-numero" que no este en la lista es sospechosa: el sufijo indica unidad, y las unidades son justamente lo que tienen los embalses. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores. |
+| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def quitar_filtros(sh, log=print)`
+
+Muestra todas las filas de una hoja que tiene un filtro aplicado.
+
+Hay que hacerlo ANTES de pegar: con un filtro puesto en el destino, la
+escritura de un bloque de valores no cae en las filas que corresponden
+(en Cálculo_Sobrecostos quedó una fila con la fecha en todas las columnas;
+sin el filtro salió bien, usuaria 2026-10-29). Se limpia solo el criterio:
+las flechas del filtro quedan. Cubre el filtro de la hoja y el de las
+tablas (ListObjects). Devuelve cuantos filtros se limpiaron.
+
+#### `def buscar_hoja(wb, nombre)`
+
+#### `def col_num(letra)`
+
+#### `def col_letra(n)`
+
+#### `def ultima_fila(sh, col, desde=1)`
+
+#### `def dia_de(v)`
+
+DIA() de Excel para lo que venga en la celda de fecha: un datetime (xlwings),
+un numero de serie, o un texto "dd-mm-aaaa" / "dd/mm/aaaa" / "aaaa-mm-dd"
+(el CSV). None si no se entiende.
+
+#### `def clave_bloque(dia, bloque)`
+
+DIA & "#" & bloque, como lo arma el Excel ("1#38").
+
+#### `def leer_sc(app, ruta, cfg, log)`
+
+Devuelve (filas_id, filas_pro, filas_suma, avisos) del Calculo_Sobrecostos.
+
+filas_id:   5 valores (C:G).
+filas_pro:  las 18 prorratas (I:Z), tal cual.
+filas_suma: CPF, CSF, CTF (AA:AC), sumadas desde las 18.
+
+#### `def leer_co(ruta, cfg, log)`
+
+Devuelve (filas_id, filas_pro, filas_suma, avisos) del Reporte_CRA (csv).
+filas_pro va vacia: el CSV no trae el desglose ID / Pmax / Real.
+
+#### `def leer_bloque_destino(sh, tipo, log)`
+
+Lee del propio destino las filas de un tipo (SCCF o CO).
+
+Sirve para conservar el bloque que el usuario NO eligio actualizar: como los
+dos bloques van uno debajo del otro, hay que reescribirlos juntos.
+
+#### `def controlar_formulas(sh, log)`
+
+Mira la fila 9 entre AD y COL_FIN_CONTROL_FORMULAS y avisa si la
+particion BLOQUES_FORMULA no calza con el libro: una columna de la particion
+sin formula (se estiraria vacia) o una formula fuera de la particion (no se
+estiraria). No cambia nada: solo avisa.
+
+#### `def actualizar_en_libro(app, wb_d, rutas, hacer, aamm_respaldo, log, progreso)`
+
+El trabajo de verdad, sobre un libro YA ABIERTO: lee los origenes, limpia
+y escribe la hoja "SC y CO" y estira las formulas. No cambia el modo de
+calculo, no recalcula ni guarda: eso es de quien abrio el libro.
+
+Lo usan ejecutar() (la ventana de este script) y Actualiza_datos.py, que en
+15 minutos tiene SC y CO como casillas de la planilla 5 junto con FD y
+prorrata, sobre el mismo libro abierto.
+
+rutas: {"SC": Calculo_SobrecostosSSCC, "CO": Reporte_CRA (.csv)}; solo hacen
+       falta las de lo que se pide en `hacer`.
+Devuelve (hoja, n_sc, n_co, avisos). Ante un problema lanza la excepcion.
+
+#### `def ejecutar(rutas, hacer, aamm_respaldo, log, progreso)`
+
+hacer: subconjunto de ["SC", "CO"]. Devuelve (ok, resumen).
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/15min/actualizadores/Actualiza_Sobrecostos.py`
+
+> Actualiza Cálculo_SobrecostosSSCC  —  VERSION 15 MIN
+> Ventana propia del maestro 01 Sobrecostos/Cálculo_SobrecostosSSCC_AAMM_*.xlsm,
+> separada de la de las planillas 3, 5 y 6 (usuaria, 2026-10-30). Dos casillas:
+>
+>   FD           hojas FD_* desde SSCC_Desempeno (MAPEO_SOBRECOSTOS_FD)
+>   SOBRECOSTOS  hoja SOBRECOSTOS!A7:R desde
+>                01 Sobrecostos/SC_CfrecSinFD_AAMM_para_coyailen.csv, con las
+>                formulas de S:EH al largo de lo pegado
+>
+> El motor es el mismo de Actualiza_datos.py (ejecutar_actualizacion con la
+> planilla "sc"): aca solo esta la ventana. Corre en un hilo aparte, asi que
+> la ventana no se congela mientras trabaja.
+>
+> Se puede correr solo, o recibir del Revisor la ruta de un JSON de traspaso.
+
+**Importa:** `pathlib`, `sys`, `tkinter`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `CLAVES` | `dict de 3 claves: 'destino', 'sscc', 'coyailen', …` | Claves del JSON de traspaso de cada archivo de la ventana. |
+
+### Funciones
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`
+
+**Importa:** `json`, `os`, `pathlib`, `re`, `socket`, `sys`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores. |
+| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | ── Traspaso desde el Revisor ─────────────────────────────────────────────── El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+| `MAPEO_SOBRECOSTOS_FD` | `lista de 6 elementos: {'hoja_origen': 'CT Diario', 'cols_origen': [('D', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'D', 'hoja_destino': 'FD_CT', 'cols_destino': [('C', 'H')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B')]}, {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CPF', 'cols_destino': [('C', 'K')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B'), ('L', 'P')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CSF', 'cols_destino': [('C', 'I')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('A', 'B'), ('J', 'M')]}, …` |  |
+| `MAPEO_P3_FD` | `lista de 3 elementos: {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CPF_FD', 'cols_destino': [('F', 'N')], 'fila_ini_destino': 9, 'fila_det_destino': 'F', 'cols_formulas': [('A', 'E'), ('P', 'R')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CSF_FD', 'cols_destino': [('F', 'L')], 'fila_ini_destino': 9, 'fila_det_destino': 'F', 'cols_formulas': [('A', 'E'), ('N', 'O'), ('Q', 'Y')]}, {'hoja_origen': 'CTF Horario', 'cols_origen': [('B', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CTF_FD', 'cols_destino': [('F', 'M')], 'fila_ini_destino': 9, 'fila_det_destino': 'F', 'cols_formulas': [('A', 'E'), ('O', 'Q'), ('S', 'Z')]}, …` | Planilla 3, modo 15 minutos: en las tres hojas el bloque que se pega empieza en la F (antes D / E / E). |
+| `MAPEO_P5_FD` | `lista de 3 elementos: {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CPF', 'cols_destino': [('B', 'J')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CSF', 'cols_destino': [('B', 'H')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, {'hoja_origen': 'CTF Horario', 'cols_origen': [('B', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CTF', 'cols_destino': [('B', 'I')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, …` |  |
+| `MAPEO_P6_FD` | `lista de 1 elementos: {'hoja_origen': 'CT Diario', 'cols_origen': [('B', 'B'), ('D', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD', 'cols_destino': [('B', 'H')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': []}, …` |  |
+| `SOBRECOSTOS_COYAILEN` | `dict de 6 claves: 'hoja_destino', 'fila_ini', 'col_ini', …` | ── SOBRECOSTOS desde SC sin FD (para Coyailen) ───────────────────────────── Modo 15 minutos (usuaria, 2026-10-29): la hoja SOBRECOSTOS de Cálculo_SobrecostosSSCC se llena con la salida de Reorganiza… |
+| `_RE_FECHA` | `re.compile('^(\\d{1,2})[-/](\\d{1,2})[-/](\\d{4})(?:[ T](\\d{1,2}):(\\d{2})(?::(\\d{2}))?…` |  |
+| `_RE_FECHA_ISO` | `re.compile('^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$')` |  |
+| `BLOQUES_POR_HORA` | `4` | ── Configuración Prorrata (pivot tabla→matriz) ────────────────────────────── Origen: hoja "Prorrata 15min" (en el modo horario era PRORRATA_HORARIA_TABULAR), fila 2 en adelante. |
+| `MAX_FILAS_PRORRATA` | `31 * 24 * BLOQUES_POR_HORA + BLOQUES_POR_HORA` |  |
+| `PRORRATA_CONFIG` | `dict de 9 claves: 'hoja_origen', 'fila_ini_origen', 'col_hora', …` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def buscar_sscc_desempeno(carpeta_reliq: Path) -> Path | None`
+
+FD está un nivel arriba de 02 CASO RELIQUIDACION.
+
+#### `def buscar_sobrecostos_xlsm(carpeta_reliq: Path) -> Path | None`
+
+#### `def buscar_sc_cfrec_coyailen(carpeta_reliq: Path) -> Path | None`
+
+La salida de Reorganiza_SC_Cfrec.py: 01 Sobrecostos/SC_CfrecSinFD_*_para_coyailen.csv.
+
+#### `def buscar_planilla9(carpeta_reliq: Path, prefijo: str) -> Path | None`
+
+#### `def buscar_reporte_cra(carpeta_reliq: Path) -> Path | None`
+
+04 Planilla 9/Reporte_CRA_15min_AAMM.csv — origen del CO de "SC y CO".
+
+#### `def buscar_prorrata(carpeta_reliq: Path) -> Path | None`
+
+04 Planilla 9/Prorrata_Retiros_AAMM…
+
+**— Lógica xlwings —**
+
+#### `def col_letra_a_num(letra: str) -> int`
+
+#### `def expandir_cols(rangos: list) -> list`
+
+#### `def ultima_fila(sheet, col_letra: str, desde: int) -> int`
+
+Última fila con valor O fórmula en la columna, desde 'desde'.
+
+#### `def sheet_last_row_col(sheet, col_num: int, desde: int) -> int`
+
+Última fila con valor o fórmula en columna por número, desde 'desde'.
+
+#### `def ultima_fila_usedrange(sheet, fila_ini: int) -> int`
+
+Última fila usada en la hoja según UsedRange (incluye fórmulas y formatos).
+
+#### `def fmt_tiempo(segundos)`
+
+#### `def aplicar_mapeo(app_xw, wb_o, wb_d, mapeo: list, log_func=print, progreso_func=None)`
+
+Aplica una lista de mapeos entre wb_o (origen) y wb_d (destino).
+
+#### `def valor_csv(texto)`
+
+Texto del csv -> lo que se escribe en Excel. Los numeros van como numero
+(con punto decimal, que es como los escribe el csv: si se mandaran como
+texto, un Excel en español podria leer "3.5" como 35), las fechas
+DD-MM-AAAA / DD/MM/AAAA / AAAA-MM-DD como fecha, lo vacio como celda vacia
+y el resto tal cual.
+
+#### `def leer_csv_coyailen(ruta: Path, n_cols: int=18) -> list`
+
+Filas de datos (sin encabezado) del csv para Coyailen, ya convertidas y
+con n_cols columnas cada una. Sin filas vacias.
+
+#### `def pegar_sobrecostos_coyailen(wb_d, ruta_csv: Path, cfg: dict=SOBRECOSTOS_COYAILEN, log_func=print) -> int`
+
+Pega el csv para Coyailen en la hoja SOBRECOSTOS desde A7 y borra en A:R
+lo que sobre de la pegada anterior. Las formulas de S:EH quedan del mismo
+largo que lo pegado (ver ajustar_formulas_al_largo). Devuelve cuantas
+filas pego.
+
+#### `def ajustar_formulas_al_largo(sh, f_modelo, nuevo_fin, viejo_fin, col_desde, col_hasta, log_func=print)`
+
+Deja cada columna de col_desde:col_hasta que tenga formula en la fila
+f_modelo con esa formula hasta nuevo_fin (Excel corre las referencias
+relativas, como al arrastrar) y borra lo que tenga debajo hasta viejo_fin.
+Las columnas sin formula en la fila modelo no se tocan. Devuelve cuantas
+columnas ajusto.
+
+#### `def aplicar_prorrata(app_xw, wb_o, wb_d, cfg: dict, log_func=print, progreso_func=None)`
+
+Transforma tabla larga (Hora,Suministrador,Valor) a matriz pivote en destino.
+
+#### `def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str, hacer_fd: bool, hacer_otro: bool, log_func=print, progreso_func=None, rutas: dict | None=None, hacer_sc_co: list | None=None) -> tuple[bool, list]`
+
+planilla: 'sc' | 'p3' | 'p5' | 'p6'
+hacer_fd: actualizar FD
+hacer_sc_co: solo p5, subconjunto de ["SC", "CO"]: la hoja "SC y CO", con el
+       motor de Actualiza_SC_CO.py (actualizar_en_libro) sobre el mismo
+       libro abierto. Va despues de FD y prorrata.
+hacer_otro: p3/p5/p6=Prorrata. sc=hoja SOBRECOSTOS desde
+            SC_CfrecSinFD_AAMM_para_coyailen.csv (reemplaza al "Traer
+            Consolidado" del modo horario).
+rutas: dict del traspaso del Revisor. Las claves que vengan se usan tal
+       cual y NO se vuelve a buscar el archivo; las que falten caen al
+       buscar_* de siempre.
+Retorna (ok, lista_rutas_modificadas)
+
+#### `def ejecutar_en_hilo(*args, **kwargs)`
+
+ejecutar_actualizacion desde un hilo que no es el de la ventana: COM
+(xlwings) hay que inicializarlo en cada hilo. Asi la ventana no se congela
+mientras corre (usuaria, 2026-10-30).
+
+**— Ventana —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`
+
+> Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen  —  VERSION 15 MIN
+> Integra el reorganizar_sc_cfrec.py que mando la usuaria (2026-10-29). La
+> logica es la misma; cambia solo de donde lee y donde deja la salida:
+>
+>     01 Sobrecostos/SC_CfrecSinFD_AAMM.csv                 <- entrada
+>     01 Sobrecostos/SC_CfrecSinFD_AAMM_para_coyailen.csv   <- salida
+>
+> El mes ya no va fijo en el codigo (CLAVE): se toma el SC_CfrecSinFD_* mas
+> nuevo de la carpeta, o el que mande el Revisor.
+>
+> Las columnas de la ENTRADA se toman por su encabezado (ver COLUMNAS): en
+> marzo 2026 vino una columna menos antes de "Fecha" y las letras se
+> corrieron. Mapeo (salida <- encabezado de la entrada):
+>     A = Fecha
+>     B = Hora
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `csv`, `io`, `os`, `pathlib`, `re`, `sys`, `time`, `tkinter`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| **— CONFIGURACION —** | | |
+| `CARPETA_SOB` | `'01 Sobrecostos'` |  |
+| `PREFIJO_ENTRADA` | `'SC_CfrecSinFD_'` |  |
+| `SUFIJO_SALIDA` | `'_para_coyailen'` |  |
+| `ENCODING_SALIDA` | `'utf-8-sig'` |  |
+| `CLAVE_TRASPASO` | `'sc_cfrec'` | Clave del JSON de traspaso con la entrada (ver CLAVES_TRASPASO del Revisor). |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
+| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: todo lo de esta version va dentro de la clave SECCION_CONFIG de config.json (ver Actualiza_Pagos_Varios.py). |
+| `COLUMNAS` | `dict de 20 claves: 'clave', 'bloque', 'fecha', …` | Las columnas de la entrada se toman POR ENCABEZADO, no por letra: en marzo 2026 el SinFD trae una columna menos antes de "Fecha" y todo se corrio una letra (usuaria, 2026-10-29). |
+| `OPCIONALES` | `('clave',)` |  |
+| `BANDERAS` | `['cpf_mas', 'cpf_menos', 'csf_mas', 'ctf_mas', 'csf_menos', 'ctf_menos']` | Banderas en el orden de salida K..P (asi venian en el original: CTF(+) antes que CSF(-)). |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_traspaso(argv)`
+
+**— ARCHIVOS —**
+
+#### `def es_salida(ruta)`
+
+#### `def buscar_entrada(carpeta_reliq)`
+
+El SC_CfrecSinFD_*.csv mas nuevo de 01 Sobrecostos (sin las salidas).
+
+#### `def ruta_salida(ruta_entrada)`
+
+Misma carpeta, mismo nombre + _para_coyailen.
+
+#### `def leer_texto(ruta)`
+
+Lee el CSV en UTF-8; si no lo es, cae a Windows-1252 (ANSI).
+
+#### `def reparar_texto(v)`
+
+Repara textos mal codificados, ej: 'DEGAÃ‘' -> 'DEGAÑ'.
+
+#### `def clave_col(texto)`
+
+Encabezado comparable: sin tildes, espacios ni guiones bajos, minusculas.
+
+#### `def ubicar_columnas(encabezado)`
+
+{campo: indice} segun el encabezado. Levanta ValueError con lo que falta.
+
+#### `def a_float(valor)`
+
+#### `def es_uno(valor)`
+
+#### `def es_caso_especial(fila, ix)`
+
+Caso especial: generacion en GEN TG+TV distinta de 0.
+
+#### `def construir_encabezado(h, ix)`
+
+#### `def transformar_fila(fila, h, ix)`
+
+#### `def combinar(grupo, h, ix)`
+
+Une en una sola fila las filas de una misma configuracion y cuarto de hora
+con generacion en GEN TG+TV:
+  - D, F, H (salida) = de la primera fila del grupo (como el BUSCARV
+                       del proceso manual: Unidad = primera unidad)
+  - E (salida)     = suma del Sobrecosto
+  - G (salida)     = suma de la Generacion
+  - banderas K..P  = se marcan si alguna fila del grupo tiene 1
+  - resto          = se toma de la primera fila del grupo
+
+#### `def procesar(ruta_entrada, ruta_sal=None, log=print)`
+
+Escribe la salida y devuelve (ruta_salida, filas_entrada, filas_salida,
+bloques_combinados). Las columnas se ubican por encabezado; si falta
+alguna levanta ValueError y no escribe nada.
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/15min/actualizadores/ventana_chica.py`
+
+> Ventana chica comun de los actualizadores  —  VERSION 15 MIN
+> La usuaria pidio (2026-10-30) ventanas mas simples, intuitivas y chicas,
+> como la de la planilla 1: los botones justos, con su descripcion justa, sin
+> tantas rutas ni tanta informacion. Esta es esa ventana, armada una sola vez:
+>
+>     Titulo                                  (una linea de descripcion)
+>     [Mes 2603 · desde el Revisor]           (solo si vino del Revisor)
+>     ┌ seccion ─────────────────────────────┐
+>     │ ☐ Casilla             nota corta     │
+>     │   Etiqueta   nombre_del_archivo.xlsx │  <- verde si esta, rojo si no;
+>     └──────────────────────────────────────┘     clic abre la carpeta
+>     Estado ...                     00:00:12
+>     [ log chico ]
+>     [ ACCION ]  [Carpeta…]  [Salir]
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `pathlib`, `queue`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `VERDE` | `'#1e7b34'` |  |
+| `ROJO` | `'#c0392b'` |  |
+| `GRIS` | `'#666666'` |  |
+| `AMARILLO` | `'#fff4c2'` |  |
+| `BOTON` | `'#2d7a2d'` |  |
+| `FUENTE` | `'Segoe UI'` |  |
+
+### Clases
+
+#### `class VentanaChica`
+
+- `def __init__(self, titulo, descripcion='', traspaso=None, ancho=560, alto=400)`
+- `def seccion(self, titulo, parent=None)`
+- `def archivo(self, parent, etiqueta, var, crea=False, sangria=0)` — Una linea: etiqueta gris + nombre del archivo en color.
+- `def casilla(self, parent, texto, var, nota=None)`
+- `def nota(self, parent, texto)`
+- `def boton(self, texto, comando, principal=False)`
+- `def pintar(self)`
+- `def log(self, m='')` — Seguro desde cualquier hilo.
+- `def estado(self, m)`
+- `def progreso(self, a=0, t=100, m=None)`
+- `def limpiar_log(self)`
+- `def correr(self, trabajo, fin, boton=None, hilo=True, estado='Procesando...')` — Corre trabajo() (en un hilo, o en el principal si hilo=False, que es lo que necesitan los que manejan Excel desde ahi)…
+- `def iniciar(self)`
+
+### Funciones
+
+#### `def fmt_tiempo(seg)`
+
+#### `def abrir_carpeta(ruta)`
+
+Abre la carpeta de un archivo (o la carpeta misma), subiendo hasta la
+primera que exista. No hace nada con los textos entre corchetes.
+
+#### `def texto_archivo(valor, crea=False)`
+
+(texto, color) para mostrar una ruta: solo el nombre del archivo. Un
+valor entre corchetes es un aviso ("[no encontrado]") y va en rojo. crea:
+es una salida, que puede no existir todavia.
+
+
+---
+
+## `Revisor_Relq/15min/revisor/archivos.py`
+
+> Búsqueda de carpetas y archivos con caché acotada a una relectura.
+>
+> Por qué existe el caché: una relectura completa hacía 68 recorridos de carpeta
+> para 13 carpetas distintas — cada nodo del árbol recorría la carpeta entera de
+> nuevo, y encima ``resolver_carpeta`` recorría la raíz una vez por nodo. En un
+> disco local no se nota; en la T: cada recorrido es un viaje de red y ahí está el
+> tiempo.
+>
+> Se usa ``os.scandir`` y no ``iterdir`` porque trae la fecha y el tamaño en el
+> mismo recorrido: con ``Path.iterdir`` + ``.stat()`` cada archivo cuesta un viaje
+> aparte.
+>
+> El caché está **apagado por omisión** y solo se enciende dentro de
+> ``with cache_directorios():``. Fuera de ahí todo lee del disco como siempre, que
+> es lo que hace falta para que ``mtime()`` no devuelva datos viejos cuando se
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `__comun__`, `datetime`, `os`, `pathlib`, `re`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `TOL_MTIME` | `2` | Segundos de tolerancia al comparar fechas de modificacion entre una copia y su maestro. |
+| `RE_COPIA` | `_archivos.PATRON_COPIA` |  |
+| `_DIR_CACHE` | `{'on': False, 'datos': {}, 'hits': 0, 'scans': 0}` | Apagado por omisión: fuera del context manager las fechas siempre vienen del disco. |
+
+### Clases
+
+#### `class cache_directorios`
+
+Enciende el caché durante un bloque y publica ``(scans, hits)`` al salir.
+
+
+### Funciones
+
+#### `def leer_dir(carpeta)`
+
+Obtiene el listado de una carpeta, usando el caché si está encendido.
+
+#### `def buscar_carpeta(base, nombre)`
+
+Busca una subcarpeta tolerando tildes, mayúsculas y espacios extra.
+
+#### `def resolver_carpeta(base, partes)`
+
+Resuelve partes sucesivas; cada una puede ofrecer nombres alternativos.
+
+#### `def buscar_archivo(carpeta, patron_regex, extensiones)`
+
+Devuelve el archivo original más reciente que coincide con el patrón.
+
+#### `def mtime(ruta)`
+
+Fecha de modificación, tomada del recorrido cuando el caché está activo.
+
+#### `def tamano(ruta)`
+
+Tamaño, tomado del recorrido cuando el caché está activo.
+
+#### `def fmt_fecha(ts)`
+
+#### `def iguales_mtime(a, b)`
+
+#### `def fmt_monto(valor)`
+
+
+---
+
+## `Revisor_Relq/15min/revisor/cambio_hora.py`
+
+> Cambios de hora de Chile, detectados solos a partir del AAMM.
+>
+> Copiado de ``Balance_SSCC/Script/nucleo/cambio_hora.py`` (2026-11-24) para el
+> aviso del recuadro «Balance del caso» del Revisor 15 min, que es igual al de la
+> ventana del BESS (pedido de la usuaria). Se dejo fuera ``hora_mes_correlativa``
+> (usa pandas y el Revisor no la necesita) y se agrego ``bloques_del_mes``.
+>
+> Se recorre el mes hora por hora en UTC y se mira el desfase de
+> ``America/Santiago``: donde cambia, hay cambio de hora. No hay fechas
+> escritas a mano, asi que si la ley cambia la fecha basta con que la
+> base de zonas horarias (``tzdata``) este al dia.
+>
+> Dos clases de cambio:
+>
+> - **adelanta** (septiembre, horario de verano): el reloj salta de 00:00
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `calendar`, `dataclasses`, `datetime`, `functools`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `ZONA_HORARIA` | `'America/Santiago'` |  |
+| `_UTC` | `datetime.timezone.utc` |  |
+| `_UNA_HORA` | `datetime.timedelta(hours=1)` |  |
+| `_TODOS_LOS_PERIODOS` | `frozenset(range(1, 25))` |  |
+
+### Clases
+
+`@dataclass(frozen=True)`
+#### `class CambioHora`
+
+Un cambio de hora y el dia local que lo sufre.
+
+- `def tipo(self)`
+- `def horas_del_dia(self)`
+- `def descripcion(self)`
+
+### Funciones
+
+#### `def hay_base_de_zonas()`
+
+False si no se pudo cargar America/Santiago (falta tzdata).
+
+#### `def cambios_de_hora(anio, mes)`
+
+Lista de CambioHora del mes (vacia si no hay cambio).
+
+#### `def cambios_del_periodo(aamm)`
+
+Lo mismo, a partir del AAMM de la ventana (ej. '2609').
+
+#### `def describir_periodo(aamm)`
+
+Texto para la ventana y el log: si el mes tiene cambio y cuando.
+
+#### `def bloques_del_mes(aamm)`
+
+Bloques de 15 minutos del mes: 96 por dia, +-4 por cada hora que el
+cambio de hora salta o repite (2976 en un mes de 31 dias sin cambio).
+
+#### `def horas_del_dia(anio, mes, dia)`
+
+Periodos que existen en el dia local de Chile (1..24 normalmente).
+
+El dia que se adelanta la hora falta el periodo del salto; el dia
+que se atrasa la hora que se repite se numera despues de la 24
+(1..25), como lo traen las ofertas SSCC en su columna E.
+
+
+---
+
+## `Revisor_Relq/15min/revisor/embalses.py`
+
+> Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
+>
+> La lista base de los 27 embalses vive en el codigo (``CENTRALES_EMBALSE`` del
+> Revisor y de ``Actualiza_SC_CO.py``). Cuando V10 encuentra en un origen una
+> central "-numero" que no esta en la lista, el Revisor pregunta (usuaria,
+> 2026-10-30) si es un embalse nuevo:
+>
+> * si -> va a ``agregadas`` y desde ahi la toman el Revisor y el actualizador
+>   de la hoja "SC y CO";
+> * no -> va a ``ignoradas`` y no se vuelve a avisar.
+>
+> Se guarda en ``__config__/centrales_embalse_15min.json``, compartido por
+> todos los usuarios: que una central sea o no embalse no depende de quien mira.
+> Solo biblioteca estandar + ``__comun__/config.py`` (escritura atomica).
+
+**Importa:** `__comun__`, `pathlib`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `RUTA` | `_cfg.carpeta_config() / 'centrales_embalse_15min.json'` |  |
+
+### Funciones
+
+#### `def leer(ruta=None)`
+
+(agregadas, ignoradas), cada una una lista de nombres.
+
+#### `def ampliar(base, ruta=None)`
+
+Agrega en el lugar (a la misma lista) las centrales agregadas que no
+esten ya. Devuelve las que agrego.
+
+#### `def claves_ignoradas(ruta=None)`
+
+#### `def guardar(agregar=(), ignorar=(), ruta=None)`
+
+Anota las decisiones. Una central agregada deja de estar ignorada y al
+reves. Devuelve True si se escribio.
+
+
+---
+
+## `Revisor_Relq/15min/revisor/estado.py`
+
+> Persistencia del estado de verificaciones y del caché de valores.
+
+**Importa:** `datetime`, `json`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `ARCHIVO_ESTADO` | `'_revisor_verificaciones.json'` |  |
+| `ARCHIVO_CACHE` | `'_revisor_cache_valores.json'` |  |
+
+### Clases
+
+#### `class Estado`
+
+Verificaciones de un mes. Se guardan en ``__config__/AAAA/MM Mes``.
+
+Las rutas, la escritura y la firma se reciben explícitamente.
+
+- `def __init__(self, dir_mes, escribir_json, firma_verificador)`
+- `def cargar(self, aamm)`
+- `def existe(self)`
+- `def guardar(self)`
+- `def get(self, vid)`
+- `def vigente(self, vid)` — El registro guardado, si hay alguno.
+- `def firma_guardada_distinta(self, vid)` — True si hay un registro pero es de una definición anterior.
+- `def set(self, vid, registro)`
+
+#### `class CacheValores`
+
+Guarda el valor ya leído de cada origen junto con la ruta y la fecha de
+modificación del archivo. Si el archivo no cambió y se pide lo mismo, no se
+vuelve a abrir. Se guarda en ``__config__/AAAA/MM Mes`` entre ejecuciones.
+
+Las dependencias de disco las inyecta el punto de entrada.
+
+- `def __init__(self, dir_mes, escribir_json, mtime, tamano, fmt_fecha)`
+- `def cargar(self, aamm)`
+- `def guardar(self)`
+- `def obtener(self, clave, ruta, huella)`
+- `def poner(self, clave, ruta, huella, valor, filas=None)`
+- `def descartar(self, claves=None)`
+
+### Funciones
+
+#### `def leer_estado_mes(aamm, dir_mes)`
+
+Lee el estado de otro mes sin modificar la instancia activa.
+
+
+---
+
+## `Revisor_Relq/15min/revisor/lanzamiento.py`
+
+> Traspaso y lanzamiento de los actualizadores desde el Revisor.
+>
+> Las dependencias de UI, rutas y configuración se inyectan desde el punto de
+> entrada para que este módulo no lo importe ni forme ciclos.
+
+**Importa:** `pathlib`, `re`
+
+### Funciones
+
+#### `def configurar(dependencias)`
+
+Inyecta el espacio histórico del Revisor sin importar su ventana.
+
+#### `def bloqueado_para_escritura(self, ruta)`
+
+True si otro proceso tiene el archivo tomado y no se va a poder
+guardar. Es la prueba DIRECTA de lo que importa: se pide permiso de
+escritura y se cierra al instante, sin escribir ni un byte.
+
+Es mejor que mirar el "~$": Excel deja ese archivo huérfano cuando se
+cae o lo matan, y entonces el "~$" existe para siempre aunque el libro
+esté cerrado. Esta prueba, en cambio, dice la verdad de ahora.
+
+#### `def lock_excel(self, ruta)`
+
+Ruta del "~$" que Excel deja al lado del libro abierto, si existe.
+
+#### `def dueno_del_lock(self, lock)`
+
+Nombre de quien tiene el libro abierto. Excel lo guarda dentro del
+"~$": un byte con el largo y despues el nombre, a veces en ANSI y a
+veces en UTF-16. El formato no esta documentado, asi que esto es al
+mejor esfuerzo: si no se entiende se devuelve None y listo.
+
+#### `def armar_traspaso(self, aamm, planilla, nid=None)`
+
+JSON que reciben los actualizadores. Solo se escriben las rutas que
+el revisor pudo resolver; el actualizador tolera que falte alguna.
+
+nid: la fila DESDE LA QUE se apreto el boton. Hace falta cuando el mismo
+script cuelga de varias filas (en el modo horario, Prorratear estaba en los
+tres .mdb): sin esto el script no puede saber a cual le dieron y tiene que
+adivinar.
+Se manda el id del nodo y tambien la clave de su ruta, ya resuelta.
+
+#### `def lanzar_actualizador(self, nid, indice=0)`
+
+Caso bloqueado (recuadro «Balance del caso»): no se lanza nada. Va aca y
+no en el metodo de la ventana para que ese siga siendo un envoltorio de
+una linea (lo cuenta revisor/test_modulos_fase4.py).
+
+
+---
+
+## `Revisor_Relq/15min/revisor/lectores.py`
+
+> Adaptadores de lectura Excel usados por los verificadores del Revisor.
+>
+> Este módulo no conoce la ventana ni las reglas V4…V17. Conserva los fallbacks
+> openpyxl/xlwings y los diagnósticos OOXML del punto de entrada histórico.
+
+**Importa:** `__comun__`, `pathlib`, `re`, `revisor`, `sys`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `CACHE_COLUMNAS` | `{}` |  |
+| `NS_XL` | `_excel_xml.NS_XL` |  |
+| `NS_REL` | `_excel_xml.NS_REL` |  |
+
+### Funciones
+
+#### `def col_letra(n)`
+
+4 -> "D".  Al reves de col_letra_a_num.
+
+#### `def col_letra_a_num(letra)`
+
+#### `def leer_columna_excel(ruta, hoja, columna, fila_inicio, col_filtro, valores_filtro, log, excluir=None)`
+
+Suma una columna completa desde fila_inicio hacia abajo.
+Si se indica col_filtro, suma solo las filas cuyo valor de esa columna esta
+en valores_filtro (comparacion sin tildes ni mayusculas). Con ``excluir``
+(y valores_filtro vacio) suma todas las filas MENOS las de esos valores:
+asi un valor nuevo que aparezca en la columna entra igual, no se pierde.
+Devuelve (suma, n_filas, {valor_filtro: suma}) o (None, 0, {}).
+
+#### `def buscar_marcas_rapido(ruta, hoja, fila_inicio, reglas, log, tope_detalle=30)`
+
+Busca errores de fórmula y textos prohibidos en columnas puntuales,
+escaneando el XML de la hoja por trozos en vez de cargar el libro.
+
+reglas: [{"rangos": ["CF:CI"], "errores": True, "textos": ["REVISAR"]}, ...]
+Devuelve {"conteo": {motivo: n}, "marcas": [(celda, motivo, valor)]} o None.
+
+#### `def leer_celdas_rapido(ruta, hoja, celdas)`
+
+Lee celdas puntuales de un .xlsx/.xlsm sin cargar el libro completo.
+
+Un .xlsm es un ZIP con XML adentro. Se recorre el XML de la hoja en
+streaming y se corta en cuanto se pasa de la ultima fila pedida, asi que
+para celdas de las primeras filas (H1, EE6) casi no se lee nada, aunque el
+archivo tenga miles de filas y millones de formulas.
+
+Devuelve {celda: valor} con los valores YA CALCULADOS que Excel dejo
+guardados. Si el archivo nunca fue calculado y guardado, no habra valores.
+Devuelve None si no se pudo (formato distinto, hoja inexistente, etc.).
+
+#### `def diagnosticar_celda(ruta, hoja, celda, log)`
+
+Cuando una celda no entrega valor, explica POR QUE mirando el XML crudo:
+si esta vacia, si tiene formula sin resultado guardado, si trae texto, si es
+un error, o si es parte de una celda combinada.
+
+#### `def resolver_hoja(nombres, hoja)`
+
+Traduce lo pedido al nombre real de la hoja: acepta '#1' (por posicion) y
+tolera tildes y mayusculas. Devuelve None si no calza ninguna.
+
+#### `def es_significativo(v)`
+
+Sirve para decidir si una celda 'cuenta' al buscar el ultimo dato de una
+columna: se omiten vacios, ceros y errores de formula (#REF!, #N/D...).
+
+#### `def leer_columnas_rapido(ruta, hoja, columnas, fila_inicio, log)`
+
+``{COL: {fila: valor}}`` sin abrir Excel. Un ``.csv`` (el
+Reporte_CRA_15min del CO, modo 15 minutos) se lee con
+``__comun__/csv_columnas.py`` y la hoja no aplica; todo lo demas va al
+lector OOXML de siempre, que ante un formato que no entiende devuelve None
+para que el llamador caiga a xlwings.
+
+#### `def leer_formulas_rapido(ruta, hoja, columnas, fila_inicio, log)`
+
+Devuelve {"COL": set(filas_que_TIENEN_formula)}.
+
+A diferencia de leer_columnas_rapido, que lee el resultado, esto detecta la
+PRESENCIA del nodo <f>, o sea si la celda es una formula o un valor escrito
+a mano. Sirve para saber hasta donde se arrastro una formula.
+
+Ojo con las formulas compartidas: la primera celda trae la formula completa
+(<f t="shared" ref="L5:L120" si="0">...) y las siguientes solo <f t="shared"
+si="0"/> sin texto. Como aca solo importa que exista un <f>, las dos formas
+cuentan igual.
+
+#### `def armar_tabla(datos, col_clave, cols_valor, log, etiqueta='', excluir=('0',), info=None)`
+
+Convierte {"A":{fila:val}} en {clave_normalizada: (nombre, [valores])}.
+Se salta las filas sin clave, que es lo que aparece como vacios al final.
+
+excluir: claves normalizadas que NO son empresas y hay que descartar. Por
+         defecto el "0", porque ninguna empresa se llama asi y se cuela
+         cuando sobran formulas arrastrando ceros.
+info:    dict opcional que se rellena con {"duplicadas", "excluidas",
+         "vacias"} para que quien llame decida si eso es un fallo.
+
+#### `def configurar(dependencias)`
+
+Inyecta VALORES, CACHE y helpers del punto de entrada sin importarlo.
+
+#### `def obtener_valor(clave, rutas, log, usar_cache=True)`
+
+Devuelve (valor, mensaje_error_o_None).
+Si el archivo no cambio desde la ultima lectura y se pide exactamente lo
+mismo, devuelve el valor guardado sin abrir el archivo.
+
+
+---
+
+## `Revisor_Relq/15min/revisor/verificaciones.py`
+
+> Motor de las comprobaciones V4…V17 del Revisor.
+>
+> No importa el punto de entrada para evitar ciclos. ``configurar`` recibe una vez
+> las constantes y adaptadores históricos que usa el motor; la ventana solo llama
+> a ``comprobar`` y conserva el orden observable de ejecución.
+
+### Funciones
+
+#### `def configurar(dependencias)`
+
+Inyecta el espacio histórico del Revisor sin importar su ventana.
+
+#### `def comprobar(self, c, valores, L)`
+
+Corre una comprobacion y devuelve un dict con su resultado.
+
+
+---
+
+## `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`
+
+> ActualizaRemplazos.py
+>
+> Entradas (por ahora, en la carpeta desde donde se ejecuta el script):
+> "Reemplazos forzados.xlsx"                                      Copiar del ultimo mes reliquidado y confirmar
+> "datos_reuc_reemplazos_*.xlsx"                                  descargar de la pag REUC
+> "datos_reuc_*.xlsx"                                             descargar de la pag REUC
+> "Cuadros de Pago_Balances_SEN_*_Simplificado_def.xlsb"          de PLABACOM, el más actualizado
+> "1_CUADROS_PAGO_SSCC_*.xlsm"                                    del disco T, el más actualizado
+>
+> Archivo destino (se selecciona en la ventana):
+> "0_CUADROS_RELIQUIDACIÓN SSCC_*.xlsm"  -> el del mes que estamos trabajando.
+>
+> El programa:
+>   1. Genera el archivo de salida "Reemplazos_AAAAMMDD_SSCC.xlsx" (igual que antes).
+>   2. Escribe directamente en la hoja EMPRESAS del archivo destino:
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `json`, `os`, `pandas`, `pathlib`, `queue`, `re`, `shutil`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`, `xlwings`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `DIR_CONFIG` | `_cfg.carpeta_config()` | La carpeta de auxiliares vive en __config__/, junto al resto de los datos intermedios del sistema, y es compartida por todos los usuarios. |
+| `NOMBRE_AUXILIARES` | `'Auxiliares REUC'` |  |
+| `CARPETA_AUXILIARES` | `DIR_CONFIG / NOMBRE_AUXILIARES` |  |
+| `CARPETA_AUXILIARES_LEGADO` | `Path(__file__).resolve().parents[3] / 'Revisor_Relq' / 'Reemplazos REUC' / 'Auxiliares'` | Donde estaba antes: al lado del .py. |
+| `CONFIG_PATH` | `DIR_CONFIG / 'reemplazos_reuc.json'` |  |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | UTILIDADES TRASPASO DESDE EL REVISOR El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+| **— BÚSQUEDA EN DISCO COMPARTIDO (PLABACOM) —** | | |
+| `RAIZ_PLABACOM_DEFAULT` | `'T:\\Facturacion\\Plabacom'` |  |
+| `PATRON_BALANCES` | `'balances_sen.*simplificado.*\\.xlsb$'` | Se compara contra el nombre normalizado (minúsculas, sin tildes). |
+| **— BÚSQUEDA CONJUNTA: BALANCES SEN + 1_CUADROS_PAGO_SSCC —** | | |
+| `RAIZ_FACTURACION_DEFAULT` | `'T:\\Facturacion'` |  |
+| `NARANJO` | `'#d97706'` |  |
+| `PATRON_SSCC` | `'1_cuadros_pago_sscc.*\\.xlsm$'` |  |
+| `MESES_ES` | `lista de 12 elementos: 'enero', 'febrero', 'marzo', …` |  |
+| **— Verificación de coherencia nombre de archivo vs carpeta —** | | |
+| `MESES_ABR` | `dict de 13 claves: 'ene', 'feb', 'mar', …` |  |
+| **— DESCARGA AUTOMÁTICA DESDE REUC (playwright) —** | | |
+| `URL_REUC_EMPRESAS` | `'https://reuc.coordinador.cl/maestro_usuarios/empresas/exportar_reuc?&text_search='` |  |
+| `URL_REUC_REEMPLAZADAS` | `'https://reuc.coordinador.cl/maestro_usuarios/empresas/export_reemplazadas_data?&text_sea…` |  |
+| `PATRONES_AUXILIARES` | `('datos_reuc*.xlsx', 'Reemplazos forzados*.xlsx')` | Lo que la carpeta de auxiliares tiene que contener; sirve para saber si en la carpeta vieja quedo algo de verdad y no solo basura suelta. |
+| `SELECTORES_CORREO` | `tupla de 9 elementos: 'input[type="email"]', 'input[name*="email" i]', 'input[id*="email" i]', …` | Campos donde el acceso unificado pide el correo. |
+| `RE_CORREO` | `re.compile('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def buscar_archivo(ruta, patron)`
+
+Busca por glob y devuelve el más reciente (ignora temporales ~$).
+
+#### `def extraer_fecha(texto)`
+
+Busca una fecha tipo AAAAMMDD dentro de un string.
+
+#### `def extraer_fecha_aamm(texto)`
+
+Extrae fecha AAMM.
+
+#### `def fecha_aaaammdd_a_ddmmaaaa(aaaammdd)`
+
+'20260722' -> '22-07-2026'. Si no calza el formato, devuelve tal cual.
+
+#### `def col_letra_a_num(letra)`
+
+#### `def subcarpeta_que_contiene(carpeta, *fragmentos)`
+
+Devuelve la primera subcarpeta cuyo nombre normalizado contiene TODOS
+los fragmentos dados. Tolera tildes, mayúsculas y espacios de más.
+
+#### `def meses_hacia_atras(desde=None, cantidad=36)`
+
+Genera tuplas (año, mes) desde el mes actual hacia atrás.
+
+#### `def archivos_que_matchean(carpeta, patron)`
+
+#### `def archivo_en_carpeta_resultados(carpeta_version, aamm, patron_regex, log=None)`
+
+Dentro de "<version>/Publicar/01 Resultados_AAMM_.../" busca el archivo.
+Si no lo encuentra por esa ruta, hace una búsqueda recursiva de respaldo
+dentro de la carpeta de la versión. Devuelve la ruta o None.
+
+#### `def buscar_plabacom(raiz=RAIZ_PLABACOM_DEFAULT, patron_regex=PATRON_BALANCES, meses=36, log=None)`
+
+Recorre T:\Facturacion\Plabacom\<AAAA>\<AAMM>\<02 Definitivo | 01 Preliminar>
+         \Publicar\01 Resultados_AAMM_...\<archivo>
+
+Va del mes más reciente hacia atrás. En cada mes prueba primero
+"02 Definitivo" y luego "01 Preliminar". Devuelve (ruta, descripcion) o
+(None, mensaje de error).
+
+log: callback opcional para ver el detalle del recorrido.
+
+#### `def carpeta_mes_facturacion(raiz_facturacion, y, m)`
+
+T:\Facturacion\<AAAA>\<MM Mes>   (ej: 2026\06 Junio)
+Acepta que la carpeta se llame por número, por nombre, o ambos.
+
+#### `def buscar_sscc_en_version(carpeta_version, patron_regex=PATRON_SSCC, log=None)`
+
+Dentro de "<version>/SSCC/" busca 1_CUADROS_PAGO_SSCC_*.xlsm.
+
+#### `def aamm_desde_nombre(nombre)`
+
+Intenta sacar el AAMM del nombre del archivo. Reconoce dos formatos:
+  - "..._2606_..."          -> 2606
+  - "..._jun26_..."         -> 2606
+Devuelve None si no logra determinarlo.
+
+#### `def sufijo_desde_nombre(nombre)`
+
+Devuelve 'def', 'pre' o None según el sufijo del archivo.
+
+#### `def verificar_coherencia(ruta, aamm_carpeta, version_carpeta)`
+
+Compara el nombre del archivo contra la carpeta donde está.
+Devuelve una lista de avisos (vacía si todo calza).
+
+#### `def buscar_par_mensual(raiz_facturacion=RAIZ_FACTURACION_DEFAULT, meses=36, log=None)`
+
+Busca los DOS archivos exigiendo que vengan del MISMO mes y del MISMO
+proceso (Definitivo o Preliminar):
+
+    Balances SEN : <raiz>\Plabacom\<AAAA>\<AAMM>\<version>\Publicar\01 Resultados_...
+    SSCC         : <raiz>\<AAAA>\<MM Mes>\<version>\SSCC
+
+Recorre del mes más reciente hacia atrás. En cada mes prueba Definitivo y
+después Preliminar; solo acepta la combinación si ENCUENTRA LOS DOS.
+
+Devuelve (dict, info) o (None, mensaje).
+
+#### `def carpeta_auxiliares()`
+
+Carpeta ``__config__/Auxiliares REUC``. La crea si no existe.
+
+#### `def carpeta_datos_guardada(cfg)`
+
+Carpeta de datos del config, corrigiendo la que apunta a la carpeta vieja.
+
+Esto es lo unico que se migra solo: un texto en el JSON de config. Los
+archivos los mueve la persona (ver ``avisar_legado``).
+
+#### `def pendientes_en_legado()`
+
+Archivos de auxiliares que quedaron en la carpeta vieja, al lado del .py.
+
+#### `def avisar_legado(log=print)`
+
+Avisa que hay auxiliares en la carpeta vieja, al lado del .py.
+
+No se mueve nada solo: es la misma regla que el resto de ``__config__``,
+donde la migracion la hace la persona. Pero callarse tampoco sirve, porque
+desde afuera solo se ve que "no encuentra los archivos".
+
+#### `def buscar_archivo_con_respaldo(carpeta_preferida, patron, log=print)`
+
+Busca primero en carpeta_preferida (la que eligio el usuario o quedo
+guardada en config). Si ahi no esta, cae de respaldo a Auxiliares REUC
+-- que es donde SIEMPRE deberia estar-- y avisa por log cual de las
+dos uso, para que quede claro y no parezca que "no encuentra nada".
+
+#### `def correo_valido(texto)`
+
+Un correo con forma de correo. No valida que exista, solo el formato.
+
+#### `def descargar_reuc(carpeta_destino=None, log=print, timeout_login_seg=600, espera_descarga_seg=180, correo=None, al_detectar_correo=None)`
+
+Abre un navegador para que el usuario inicie sesion en REUC y, apenas
+la sesion queda confirmada, descarga los dos exports:
+  - datos_reuc_*.xlsx               (exportar_reuc)
+  - datos_reuc_reemplazos_*.xlsx    (export_reemplazadas_data)
+
+Los guarda en la carpeta de auxiliares (por defecto
+``__config__/Auxiliares REUC``, compartida por todos los usuarios).
+
+Flujo:
+  1. Espera a que el usuario termine el login (el acceso unificado
+     rebota entre dominios; solo se acepta la URL de REUC misma).
+  2. Confirma la sesion con una peticion liviana.
+  3. Descarga cada export UNA sola vez, esperando con paciencia.
+
+Correo: si viene uno recordado se escribe solo en el campo del login
+(sin pisar lo que la persona haya empezado a escribir) y el cursor queda
+en la clave. Si en cambio lo escribe ella, se avisa por
+``al_detectar_correo(correo)`` para poder recordarlo la proxima vez.
+
+Seguridad: no se guarda nada de la sesion. Cada ejecucion abre un
+navegador nuevo y sin memoria (sin perfil, sin cookies persistidas).
+La CLAVE nunca pasa por este script ni se guarda en ninguna parte: se
+escribe directamente en la pagina real de REUC, dentro del navegador.
+Lo unico que se recuerda es el correo.
+
+Devuelve un dict {"reuc": Path, "reemplazos": Path}.
+
+#### `def ultima_fila(sheet, col_letra, desde)`
+
+Última fila con contenido en una columna (considera fórmulas).
+
+#### `def procesar_datos(carpeta_datos, archivo_cuadros, archivo_xlsb=None, archivo_xlsm=None, log=print)`
+
+Devuelve un dict con los DataFrames que se usan tanto para el archivo
+de salida como para escribir en el archivo destino.
+
+archivo_xlsb / archivo_xlsm: rutas explícitas (disco compartido). Si vienen
+en None, se buscan en la carpeta de datos como respaldo.
+
+#### `def carpeta_reemplazos_reuc(ruta_destino)`
+
+Dos niveles por encima de la carpeta del "0_CUADROS_RELIQUIDACION":
+
+    ...\SSCC\02 CASO RELIQUIDACION\00 Entregables\0_CUADROS_...xlsm
+         ^-- aca se crea "Reemplazos REUC"
+
+O sea: <carpeta del archivo>.parents[2] / "Reemplazos REUC".
+
+#### `def respaldar_fuentes(datos, carpeta, log=print)`
+
+Copia a "Reemplazos REUC" los archivos que se usaron para armar el
+resultado, para que quede todo junto y trazable. Si ya existen, se
+reemplazan.
+
+#### `def generar_archivo_salida(datos, carpeta_salida, log=print)`
+
+#### `def escribir_en_destino(ruta_destino, datos, log=print, dejar_abierto=True)`
+
+Hoja EMPRESAS del archivo destino:
+  B:C -> EMPRESA / RUT           (desde df_salida)
+  H:I -> Reemplazada / Reemplazante  (reemplazos válidos + forzados)
+Fila 1 = encabezado en ambos bloques. Se limpia el contenido antes de pegar,
+manteniendo el formato de las celdas.
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`
+
+> Actualiza el Access de la planilla 9
+> (Ocupar_este_para_Reliquidacion_AAMM_*.mdb)
+> Reemplaza a "para ricardo.py" + archivo_de_configuracion.yaml.
+>
+> Actualiza DOS tablas:
+>
+>   Sobrecostos      (Clave Año_Mes, Tipo_sobrecosto, Central, Hora Mensual,
+>                     Sobrecosto), desde cuatro bloques de las planillas 3, 5 y 6
+>   Central_Empresa  (Central, Empresa), desde tres hojas de propietarios
+>
+> DE DONDE SALE CADA DATO  —  replicado del script original
+> Sobrecostos (4 bloques de 5 columnas cada uno):
+>
+>  | Fuente   | Archivo | Hoja                        | Cols    | Datos desde |
+>  |----------|---------|-----------------------------|---------|-------------|
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| **— motor de Access, reutilizado —** | | |
+| `_AYUDA` | `f'Los dos archivos tienen que estar en la misma carpeta y ser de la\nmisma versión. Copia…` |  |
+| `_NECESITA` | `conjunto de 5 elementos: 'fuentes_externas', 'filtro_por_valores', 'borrar_todo', …` | Las cuatro hacen falta: borrar_todo para vaciar la tabla, cols_no_cero para el filtro de Central != 0, y las otras dos para pasar fuentes propias. |
+| `_TIENE` | `set(getattr(_ADA, 'CAPACIDADES', ()))` |  |
+| **— CONFIGURACION —** | | |
+| `TABLA_SOB` | `'Sobrecostos'` |  |
+| `TABLA_CE` | `'Central_Empresa'` |  |
+| `IDX_CLAVE` | `0` | Indices DENTRO del bloque de 5 columnas (0-based), segun el orden de la tabla: 0 Clave Año_Mes \| 1 Tipo_sobrecosto \| 2 Central \| 3 Hora Mensual \| 4 Sobrecosto |
+| `IDX_CENTRAL` | `2` |  |
+| `IDX_MONTO` | `4` |  |
+| `RE_AAMM` | `re.compile('[_\\s](\\d{4})[_\\s]*[Rr]\\d')` | La Clave Año_Mes viene MAL desde el origen: siempre trae 23xx aunque el mes sea otro (2405 llega como 2305). |
+| `ENCABEZADOS_ESPERADOS` | `('clave', 'tipo', 'central', 'hora', 'pago')` | Encabezados que se esperan, solo para avisar si el archivo cambio. |
+| `PLANILLAS` | `dict de 3 claves: 'p3', 'p5', 'p6', …` | Todo se organiza POR PLANILLA: una casilla por planilla, y al marcarla se actualizan sus bloques de Sobrecostos Y sus propietarios. |
+| `ORDEN_PL` | `['p3', 'p5', 'p6']` |  |
+| `CARPETA_P9` | `'04 Planilla 9'` |  |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def aamm_de_nombre(ruta)`
+
+El AAMM del nombre de un archivo: '..._2502_R01P.xlsm' -> 2502.
+None si no se puede sacar.
+
+#### `def detectar_aamm(rutas, log)`
+
+El AAMM comun a los archivos. Si no coinciden entre si, lo dice: son
+archivos de meses distintos y eso es un problema en si mismo.
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def leer_propietarios(ruta, cfg, log)`
+
+(Central, Empresa) de una hoja de propietarios, SIN abrir Excel.
+
+El largo lo manda la columna de la CENTRAL: se corta en su primera celda
+vacia aunque la de empresa siga con datos. En CONSUMOS_PROPIOS las dos
+columnas no son contiguas (B y H) y HAY centrales sin propietario, que se
+conservan con la empresa en None.
+
+#### `def revisar_encabezados(ruta, cfg, log)`
+
+Lee la fila de encabezado del bloque y avisa si no se parece a lo
+esperado. No corta el proceso: los datos se leen por POSICION, asi que un
+encabezado distinto no rompe nada, pero conviene saberlo.
+
+#### `def cargar_central_empresa(ruta_mdb, filas, solo_lectura, log)`
+
+Vacia Central_Empresa y carga UNA fila por central.
+
+filas: lista de (central, empresa, origen). El origen es solo para poder
+decir de que planilla vino cada una cuando hay conflicto.
+Devuelve (ok, n_insertadas, n_sin_dueno).
+
+Transaccion unica: si algo falla, se revierte y la tabla queda como estaba.
+Las centrales SIN propietario se cargan igual, con la empresa en NULL: son
+datos validos. El Revisor comprueba despues si alguna de esas tiene plata.
+
+#### `def columnas_tabla_de(cur, tabla)`
+
+Nombres de columna de una tabla cualquiera del Access.
+
+#### `def guardar_excel_dump(ruta_mdb, tabla, encabezados, filas, log)`
+
+Guarda en un Excel lo que se cargo, al lado del .mdb.
+
+Es el equivalente del df_ricardo_salida.xlsx del script viejo, pero con el
+nombre de la tabla y del mes, y junto al Access en vez del directorio de
+trabajo del momento.
+
+#### `def ejecutar(rutas, seleccion, solo_lectura, guardar_dump, log, progreso, aamm=None)`
+
+seleccion: lista de planillas ('p3','p5','p6'). Por cada una se cargan sus
+bloques de Sobrecostos Y sus propietarios.
+
+aamm: el mes que se escribe en la Clave Año_Mes de TODAS las filas. Si no
+viene, se saca del nombre de los archivos. Nunca se usa el valor del origen,
+que viene mal (siempre 23xx).
+
+Devuelve (ok, resumen).
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`
+
+> Actualiza Cuadro 0   (0_CUADROS_RELIQUIDACION SSCC)
+> ALCANCE: deja los DATOS y las FORMULAS al dia, nada mas.
+>     - pega la tabla del 1_CUADROS
+>     - la tasa de O2, si se le da una
+>     - reescribe las listas de empresas (K de la hoja #3, I de 01.SSCC)
+>     - estira o corta las formulas de L:P, R:U, A:G y J:K
+> NO llama a Cuadro de pagos, NO llama a Actualiza Rango y NO refresca la tabla
+> dinamica de CPRT: eso se hace a mano en Excel despues de correr esto. La
+> dinamica cuelga de una Power Query ("Consulta - TEE") que depende de un libro
+> externo, y automatizarla escondia los errores en vez de resolverlos.
+>
+> ES EL ARCHIVO QUE SE VA A PAGO, asi que cada paso queda escrito en el log con
+> lo que habia antes y lo que quedo despues.
+>
+> COMO ESTA ARMADO EL LIBRO  (lo que hay que entender antes de tocar nada)
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| **— Hojas y celdas —** | | |
+| `IDX_HOJA_3` | `2` |  |
+| `HOJA_SSCC` | `'01.SSCC_Recurso_Técnico'` |  |
+| `HOJA_ORIGEN_CUADRO1` | `'01.SSCC_Recurso_Técnico'` |  |
+| `CELDA_TASA` | `'O2'` |  |
+| `ORIGEN_TABLA` | `('I', 'K')` | Tabla que se pega del 1_CUADROS: I9:K de su hoja -> A5:C de la hoja #3 |
+| `ORIGEN_TABLA_FILA` | `9` |  |
+| `DESTINO_TABLA` | `('A', 'C')` |  |
+| `DESTINO_TABLA_FILA` | `5` |  |
+| `BLOQUES_TABLA` | `[('D', 'D')]` | La D de la hoja #3 es una formula que acompaña a la tabla A:C: D5 = B5 + C5 (el neto por empresa: lo que paga mas lo que recibe) O sea que su largo lo manda la TABLA PEGADA, no la lista K. |
+| `FILA_K` | `5` | --- Formulas que se escriben ---------------------------------------------- IMPORTANTE: por COM las formulas se escriben en INGLES y con COMA como separador, aunque en pantalla se vean en espanol con… |
+| `FORMULA_K` | `'=LET(x,UNIQUE(VSTACK(F{f}:F{tope},A{f}:A{tope})),FILTER(x,(x<>0)*(x<>"")))'` |  |
+| `TOPE_K` | `1000` |  |
+| `FILA_I` | `9` |  |
+| `FORMULA_I` | `'=LET(x,UNIQUE(C{f}:C{tope}),FILTER(x,(x<>0)*(x<>"")))'` |  |
+| `TOPE_I` | `4345` |  |
+| `BLOQUES` | `lista de 3 elementos: ('#3', 5, [('L', 'P'), ('R', 'U')], 'K'), ('SSCC', 9, [('A', 'G')], 'K'), ('SSCC', 9, [('J', 'K')], 'I'), …` | --- Bloques de formulas que hay que estirar o cortar ---------------------- (hoja, primera_fila, [(col_ini, col_fin), ...], que define el largo) "K" -> tantas filas como empresas haya en K de la hoja… |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_tasa_guardada(cfg, aamm)`
+
+(valor, fecha) de la tasa guardada para ese mes, o (None, None).
+
+Se guarda POR MES a proposito: la tasa es del periodo. Guardada suelta, el
+mes siguiente arrastraria la del anterior sin que se note.
+
+#### `def guardar_tasa(aamm, valor)`
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def buscar_hoja(wb, nombre)`
+
+Busca la hoja tolerando tildes y mayusculas.
+
+#### `def col_num(letra)`
+
+#### `def ultima_fila(sh, col, desde=1)`
+
+Ultima fila con ALGO en la columna, mirando de abajo hacia arriba.
+Cuenta las cadenas vacias como contenido: para el desbordamiento un "" es
+tan estorbo como un numero.
+
+#### `def recalcular(app, log, motivo)`
+
+Recalcula UNA vez y dice cuanto tardo.
+
+El libro se queda en calculo MANUAL de punta a punta. Con automatico, cada
+AutoFill dispara un recalculo completo, y las formulas de aca son caras: L5
+es =SUMIF(A:A,K5,D:D), un SUMIF de COLUMNA ENTERA repetido por cada empresa,
+y J9/K9 evaluan su SUMIF dos veces (una en la condicion y otra en el
+resultado). Recalcular cuatro veces a proposito, en vez de una por cada
+escritura, es la diferencia entre segundos y minutos.
+
+Se cronometra y queda en el log: si algun mes se pone lento, se ve donde.
+
+#### `def fmt_tiempo(seg)`
+
+#### `def paso_pegar_tabla(sh1, sh3, log)`
+
+I9:K del cuadro 1 -> A5:C de la hoja #3. Solo valores.
+
+#### `def paso_tasa(sh3, valor, log)`
+
+#### `def paso_formula_desbordada(sh, celda, formula, col, fila, log, etiqueta)`
+
+Limpia la columna y escribe la formula. Devuelve la ultima fila ocupada.
+
+Limpiar PRIMERO es obligatorio: cualquier celda no vacia debajo hace que la
+formula desbordada tire #DESBORDAMIENTO, y al reliquidar el archivo llega
+con los datos del mes anterior.
+
+#### `def paso_estirar(sh, fila_ini, bloques, hasta, log)`
+
+Deja las formulas de esos bloques cubriendo exactamente hasta 'hasta'.
+
+#### `def paso_validar_signos(sh, log)`
+
+AVISO, no corta. Comprueba lo mismo que valida CuadroPago antes de armar
+la matriz: en la tabla I:K, todo numero de la columna J (paga) tiene que ser
+NEGATIVO y todo numero de la K (recibe) POSITIVO.
+
+Se avisa aca porque CuadroPago ATRAPA su propio error: muestra un MsgBox y
+sale con Exit Sub sin escribir la matriz. Corriendola a mano se ve el cartel,
+pero conviene saber de antemano si va a fallar. Devuelve True si esta OK.
+
+#### `def ejecutar(rutas, op, log, progreso)`
+
+Corre la secuencia completa. Lo unico opcional es la tasa, porque puede
+llegar al final del mes, y guardar.
+
+op: {"tasa": float o None para no tocarla, "guardar": bool}
+Devuelve (ok, resumen).
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`
+
+> Actualiza la tabla [Sobrecostos] de un Access .mdb consolidando la informacion
+> de tres archivos Excel con macros (.xlsm).
+>
+> Estructura de carpetas esperada:
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `decimal`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `FUENTES` | `dict de 3 claves: 'SSCC', 'CO', 'CCA', …` | base: de donde cuelga la "carpeta" de cada fuente. |
+| `ORDEN_FUENTES` | `['SSCC', 'CO', 'CCA']` |  |
+| `CAPACIDADES` | `frozenset({'fuentes_externas', 'filtro_por_valores', 'borrar_todo', 'cols_no_cero', 'forz…` | Capacidades que este modulo le ofrece a quien lo importe (Actualiza_Energia.py). |
+| `TABLA_ACCESS` | `'Sobrecostos'` |  |
+| `COLUMNAS_ESPERADAS` | `['Clave Año_Mes', 'Tipo_sobrecosto', 'Central', 'Hora Mensual', 'Sobrecosto']` |  |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG POR PC/USUARIO config.json es compartido con el Revisor y el resto de los actualizadores. |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | TRASPASO DESDE EL REVISOR El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+| `NS_XL` | `_excel_xml.NS_XL` | Lectura rapida: el .xlsx/.xlsm como ZIP, sin abrir Excel Las planillas son pesadas y aca solo hay que LEERLAS. |
+| `NS_REL` | `_excel_xml.NS_REL` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_traspaso(argv)`
+
+**— UTILIDADES —**
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def buscar_carpeta(base, nombre)`
+
+Busca una subcarpeta comparando nombres normalizados (tildes/mayusculas).
+
+#### `def buscar_archivo(carpeta, patron_regex, extensiones=('.xlsm', '.xlsx', '.xlsb'))`
+
+Archivo mas reciente cuyo nombre normalizado calza con el patron.
+
+#### `def col_letra(n)`
+
+4 -> "D".  Al reves de col_letra_a_num.
+
+#### `def col_letra_a_num(letra)`
+
+#### `def fmt_tiempo(seg)`
+
+#### `def es_vacio(v)`
+
+#### `def es_cero(v)`
+
+**— LECTURA DE EXCEL (xlwings, solo lectura) —**
+
+#### `def buscar_hoja(wb, nombre)`
+
+#### `def ultima_fila(sheet, col_num, desde)`
+
+Ultima fila con contenido en una columna, usando .formula (capta formulas).
+
+#### `def leer_bloque(sheet, f1, c1, f2, c2)`
+
+Devuelve siempre una lista de filas (listas).
+
+#### `def leer_matriz_rapida(ruta, cfg, log)`
+
+La matriz de la fuente leyendo el ZIP, sin Excel. None si no se pudo.
+
+#### `def leer_fuente(app, ruta_xlsm, cfg, log)`
+
+La matriz de 5 columnas de una fuente, ya filtrada.
+
+Primero intenta el lector rapido (ZIP + XML, sin Excel). Si el archivo no es
+un .xlsx/.xlsm o algo falla, cae a xlwings.
+
+`app` puede ser una instancia de xlwings, None, o una FUNCION que la crea al
+llamarla. Lo ultimo es lo que usa proceso(): asi Excel se abre solo si de
+verdad hace falta, que con planillas normales no pasa nunca.
+
+#### `def driver_access()`
+
+El nombre del driver ODBC de Access. Lanza con un mensaje util si no hay.
+
+El mensaje LISTA los drivers que pyodbc si ve, y dice que Python se esta
+usando. Sin eso no se puede distinguir entre "no hay ningun driver ODBC"
+(instalacion rota o pyodbc mal), "hay drivers pero ninguno de Access"
+(falta el Access Database Engine) y "hay uno de Access pero de otra
+arquitectura" (Office de 32 bits con Python de 64).
+
+Tambien importa cuando el mismo script funciono antes en el mismo PC: casi
+siempre significa que se lanzo con OTRO Python (otra instalacion, otro
+entorno virtual, o pythonw vs python), y por eso se muestra el ejecutable.
+
+#### `def conectar_access(ruta_mdb)`
+
+#### `def columnas_tabla(cur)`
+
+Devuelve [(nombre, tipo_python)] de la tabla, en orden.
+
+#### `def mapear_columnas(cols_tabla, log)`
+
+Elige las 5 columnas destino: por nombre si calzan, si no las 5 primeras.
+
+#### `def a_numero(valor)`
+
+Convierte a int/float lo que venga (numero, o texto con formato chileno/ingles).
+Devuelve None si no se puede.
+
+#### `def clave_a_numero(valor)`
+
+La columna 'Clave Año_Mes' SIEMPRE se entrega como numero (AAAAMM).
+Acepta 202506, '202506', '2025-06', '06/2025', ' 202.506 ' o una fecha.
+
+#### `def coercionar(valor, tipo)`
+
+Adapta el valor leido de Excel al tipo de la columna en Access.
+
+#### `def coercionar_clave(valor, tipo)`
+
+Igual que coercionar pero forzando la clave a numero, sea cual sea el tipo destino.
+
+#### `def armar_lote(filas, destino, log)`
+
+Convierte las filas leidas a los tipos del Access. La columna 1 (clave) va a numero.
+Devuelve (lote, excluidas).
+
+#### `def clave_tipo(t)`
+
+Clave homogenea para comparar tipos entre el Access y los Excel.
+
+#### `def estado_access(cur, col_tipo, col_valor, con_suma=True)`
+
+{clave_tipo: {'n': filas, 'suma': monto o None}} agrupado por Tipo_sobrecosto.
+
+#### `def fmt_int(n, signo=False)`
+
+#### `def fmt_monto(v, signo=False)`
+
+#### `def resumen_cambios(antes, despues, log, proyectado=False)`
+
+Detalle de diferencias por tipo y total, antes vs despues (o proyectado).
+
+#### `def proceso(ruta_mdb, archivos, seleccion, solo_lectura, log, progreso, fuentes=None, borrar_todo=False)`
+
+archivos: {clave: ruta_xlsm}; seleccion: lista de claves a actualizar.
+
+fuentes: diccionario de configuracion de las fuentes. Por omision el FUENTES
+de este modulo (SSCC/CO/CCA); Actualiza_Energia.py y Actualiza_Access_P9.py
+pasan el suyo para reusar todo este motor de Access sin duplicarlo.
+
+borrar_todo: vaciar la tabla entera en vez de borrar solo los
+Tipo_sobrecosto que vienen en los Excel. Lo usa el .mdb de la planilla 9,
+que se arma COMPLETO desde sus fuentes; ahi el borrado por tipo dejaria
+filas viejas si un tipo desaparece del origen. El vaciado ocurre UNA sola
+vez, antes de insertar (ver ya_vaciada mas abajo).
+
+Si se agrega un parametro nuevo aca, hay que sumarlo tambien a CAPACIDADES,
+o los scripts que lo usen se caen con un TypeError en vez de decir "copia el
+archivo actualizado".
+
+**— VENTANA —**
+
+#### `def actualizar_color_label(lbl, valor, es_archivo=False)`
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`
+
+> Actualizar Energia
+> Actualiza los dos entregables de "01.a Sobrecostos de Energia" a partir del
+> "02 Consolidado_Tabulado", hoja "Sobrecostos":
+>
+>   1) 03b ENTRADA_SOB_AAMM_*.mdb   (tabla [Sobrecostos] del Access)
+>   2) Consolidado_AAMM_*.xlsm      (hoja "Sobrecostos")
+>
+> En los dos casos se toman SOLO las filas cuyo Tipo sobrecosto es SCMT o SCPC,
+> que es justo lo que el revisor comprueba en V5 y V6.
+>
+> El motor de Access se reutiliza de Actualiza_Data_Access.py en vez de
+> copiarlo: es el mismo destino (tabla [Sobrecostos], mismas 5 columnas, misma
+> regla de "borrar solo los tipos que trae el Excel"). Los dos .py tienen que
+> estar en la misma carpeta.
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `_AYUDA_COPIAR` | `f'Los dos archivos tienen que estar en la misma carpeta y ser de la misma\nversion. Copia…` | --- motor de Access, reutilizado ------------------------------------------ Este script NO duplica el motor de Access: usa el de Actualiza_Data_Access.py, que tiene que estar en la MISMA carpeta y se… |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `_NECESITA` | `{'fuentes_externas', 'filtro_por_valores'}` |  |
+| `_TIENE` | `set(getattr(_ADA, 'CAPACIDADES', ()))` |  |
+| `FILA_DATOS_TABULADO` | `3` | CONFIGURACION El encabezado del "02 Consolidado_Tabulado" (hoja Sobrecostos) esta en la fila 2, asi que los datos arrancan en la 3. |
+| `TIPOS` | `('SCMT', 'SCPC')` | Tipos que se traen. |
+| `HOJA_ORIGEN` | `'Sobrecostos'` |  |
+| `HOJA_DESTINO_CONSOLIDADO` | `'Sobrecostos'` |  |
+| `FUENTES_ENERGIA` | `dict de 1 claves: 'MDB', …` | ---- 1) Access ------------------------------------------------------------- Columnas AA:AE del tabulado, que ya vienen en el mismo orden que la tabla: AA Clave Año_Mes \| AB Tipo sobrecosto \| AC Cent… |
+| `BLOQUES_CONSOLIDADO` | `[('A', 'G'), ('I', 'J'), ('H', 'H')]` | ---- 2) Consolidado_AAMM --------------------------------------------------- Bloques de origen EN ESTE ORDEN -> se pegan corridos en A:J del destino. |
+| `COL_FILTRO_CONSOLIDADO` | `'AB'` |  |
+| `COL_DESTINO_INI` | `'A'` |  |
+| `FILA_DESTINO_INI` | `2` |  |
+| `N_COLS_CONSOLIDADO` | `10` |  |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO (mismo config.json que el Revisor y los otros dos) config.json es compartido con el Revisor y el resto de los actualizadores. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def buscar_tabulado(carpeta_reliq)`
+
+01 Sobrecostos/<Detalles diarios>/02 Consolidado_Tabulado_AAMM_*
+
+#### `def carpeta_energia(carpeta_reliq)`
+
+#### `def buscar_mdb_energia(carpeta_reliq)`
+
+#### `def buscar_consolidado_energia(carpeta_reliq)`
+
+#### `def actualizar_consolidado(app_xw, ruta_tabulado, ruta_destino, log, progreso=None)`
+
+Pega en el Consolidado_AAMM las filas SCMT/SCPC del tabulado.
+Devuelve la cantidad de filas escritas.
+
+#### `def ejecutar(rutas, hacer_mdb, hacer_consolidado, solo_prueba, log, progreso)`
+
+rutas: {"tabulado","mdb","consolidado"}. Devuelve (ok, resumen:str).
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`
+
+> Actualiza la hoja "SC y CO" de la planilla 5_
+> Pega los SC y los CO de los EMBALSES, con su prorrata de instruccion directa.
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Revisor_Reliquidacion.py. |
+| **— Configuracion de origenes y destino —** | | |
+| `HOJA_DESTINO` | `'SC y CO'` |  |
+| `FILA_DESTINO` | `9` |  |
+| `COLS_ID` | `('C', 'G')` | Bloque de identificacion (C:G) y de prorrata (I:X), y las formulas (Y:AF). |
+| `COLS_PRO` | `('I', 'X')` |  |
+| `BLOQUES_FORMULA` | `[('Y', 'AB'), ('AD', 'AF')]` | Bloques de formulas, EN BLOQUES y no un rango corrido: la AC queda AFUERA a proposito. |
+| `COL_TIPO` | `'D'` |  |
+| `COL_CLAVE` | `'C'` |  |
+| `COL_CENTRAL` | `'E'` |  |
+| `N_ID` | `5` |  |
+| `N_PRO` | `16` |  |
+| `TIPO_SC` | `'SCCF'` |  |
+| `TIPO_CO` | `'CO'` |  |
+| `FUENTES` | `dict de 2 claves: 'SC', 'CO', …` |  |
+| `ORDEN` | `['SC', 'CO']` |  |
+| `RE_UNIDAD` | `re.compile('-\\d+\\s*$')` | Una central "-numero" que no este en la lista es sospechosa: el sufijo indica unidad, y las unidades son justamente lo que tienen los embalses. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def buscar_hoja(wb, nombre)`
+
+#### `def col_num(letra)`
+
+#### `def col_letra(n)`
+
+#### `def ultima_fila(sh, col, desde=1)`
+
+#### `def fmt_tiempo(seg)`
+
+#### `def leer_fuente(app, ruta, cfg, log)`
+
+Devuelve (filas_id, filas_pro, avisos).
+
+filas_id: lista de listas de 5 valores (C:G). Si la fuente no trae la Clave
+          Año_Mes, el primer valor queda en None y se completa despues.
+filas_pro: lista de listas de 16 valores (I:X), alineada con filas_id.
+
+#### `def leer_bloque_destino(sh, tipo, log)`
+
+Lee del propio destino las filas de un tipo (SCCF o CO).
+
+Sirve para conservar el bloque que el usuario NO eligio actualizar: como los
+dos bloques van uno debajo del otro, hay que reescribirlos juntos.
+
+#### `def ejecutar(rutas, hacer, aamm_respaldo, log, progreso)`
+
+hacer: subconjunto de ["SC", "CO"]. Devuelve (ok, resumen).
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`
+
+**Importa:** `json`, `os`, `pathlib`, `re`, `socket`, `subprocess`, `sys`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| **— Constantes configurables —** | | |
+| `INSTRUCCIONES` | `"Selecciona la carpeta '02 CASO RELIQUIDACION'.\nEl script detecta automáticamente todos …` |  |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores. |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | ── Traspaso desde el Revisor ─────────────────────────────────────────────── El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+| `MAPEO_SOBRECOSTOS_FD` | `lista de 6 elementos: {'hoja_origen': 'CT Diario', 'cols_origen': [('D', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'D', 'hoja_destino': 'FD_CT', 'cols_destino': [('C', 'H')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B')]}, {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CPF', 'cols_destino': [('C', 'K')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B'), ('L', 'P')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CSF', 'cols_destino': [('C', 'I')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('A', 'B'), ('J', 'M')]}, …` |  |
+| `MAPEO_SOBRECOSTOS_CONSOLIDADO` | `lista de 1 elementos: {'hoja_origen': 'Sobrecostos', 'cols_origen': [('A', 'G'), ('I', 'J'), ('Q', 'W')], 'fila_ini_origen': 3, 'fila_det_origen': 'A', 'hoja_destino': 'SOBRECOSTOS', 'cols_destino': [('A', 'G'), ('I', 'J'), ('K', 'Q')], 'fila_ini_destino': 7, 'fila_det_destino': 'A', 'cols_formulas': [('R', 'EB')], 'filtro_col': 'C', 'filtro_valor': 'C.Frec', 'detectar_fin_primera_vacia': True, 'ajustar_formulas': True}, …` |  |
+| `MAPEO_P3_FD` | `lista de 3 elementos: {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CPF_FD', 'cols_destino': [('D', 'L')], 'fila_ini_destino': 9, 'fila_det_destino': 'D', 'cols_formulas': [('A', 'B'), ('N', 'P')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CSF_FD', 'cols_destino': [('E', 'K')], 'fila_ini_destino': 9, 'fila_det_destino': 'E', 'cols_formulas': [('A', 'D'), ('M', 'N'), ('P', 'X')]}, {'hoja_origen': 'CTF Horario', 'cols_origen': [('B', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CTF_FD', 'cols_destino': [('E', 'L')], 'fila_ini_destino': 9, 'fila_det_destino': 'E', 'cols_formulas': [('A', 'D'), ('N', 'P'), ('R', 'Y')]}, …` |  |
+| `MAPEO_P5_FD` | `lista de 3 elementos: {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CPF', 'cols_destino': [('B', 'J')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CSF', 'cols_destino': [('B', 'H')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, {'hoja_origen': 'CTF Horario', 'cols_origen': [('B', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CTF', 'cols_destino': [('B', 'I')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, …` |  |
+| `MAPEO_P6_FD` | `lista de 1 elementos: {'hoja_origen': 'CT Diario', 'cols_origen': [('B', 'B'), ('D', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD', 'cols_destino': [('B', 'H')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': []}, …` |  |
+| `PRORRATA_CONFIG` | `dict de 9 claves: 'hoja_origen', 'fila_ini_origen', 'col_hora', …` | ── Configuración Prorrata (pivot tabla→matriz) ────────────────────────────── Origen: hoja PRORRATA_HORARIA_TABULAR, fila 2 en adelante Col A: Hora Mensual \| Col B: Suministrador \| Col C: Prorrata_ho… |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_traspaso(argv)`
+
+**— Utilidades —**
+
+#### `def abrir_en_explorador(ruta: str, es_archivo: bool=False)`
+
+#### `def buscar_sscc_desempeno(carpeta_reliq: Path) -> Path | None`
+
+FD está un nivel arriba de 02 CASO RELIQUIDACION.
+
+#### `def buscar_consolidado(carpeta_reliq: Path) -> Path | None`
+
+01 Sobrecostos/Detalles diarios/02 Consolidado_Tabulado_AAMM…
+
+#### `def buscar_sobrecostos_xlsm(carpeta_reliq: Path) -> Path | None`
+
+#### `def buscar_planilla9(carpeta_reliq: Path, prefijo: str) -> Path | None`
+
+#### `def buscar_prorrata(carpeta_reliq: Path) -> Path | None`
+
+04 Planilla 9/Prorrata_Retiros_AAMM…
+
+**— Lógica xlwings —**
+
+#### `def col_letra_a_num(letra: str) -> int`
+
+#### `def expandir_cols(rangos: list) -> list`
+
+#### `def ultima_fila(sheet, col_letra: str, desde: int) -> int`
+
+Última fila con valor O fórmula en la columna, desde 'desde'.
+
+#### `def sheet_last_row_col(sheet, col_num: int, desde: int) -> int`
+
+Última fila con valor o fórmula en columna por número, desde 'desde'.
+
+#### `def ultima_fila_usedrange(sheet, fila_ini: int) -> int`
+
+Última fila usada en la hoja según UsedRange (incluye fórmulas y formatos).
+
+#### `def fmt_tiempo(segundos)`
+
+#### `def aplicar_mapeo(app_xw, wb_o, wb_d, mapeo: list, log_func=print, progreso_func=None)`
+
+Aplica una lista de mapeos entre wb_o (origen) y wb_d (destino).
+
+#### `def aplicar_prorrata(app_xw, wb_o, wb_d, cfg: dict, log_func=print, progreso_func=None)`
+
+Transforma tabla larga (Hora,Suministrador,Valor) a matriz pivote en destino.
+
+#### `def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str, hacer_fd: bool, hacer_otro: bool, log_func=print, progreso_func=None, rutas: dict | None=None) -> tuple[bool, list]`
+
+planilla: 'sc' | 'p3' | 'p5' | 'p6'
+hacer_fd: actualizar FD
+hacer_otro: para sc=Consolidado; p3/p5/p6=Prorrata (próximamente)
+rutas: dict del traspaso del Revisor. Las claves que vengan se usan tal
+       cual y NO se vuelve a buscar el archivo; las que falten caen al
+       buscar_* de siempre.
+Retorna (ok, lista_rutas_modificadas)
+
+**— Ventana —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`
+
+> Carga Retiros_h.parquet a SQL Server
+> Version con ventana del script original. Lo que hace es lo mismo:
+>     1. lee el parquet
+>     2. BORRA del servidor los periodos que trae el parquet (o la tabla entera)
+>     3. carga por trozos
+>     4. verifica que la cuenta cuadre
+>
+> ESTO ESCRIBE EN UNA BASE DE DATOS Y BORRA FILAS. Por eso:
+>   - antes de borrar muestra exactamente que va a borrar y pide confirmacion
+>   - hay un modo SOLO MIRAR que hace los conteos y no toca nada
+>   - todo queda en el log con las cuentas antes y despues
+>
+> SI FALLA A MITAD DE LA CARGA: el borrado ya se hizo y quedan filas a medias.
+> No es grave: volver a correrlo borra ese periodo otra vez y recarga. Lo que NO
+> hay que hacer es dejarlo asi, porque la tabla queda con datos incompletos.
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| **— Configuracion —** | | |
+| `NOMBRE_PARQUET` | `'Retiros_h.parquet'` |  |
+| `CARPETA_PARQUET` | `'04 Planilla 9'` |  |
+| `TABLA` | `'Retiros'` |  |
+| `SERVER` | `'SRV-DTE'` |  |
+| `DRIVER` | `'ODBC Driver 17 for SQL Server'` |  |
+| `BASES` | `['02_RETIROS', '14_RETIROS_RELIQUIDACION']` | Las bases entre las que se puede elegir. |
+| `CHUNK` | `50000` |  |
+| `LARGO_TEXTO` | `255` | Largo de las columnas de texto SI HAY QUE CREAR la tabla. |
+| `COL_PERIODO` | `'Clave Año_Mes'` | Los nombres de columna NO se escriben igual en todos lados: el parquet a veces trae "Clave Año_Mes" (con espacio y ñ) y a veces "Clave_Anio_Mes" o "Clave_anio_mes", y la tabla de SQL Server tiene el… |
+| `COL_SUMINISTRADOR` | `'Suministrador'` |  |
+| `COL_HORA` | `'Hora Mensual'` |  |
+| `HORA_CAMBIO_POR_OMISION` | `145` | El mes del cambio de hora de primavera tiene una hora MENOS: esa hora no existe. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def resolver_columna(columnas, objetivo)`
+
+El nombre REAL de la columna, o None. Primero exacto, despues normalizado.
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def fmt_tiempo(seg)`
+
+#### `def fmt_n(n)`
+
+12345 -> '12.345'  (separador de miles chileno).
+
+#### `def buscar_parquet(carpeta_reliq)`
+
+El Retiros_h.parquet dentro de '04 Planilla 9'.
+
+#### `def aplicar_cambio_hora(df, col_hora, hora_cambio, log)`
+
+Empuja una hora hacia arriba todo lo que este DESDE hora_cambio.
+
+En el mes del cambio de primavera la hora `hora_cambio` no existe. Si el
+archivo viene corrido (1..719), lo que esta guardado como 145 es en realidad
+la 146, lo que esta como 146 es la 147, y asi. Sumando 1 desde ahi queda
+1..144 y 146..720, con la 145 ausente, que es lo correcto.
+
+Devuelve (df, aplicado, motivo).
+
+COMO SE DETECTA SI YA VIENE APLICADO: mirando si la hora del cambio EXISTE
+en los datos.
+  - si existe  -> todavia no se aplico, hay que empujar
+  - si no esta -> ya se aplico (o no hay retiros a esa hora), no se toca
+Es la comprobacion correcta porque el desplazamiento es justamente lo que
+deja ese hueco: no se puede aplicar dos veces sin que se note.
+
+#### `def ejecutar(ruta_parquet, base_datos, hora_cambio, log, progreso)`
+
+Carga el parquet en la tabla, vaciandola antes.
+
+hora_cambio: None, o la hora mensual del cambio de horario de primavera.
+Si viene, se empuja una hora todo lo que este desde ahi (ver
+aplicar_cambio_hora). El parquet NO se toca.
+
+Devuelve (ok, resumen).
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Horario/actualizadores/Prorratear.py`
+
+> Prorratear: del Access a SQL Server
+> Automatiza lo que hoy se hace a mano en SQL Server Management Studio:
+>
+>   1. Borrar de la base de sobrecostos las tablas:
+>        Central_Empresa, Pago_Retiro_reporte_tabla, Sobrecostos, TIPOS
+>   2. Importarlas del Access (el "Tasks -> Import Data"):
+>        Central_Empresa_Actualizada  ->  Central_Empresa
+>          (el .mdb de la planilla 9 no la tiene: ahi la tabla ya se llama
+>           Central_Empresa y se copia tal cual)
+>        Sobrecostos                  ->  Sobrecostos
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| **— Configuracion —** | | |
+| `SERVER` | `'SRV-DTE'` |  |
+| `DRIVER_SQL` | `'ODBC Driver 17 for SQL Server'` |  |
+| `ESCENARIOS` | `dict de 2 claves: 'normal', 'reliq', …` | Los dos escenarios. |
+| `ORDEN_ESC` | `['normal', 'reliq']` |  |
+| `TABLAS_A_BORRAR` | `['Central_Empresa', 'Pago_Retiro_reporte_tabla', 'Sobrecostos', 'TIPOS']` | Tablas que se borran antes de importar, en la base de sobrecostos. |
+| `IMPORTAR` | `lista de 3 elementos: {'destino': 'Central_Empresa', 'origen': ['Central_Empresa_Actualizada', 'Central_Empresa']}, {'destino': 'Sobrecostos', 'origen': ['Sobrecostos']}, {'destino': 'TIPOS', 'origen': ['TIPOS']}, …` | Que se copia del Access. |
+| `COL_CLAVE_ACCESS` | `'Clave Año_Mes'` | Columnas del periodo, para comprobar que los retiros y los sobrecostos sean del MISMO mes antes de prorratear. |
+| `COL_CLAVE_RETIROS` | `'Clave_Anio_Mes'` |  |
+| `TABLA_RETIROS` | `'Retiros'` |  |
+| `VISTA_PAGO` | `'10_Pago_retiros'` |  |
+| `TABLA_REPORTE` | `'Pago_Retiro_reporte_tabla'` |  |
+| `SQL_REPORTE` | `'\nSELECT Tipo_sobrecosto, Concepto, Barra, Suministrador, Retiro, clave, Tipo,\n SUM(pag…` |  |
+| `CHUNK` | `20000` |  |
+| `LARGO_TEXTO` | `255` | Largo de las columnas de texto al crear las tablas. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
+| **— TRASPASO DESDE EL REVISOR —** | | |
+| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
+| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def leer_traspaso(argv)`
+
+#### `def fmt_tiempo(seg)`
+
+#### `def fmt_n(n)`
+
+#### `def driver_access()`
+
+#### `def tablas_access(ruta_mdb)`
+
+Nombres de las tablas de usuario del .mdb.
+
+#### `def elegir_origen(disponibles, candidatos)`
+
+El primer candidato que exista, comparando sin mayusculas ni tildes.
+
+#### `def objeto_existe(cn, nombre, text, tipos=('U',))`
+
+True si el objeto existe en la base conectada.
+
+OJO con el tipo: en OBJECT_ID(nombre, tipo) la 'U' es TABLA DE USUARIO y la
+'V' es VISTA. Preguntando por 'U' una vista devuelve NULL aunque exista,
+que es justo lo que pasaba con 10_Pago_retiros.
+
+Se consulta sys.objects, que no obliga a elegir un tipo y ademas permite
+preguntar por varios de una.
+
+#### `def tabla_existe(cn, nombre, text)`
+
+Solo tablas: es lo que se puede borrar con DROP TABLE.
+
+#### `def vista_o_tabla_existe(cn, nombre, text)`
+
+Vista o tabla. La 10_Pago_retiros es una VISTA, pero si algun dia fuera
+una tabla el paso final funcionaria igual, asi que se aceptan las dos.
+
+#### `def contar(cn, nombre, text)`
+
+#### `def tipos_sql(df)`
+
+(tipos, avisos) para crear la tabla en SQL Server.
+
+Hace falta porque to_sql, sin decirle nada, crea las columnas de texto como
+NVARCHAR(MAX). Y NVARCHAR(MAX) **no se puede indexar**: un join sobre esa
+columna obliga al servidor a recorrer la tabla entera. El asistente
+"Import Data" de Management Studio crea longitudes concretas, y por eso las
+tablas que hizo el asistente andan mas rapido que las que haria to_sql a
+secas.
+
+El texto va en NVARCHAR(255), igual que lo que crea el asistente y que lo
+que tienen hoy las tablas. Solo se agranda si algun dato no entra.
+
+#### `def periodos_access(ruta_mdb, tabla, columna)`
+
+Los Clave Año_Mes que hay en una tabla del .mdb.
+
+#### `def periodos_retiros(base_retiros, text, create_engine)`
+
+Los Clave_Anio_Mes que hay hoy en la tabla Retiros de esa base.
+
+#### `def ejecutar(ruta_mdb, escenario, solo_mirar, log, progreso)`
+
+Devuelve (ok, resumen).
+
+**— VENTANA —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Horario/revisor/archivos.py`
+
+> Búsqueda de carpetas y archivos con caché acotada a una relectura.
+>
+> Por qué existe el caché: una relectura completa hacía 68 recorridos de carpeta
+> para 13 carpetas distintas — cada nodo del árbol recorría la carpeta entera de
+> nuevo, y encima ``resolver_carpeta`` recorría la raíz una vez por nodo. En un
+> disco local no se nota; en la T: cada recorrido es un viaje de red y ahí está el
+> tiempo.
+>
+> Se usa ``os.scandir`` y no ``iterdir`` porque trae la fecha y el tamaño en el
+> mismo recorrido: con ``Path.iterdir`` + ``.stat()`` cada archivo cuesta un viaje
+> aparte.
+>
+> El caché está **apagado por omisión** y solo se enciende dentro de
+> ``with cache_directorios():``. Fuera de ahí todo lee del disco como siempre, que
+> es lo que hace falta para que ``mtime()`` no devuelva datos viejos cuando se
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `__comun__`, `datetime`, `os`, `pathlib`, `re`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `TOL_MTIME` | `2` | Segundos de tolerancia al comparar fechas de modificacion entre una copia y su maestro. |
+| `RE_COPIA` | `_archivos.PATRON_COPIA` |  |
+| `_DIR_CACHE` | `{'on': False, 'datos': {}, 'hits': 0, 'scans': 0}` | Apagado por omisión: fuera del context manager las fechas siempre vienen del disco. |
+
+### Clases
+
+#### `class cache_directorios`
+
+Enciende el caché durante un bloque y publica ``(scans, hits)`` al salir.
+
+
+### Funciones
+
+#### `def leer_dir(carpeta)`
+
+Obtiene el listado de una carpeta, usando el caché si está encendido.
+
+#### `def buscar_carpeta(base, nombre)`
+
+Busca una subcarpeta tolerando tildes, mayúsculas y espacios extra.
+
+#### `def resolver_carpeta(base, partes)`
+
+Resuelve partes sucesivas; cada una puede ofrecer nombres alternativos.
+
+#### `def buscar_archivo(carpeta, patron_regex, extensiones)`
+
+Devuelve el archivo original más reciente que coincide con el patrón.
+
+#### `def listar_diarios(carpeta, patron_regex, extensiones)`
+
+Devuelve ``{fecha_AAAAMMDD: Path}`` para las planillas diarias.
+
+#### `def mtime(ruta)`
+
+Fecha de modificación, tomada del recorrido cuando el caché está activo.
+
+#### `def tamano(ruta)`
+
+Tamaño, tomado del recorrido cuando el caché está activo.
+
+#### `def fmt_fecha(ts)`
+
+#### `def iguales_mtime(a, b)`
+
+#### `def fmt_monto(valor)`
+
+
+---
+
+## `Revisor_Relq/Horario/revisor/estado.py`
+
+> Persistencia del estado de verificaciones y del caché de valores.
+
+**Importa:** `datetime`, `json`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `ARCHIVO_ESTADO` | `'_revisor_verificaciones.json'` |  |
+| `ARCHIVO_CACHE` | `'_revisor_cache_valores.json'` |  |
+
+### Clases
+
+#### `class Estado`
+
+Verificaciones de un mes. Se guardan en ``__config__/AAAA/MM Mes``.
+
+Las rutas, la escritura y la firma se reciben explícitamente.
+
+- `def __init__(self, dir_mes, escribir_json, firma_verificador)`
+- `def cargar(self, aamm)`
+- `def existe(self)`
+- `def guardar(self)`
+- `def get(self, vid)`
+- `def vigente(self, vid)` — El registro guardado, si hay alguno.
+- `def firma_guardada_distinta(self, vid)` — True si hay un registro pero es de una definición anterior.
+- `def set(self, vid, registro)`
+
+#### `class CacheValores`
+
+Guarda el valor ya leído de cada origen junto con la ruta y la fecha de
+modificación del archivo. Si el archivo no cambió y se pide lo mismo, no se
+vuelve a abrir. Se guarda en ``__config__/AAAA/MM Mes`` entre ejecuciones.
+
+Las dependencias de disco las inyecta el punto de entrada.
+
+- `def __init__(self, dir_mes, escribir_json, mtime, tamano, fmt_fecha)`
+- `def cargar(self, aamm)`
+- `def guardar(self)`
+- `def obtener(self, clave, ruta, huella)`
+- `def poner(self, clave, ruta, huella, valor, filas=None)`
+- `def descartar(self, claves=None)`
+
+### Funciones
+
+#### `def leer_estado_mes(aamm, dir_mes)`
+
+Lee el estado de otro mes sin modificar la instancia activa.
+
+
+---
+
+## `Revisor_Relq/Horario/revisor/lanzamiento.py`
+
+> Traspaso y lanzamiento de los actualizadores desde el Revisor.
+>
+> Las dependencias de UI, rutas y configuración se inyectan desde el punto de
+> entrada para que este módulo no lo importe ni forme ciclos.
+
+**Importa:** `pathlib`, `re`
+
+### Funciones
+
+#### `def configurar(dependencias)`
+
+Inyecta el espacio histórico del Revisor sin importar su ventana.
+
+#### `def bloqueado_para_escritura(self, ruta)`
+
+True si otro proceso tiene el archivo tomado y no se va a poder
+guardar. Es la prueba DIRECTA de lo que importa: se pide permiso de
+escritura y se cierra al instante, sin escribir ni un byte.
+
+Es mejor que mirar el "~$": Excel deja ese archivo huérfano cuando se
+cae o lo matan, y entonces el "~$" existe para siempre aunque el libro
+esté cerrado. Esta prueba, en cambio, dice la verdad de ahora.
+
+#### `def lock_excel(self, ruta)`
+
+Ruta del "~$" que Excel deja al lado del libro abierto, si existe.
+
+#### `def dueno_del_lock(self, lock)`
+
+Nombre de quien tiene el libro abierto. Excel lo guarda dentro del
+"~$": un byte con el largo y despues el nombre, a veces en ANSI y a
+veces en UTF-16. El formato no esta documentado, asi que esto es al
+mejor esfuerzo: si no se entiende se devuelve None y listo.
+
+#### `def armar_traspaso(self, aamm, planilla, nid=None)`
+
+JSON que reciben los actualizadores. Solo se escriben las rutas que
+el revisor pudo resolver; el actualizador tolera que falte alguna.
+
+nid: la fila DESDE LA QUE se apreto el boton. Hace falta cuando el mismo
+script cuelga de varias filas (Prorratear esta en los tres .mdb): sin
+esto el script no puede saber a cual le dieron y tiene que adivinar.
+Se manda el id del nodo y tambien la clave de su ruta, ya resuelta.
+
+#### `def lanzar_actualizador(self, nid, indice=0)`
+
+
+---
+
+## `Revisor_Relq/Horario/revisor/lectores.py`
+
+> Adaptadores de lectura Excel usados por los verificadores del Revisor.
+>
+> Este módulo no conoce la ventana ni las reglas V4…V17. Conserva los fallbacks
+> openpyxl/xlwings y los diagnósticos OOXML del punto de entrada histórico.
+
+**Importa:** `__comun__`, `pathlib`, `re`, `revisor`, `sys`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `CACHE_COLUMNAS` | `{}` |  |
+| `NS_XL` | `_excel_xml.NS_XL` |  |
+| `NS_REL` | `_excel_xml.NS_REL` |  |
+
+### Funciones
+
+#### `def col_letra(n)`
+
+4 -> "D".  Al reves de col_letra_a_num.
+
+#### `def col_letra_a_num(letra)`
+
+#### `def leer_columna_excel(ruta, hoja, columna, fila_inicio, col_filtro, valores_filtro, log)`
+
+Suma una columna completa desde fila_inicio hacia abajo.
+Si se indica col_filtro, suma solo las filas cuyo valor de esa columna esta
+en valores_filtro (comparacion sin tildes ni mayusculas).
+Devuelve (suma, n_filas, {valor_filtro: suma}) o (None, 0, {}).
+
+#### `def buscar_marcas_rapido(ruta, hoja, fila_inicio, reglas, log, tope_detalle=30)`
+
+Busca errores de fórmula y textos prohibidos en columnas puntuales,
+escaneando el XML de la hoja por trozos en vez de cargar el libro.
+
+reglas: [{"rangos": ["CF:CI"], "errores": True, "textos": ["REVISAR"]}, ...]
+Devuelve {"conteo": {motivo: n}, "marcas": [(celda, motivo, valor)]} o None.
+
+#### `def leer_celdas_rapido(ruta, hoja, celdas)`
+
+Lee celdas puntuales de un .xlsx/.xlsm sin cargar el libro completo.
+
+Un .xlsm es un ZIP con XML adentro. Se recorre el XML de la hoja en
+streaming y se corta en cuanto se pasa de la ultima fila pedida, asi que
+para celdas de las primeras filas (H1, EE6) casi no se lee nada, aunque el
+archivo tenga miles de filas y millones de formulas.
+
+Devuelve {celda: valor} con los valores YA CALCULADOS que Excel dejo
+guardados. Si el archivo nunca fue calculado y guardado, no habra valores.
+Devuelve None si no se pudo (formato distinto, hoja inexistente, etc.).
+
+#### `def diagnosticar_celda(ruta, hoja, celda, log)`
+
+Cuando una celda no entrega valor, explica POR QUE mirando el XML crudo:
+si esta vacia, si tiene formula sin resultado guardado, si trae texto, si es
+un error, o si es parte de una celda combinada.
+
+#### `def resolver_hoja(nombres, hoja)`
+
+Traduce lo pedido al nombre real de la hoja: acepta '#1' (por posicion) y
+tolera tildes y mayusculas. Devuelve None si no calza ninguna.
+
+#### `def es_significativo(v)`
+
+Sirve para decidir si una celda 'cuenta' al buscar el ultimo dato de una
+columna: se omiten vacios, ceros y errores de formula (#REF!, #N/D...).
+
+#### `def leer_formulas_rapido(ruta, hoja, columnas, fila_inicio, log)`
+
+Devuelve {"COL": set(filas_que_TIENEN_formula)}.
+
+A diferencia de leer_columnas_rapido, que lee el resultado, esto detecta la
+PRESENCIA del nodo <f>, o sea si la celda es una formula o un valor escrito
+a mano. Sirve para saber hasta donde se arrastro una formula.
+
+Ojo con las formulas compartidas: la primera celda trae la formula completa
+(<f t="shared" ref="L5:L120" si="0">...) y las siguientes solo <f t="shared"
+si="0"/> sin texto. Como aca solo importa que exista un <f>, las dos formas
+cuentan igual.
+
+#### `def armar_tabla(datos, col_clave, cols_valor, log, etiqueta='', excluir=('0',), info=None)`
+
+Convierte {"A":{fila:val}} en {clave_normalizada: (nombre, [valores])}.
+Se salta las filas sin clave, que es lo que aparece como vacios al final.
+
+excluir: claves normalizadas que NO son empresas y hay que descartar. Por
+         defecto el "0", porque ninguna empresa se llama asi y se cuela
+         cuando sobran formulas arrastrando ceros.
+info:    dict opcional que se rellena con {"duplicadas", "excluidas",
+         "vacias"} para que quien llame decida si eso es un fallo.
+
+#### `def configurar(dependencias)`
+
+Inyecta VALORES, CACHE y helpers del punto de entrada sin importarlo.
+
+#### `def conexion_mdb(ruta)`
+
+#### `def listar_tablas_mdb(ruta, log)`
+
+#### `def obtener_tablas_columnas(ruta)`
+
+{tabla: [columnas]} de una base Access. {} si no se pudo abrir.
+
+#### `def desglose_por_tipo(ruta, tabla, columna, columna_tipo, where, log)`
+
+Escribe en el log la suma agrupada por tipo. Solo informativo.
+
+#### `def leer_valor_mdb(ruta, tabla, columna, where, log)`
+
+#### `def obtener_valor(clave, rutas, log, usar_cache=True)`
+
+Devuelve (valor, mensaje_error_o_None).
+Si el archivo no cambio desde la ultima lectura y se pide exactamente lo
+mismo, devuelve el valor guardado sin abrir el archivo.
+
+
+---
+
+## `Revisor_Relq/Horario/revisor/verificaciones.py`
+
+> Motor de las comprobaciones V4…V17 del Revisor.
+>
+> No importa el punto de entrada para evitar ciclos. ``configurar`` recibe una vez
+> las constantes y adaptadores históricos que usa el motor; la ventana solo llama
+> a ``comprobar`` y conserva el orden observable de ejecución.
+
+### Funciones
+
+#### `def configurar(dependencias)`
+
+Inyecta el espacio histórico del Revisor sin importar su ventana.
+
+#### `def comprobar(self, c, valores, L)`
+
+Corre una comprobacion y devuelve un dict con su resultado.
+
+
+---
+
+## `Revisor_Relq/Revisor_Reliquidacion.py`
+
+> Revisor de entregables - CASO RELIQUIDACION
 > Ventana que replica la estructura de carpetas de "02 CASO RELIQUIDACION" y permite:
 >
 >   * ACTUALIZAR  -> ubica todos los archivos, compara copias contra su maestro por
@@ -2618,14 +3809,12 @@ manteniendo el formato de las celdas.
 >                    desactualizadas, ROJO lo que falta) y revisa la vigencia de
 >                    las verificaciones de valores.
 >   * VERIFICAR   -> boton por archivo que compara sumas de sobrecostos entre
->                    archivos (.xlsm / .xlsx) y deja registrada la verificacion
+>                    archivos (.xlsm / .mdb) y deja registrada la verificacion
 >                    con su fecha y las fechas de modificacion de sus dependencias.
 >
-> Modo 15 minutos: no hay detalles diarios, CCA, 02 Consolidado_Tabulado ni
-> bases Access. El arbol, las verificaciones y los actualizadores ya no los
-> incluyen.
->
-> *(el encabezado sigue arriba de todo en el archivo)*
+> Requisitos:  pip install xlwings openpyxl pyodbc
+> Para .mdb se necesita el "Microsoft Access Driver (*.mdb, *.accdb)" con la misma
+> arquitectura (32/64 bits) que el Python que ejecuta el script.
 
 **Importa:** `csv`, `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `shutil`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
 
@@ -2633,23 +3822,26 @@ manteniendo el formato de las celdas.
 
 | Nombre | Valor | |
 |---|---|---|
-| `DIR_RAIZ_CODIGO` | `Path(__file__).resolve().parent.parent` |  |
+| `DIR_RAIZ_CODIGO` | `Path(__file__).resolve().parent` |  |
+| `DIR_VERSION` | `Path(__file__).resolve().parent / 'Horario'` | Lo propio de esta version (revisor/, actualizadores/, Reemplazos REUC/) vive en Horario/. |
 | `TOLERANCIA` | `1.0` |  |
 | `UMBRAL_DESCUADRE_CPRT` | `1000.0` | Residuo maximo aceptado en el descuadre del cuadro de pago (CPRT!I3). |
+| `TOL_SOBRECOSTO_FILA` | `1.0` | Diferencia maxima aceptada en UNA fila al recalcular el sobrecosto desde sus componentes. |
 | `TOL_PAGO_EMPRESA` | `150.0` | Diferencia maxima aceptada al comparar el pago por empresa y concepto entre la planilla 1 y la 9 (o la 4). |
 | `TOTALES_PRORRATA` | `(1.0, 100.0)` | Las filas de prorrata suman el 100%, escrito como 1 o como 100 segun la planilla. |
 | `TOL_PRORRATA` | `0.0001` |  |
 | `TOL_PRORRATA_SUMA` | `0.0001` | Diferencia maxima al comparar la suma por suministrador de la prorrata de una planilla contra el Prorrata_Retiros. |
 | `RE_UNIDAD_CENTRAL` | `re.compile('-\\d+\\s*$')` | Una central que termina en "-numero" es una unidad, y las unidades son lo que tienen los embalses. |
 | `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Actualiza_SC_CO.py. |
-| `CENTRALES_IGNORADAS` | `set()` | Las que se agregaron o descartaron desde la ventana que abre V10 al ver una central "-numero" nueva (revisor/embalses.py, __config__/ centrales_embalse_15min.json). |
-| `VALORES` | `dict de 41 claves: 'PV_SUBASTAS', 'PV_CRA', 'PV_CO_ERNC', …` |  |
-| `VERIFICADORES` | `dict de 7 claves: 'V9', 'V10', 'V11', …` |  |
+| `VALORES` | `dict de 56 claves: 'TOTAL_SSCC', 'TOTAL_CO', 'TOTAL_CCA', …` |  |
+| `VERIFICADORES` | `dict de 14 claves: 'V8', 'V9', 'V10', …` |  |
 | `XL` | `('.xlsm', '.xlsx', '.xlsb')` |  |
-| `NODOS` | `lista de 24 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
+| `DB` | `('.mdb', '.accdb')` |  |
+| `DD` | `('Detalles diarios', 'Detalle diario', 'Detalle diarios', 'Detalles diario')` | La carpeta de detalles se llama distinto segun el modulo ("Detalles diarios" en Sobrecostos, "Detalle diario" en CO y CCA). |
+| `NODOS` | `lista de 36 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
 | `NODO_POR_ID` | `{n['id']: n for n in NODOS}` |  |
-| `ACTUALIZADORES` | `dict de 8 claves: 'a_calc_sscc_01', 'a_3_p9', 'a_5_p9', …` | Botón "Actualizar data": qué script lanza cada archivo maestro Solo va en los MAESTROS, que son los que el usuario edita. |
-| `CLAVES_TRASPASO` | `dict de 14 claves: 'a_sscc_desempeno', 'a_prorrata', 'a_calc_sscc_01', …` | Traduccion de los id del arbol a las claves del JSON de traspaso, que son las que esperan los actualizadores. |
+| `ACTUALIZADORES` | `dict de 10 claves: 'a_calc_sscc_01', 'a_3_p9', 'a_retiros_parq', …` | Botón "Actualizar data": qué script lanza cada archivo maestro Solo va en los MAESTROS, que son los que el usuario edita. |
+| `CLAVES_TRASPASO` | `dict de 16 claves: 'a_sscc_desempeno', 'a_cons_tab', 'a_prorrata', …` | Traduccion de los id del arbol a las claves del JSON de traspaso, que son las que esperan los actualizadores. |
 | `ARCHIVO_TRASPASO` | `'_traspaso_actualizador.json'` |  |
 | `TRASPASO_VERSION` | `_traspaso.VERSION_ACTUAL` |  |
 | `ACCIONES_INTERNAS` | `{'a_0_cuadros': [('Exportar CPRT', '_exportar_cprt')]}` | Acciones que corren DENTRO del revisor, sin lanzar otro proceso. |
@@ -2658,13 +3850,12 @@ manteniendo el formato de las celdas.
 | `C_AMARILLO` | `'#ffe600'` |  |
 | `C_VENCIDA` | `'#ff9900'` |  |
 | `C_GRIS` | `'#777777'` |  |
+| `ANO_INICIAL_HORARIO` | `2020` | Primer año que ofrece la casilla de año del balance. |
 | `C_NEUTRO` | `'SystemButtonFace'` |  |
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `DIR_RAIZ` | `DIR_SCRIPT.parent` |  |
-| `CONFIG_PATH` | `DIR_RAIZ / '__config__' / 'config.json'` |  |
-| `DIR_CONFIG` | `DIR_RAIZ / '__config__'` |  |
-| `DIR_SALIDAS` | `DIR_RAIZ / '00_Salidas'` |  |
-| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
+| `DIR_CONFIG` | `_cfg.carpeta_config()` |  |
+| `CONFIG_PATH` | `DIR_CONFIG / 'config.json'` |  |
+| `DIR_SALIDAS` | `_sal.raiz_salidas()` |  |
 | `CACHE` | `CacheValores()` |  |
 | `ESTADO` | `Estado()` |  |
 | `C_LOG_MALO` | `'#c00000'` | Coloreado del log y del detalle Los mensajes ya vienen rotulados: ">>" es fallo, "OK" es bien, "?" es sin datos y ".." es "trabajando". |
@@ -2687,7 +3878,7 @@ manteniendo el formato de las celdas.
 
 Compatibilidad histórica con las dependencias del punto de entrada.
 
-- `def __init__(self)` — Por balance (año_mes_proceso), no por mes: ver revisor/balance.py.
+- `def __init__(self)` — Por balance (año_mes_proceso), no por mes: ver __comun__/balance.py.
 
 #### `class CacheValores(_CacheValores)`
 
@@ -2716,7 +3907,7 @@ Compatibilidad histórica con las dependencias del punto de entrada.
 
 #### `def dir_mes(aamm, crear=False)`
 
-00_Salidas/AAAA/MM Mes, hermana de Revisor_Relq.
+00_Salidas/AAAA/MM Mes, adentro de Revisor_Relq.
 
 La logica vive en __comun__/salidas.py porque los comparadores tienen que armar
 exactamente la misma ruta; si se separan, uno lee donde el otro no escribe.
@@ -2729,7 +3920,291 @@ __config__/AAAA/MM Mes para estado, cache y traspasos internos.
 
 __config__/AAAA/MM Mes/<Proceso>: el estado y el cache de UN balance
 ('2601_Definitivo'). Sin proceso ('2601') es la del mes, como antes.
-Ver revisor/balance.py.
+Ver __comun__/balance.py.
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def leer_valores_cfg()`
+
+La ubicacion de los valores es estructural, no por usuario: va en la
+clave compartida '_valores' de config.json.
+
+#### `def guardar_valores_cfg(clave, campos)`
+
+#### `def aplicar_valores_cfg()`
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def detectar_aamm(rutas, diarios)`
+
+Deduce el AAMM reliquidado. Primero del sufijo _AAMM_ de los nombres de
+archivo (se queda con el mas repetido); si no, de las fechas AAAAMMDD de
+los detalles diarios. Devuelve (aamm, motivo) o (None, motivo).
+
+#### `def firma_verificador(vid)`
+
+Huella corta y estable de COMO esta definida una verificacion.
+
+Existe para que un resultado guardado con una definicion vieja no se muestre
+nunca como si fuera del chequeo actual. Si se cambian las hojas, columnas,
+filas o comprobaciones de un verificador, la huella cambia y el registro
+anterior se descarta en vez de quedar mostrando datos de rangos que ya no se
+leen (por ejemplo columnas que ni existen en la definicion nueva).
+
+#### `def partir_signo(clave)`
+
+En las listas de comprobaciones una clave puede llevar '-' delante para
+entrar con signo cambiado.  '-P4_L6' -> ('P4_L6', -1.0)
+
+#### `def huella_spec(spec)`
+
+Firma de QUE se lee de un archivo. Si cambia la hoja, la celda, la
+columna o el filtro, la huella cambia y el cache no aplica.
+
+#### `def leer_estado_mes(clave)`
+
+Lee el estado de cualquier balance ('2601_Definitivo', o '2601' sin
+proceso) sin tocar el estado en uso.
+
+#### `def configurar_tags_log(widget)`
+
+Deja el widget listo para recibir lineas con color.
+
+#### `def clasificar_linea(linea, bloque=None)`
+
+(tag, bloque_nuevo) para una linea del log.
+
+bloque recuerda si venimos de un ">>" o de un "OK", para que las lineas
+indentadas que siguen hereden el color. Devolver el bloque permite pintar
+de a una linea (log en vivo) o una lista entera (ventana de detalle).
+
+#### `def insertar_con_color(widget, lineas, bloque=None)`
+
+Inserta lineas ya coloreadas. Devuelve el bloque en que quedo.
+
+#### `def exportar_cprt(ruta_xlsm, ruta_csv, log)`
+
+Escribe el csv del CPRT. Devuelve (n_filas_datos, n_con_retencion).
+
+#### `def columnas_de_fila(ruta, hoja, fila, log)`
+
+Letras de las columnas que tienen algo en esa fila, en orden.
+
+Existe para no poner un tope fijo de columnas. La matriz del cuadro de pagos
+tiene una columna por cada empresa que RECIBE, y eso cambia todos los meses:
+con un tope escrito a mano, el mes que se pase se pierden receptores en
+silencio y las verificaciones reportan faltantes que en realidad estan ahi.
+
+#### `def leer_matriz_pago(ruta, hoja, log, fila_enc=8, col_ini='N')`
+
+Lee la matriz cruzada. Devuelve dict con:
+    pagan     : {nombre: fila}
+    reciben   : {nombre: columna}
+    montos    : {(pagador, receptor): monto}
+    ultima_fila / ultima_col  (numero de columna)
+o None si no se pudo leer.
+
+Se descartan la fila y la columna de totales: CuadroPago escribe un "Total"
+al final de cada lado, y esos no son pares de pago.
+
+#### `def leer_nombre_definido(ruta, nombre)`
+
+El rango al que apunta un nombre definido, tal como esta guardado.
+Puede venir en A1 ($N$8:$T$89) o en R1C1 localizado (F8C14:F84C22).
+
+#### `def celdas_de_rango(texto)`
+
+(fila_fin, col_fin) del final de un rango, sea A1 o R1C1 localizado.
+Devuelve None si no se entiende.
+
+#### `def plan_traer_maestro(nodo, ruta_copia, ruta_maestro, diarios_copia, diarios_maestro, carpeta_copia)`
+
+Arma la lista de operaciones, sin tocar el disco.
+
+Devuelve (acciones, avisos). Cada accion es
+    ("copiar"|"reemplazar"|"borrar", origen_o_None, destino, etiqueta)
+
+Se separa del ejecutor a proposito: asi se puede mostrar al usuario exactamente
+que se va a hacer ANTES de hacerlo, y se puede probar sin borrar nada.
+
+#### `def ids_de_verificacion(vid)`
+
+Nodos del arbol que un verificador necesita leer.
+
+Se usa para releer del disco SOLO lo que hace falta antes de verificar. La
+lectura completa recorre todas las carpetas de diarios, que en un disco de
+red es lo que se lleva el tiempo, y para verificar un archivo no aporta nada.
+
+Se juntan de todos lados para no dejar ninguno afuera: el archivo propio, los
+"depende", los archivos que nombra cada comprobacion (incluidos los anidados
+en referencia/lado_a/lado_b) y los de los VALORES que use.
+
+#### `def ids_de_verificaciones(vids)`
+
+Union de los nodos que necesitan varios verificadores, con sus previas.
+
+#### `def ultimo_significativo(datos, columna)`
+
+(fila, valor) del ultimo dato util de una columna, omitiendo vacios,
+ceros y errores. (None, None) si no hay ninguno.
+
+#### `def leer_valor_por_etiqueta(ruta, hoja, col_etiqueta, texto, col_valor, fila_inicio, log)`
+
+Busca la fila cuya col_etiqueta diga `texto` y devuelve el numero que hay
+en col_valor de esa misma fila. Sirve para tablas que cambian de largo: no
+importa en que fila quede el "Total general", se lo busca por el rotulo.
+Si aparece mas de una vez se usa la ULTIMA.
+
+#### `def leer_valor_excel(ruta, hoja, celda, log)`
+
+Lee una celda o la suma de un rango. Tres caminos, del mas rapido al mas
+lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
+
+#### `def obtener_hojas(ruta)`
+
+#### `def listar_hojas(ruta, log)`
+
+#### `def conexion_mdb(ruta)`
+
+#### `def listar_tablas_mdb(ruta, log)`
+
+#### `def obtener_tablas_columnas(ruta)`
+
+#### `def desglose_por_tipo(ruta, tabla, columna, columna_tipo, where, log)`
+
+#### `def leer_valor_mdb(ruta, tabla, columna, where, log)`
+
+#### `def obtener_valor(clave, rutas, log, usar_cache=True)`
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Revisor_Reliquidacion_15min.py`
+
+> Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+> Ventana que replica la estructura de carpetas de "02 CASO RELIQUIDACION" y permite:
+>
+>   * ACTUALIZAR  -> ubica todos los archivos, compara copias contra su maestro por
+>                    fecha y hora de modificacion (pinta AMARILLO las copias
+>                    desactualizadas, ROJO lo que falta) y revisa la vigencia de
+>                    las verificaciones de valores.
+>   * VERIFICAR   -> boton por archivo que compara sumas de sobrecostos entre
+>                    archivos (.xlsm / .xlsx) y deja registrada la verificacion
+>                    con su fecha y las fechas de modificacion de sus dependencias.
+>
+> Modo 15 minutos: no hay detalles diarios, CCA, 02 Consolidado_Tabulado ni
+> bases Access. El arbol, las verificaciones y los actualizadores ya no los
+> incluyen.
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `csv`, `datetime`, `json`, `os`, `pathlib`, `queue`, `re`, `shutil`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DIR_RAIZ_CODIGO` | `Path(__file__).resolve().parent` |  |
+| `DIR_VERSION` | `Path(__file__).resolve().parent / '15min'` | Lo propio de esta version (revisor/, actualizadores/, Reemplazos REUC/) vive en 15min/. |
+| `TOLERANCIA` | `1.0` |  |
+| `UMBRAL_DESCUADRE_CPRT` | `1000.0` | Residuo maximo aceptado en el descuadre del cuadro de pago (CPRT!I3). |
+| `TOL_PAGO_EMPRESA` | `150.0` | Diferencia maxima aceptada al comparar el pago por empresa y concepto entre la planilla 1 y la 9 (o la 4). |
+| `TOTALES_PRORRATA` | `(1.0, 100.0)` | Las filas de prorrata suman el 100%, escrito como 1 o como 100 segun la planilla. |
+| `TOL_PRORRATA` | `0.0001` |  |
+| `TOL_PRORRATA_SUMA` | `0.0001` | Diferencia maxima al comparar la suma por suministrador de la prorrata de una planilla contra el Prorrata_Retiros. |
+| `RE_UNIDAD_CENTRAL` | `re.compile('-\\d+\\s*$')` | Una central que termina en "-numero" es una unidad, y las unidades son lo que tienen los embalses. |
+| `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Actualiza_SC_CO.py. |
+| `CENTRALES_IGNORADAS` | `set()` | Las que se agregaron o descartaron desde la ventana que abre V10 al ver una central "-numero" nueva (revisor/embalses.py, __config__/ centrales_embalse_15min.json). |
+| `VALORES` | `dict de 41 claves: 'PV_SUBASTAS', 'PV_CRA', 'PV_CO_ERNC', …` |  |
+| `VERIFICADORES` | `dict de 7 claves: 'V9', 'V10', 'V11', …` |  |
+| `XL` | `('.xlsm', '.xlsx', '.xlsb')` |  |
+| `NODOS` | `lista de 24 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
+| `NODO_POR_ID` | `{n['id']: n for n in NODOS}` |  |
+| `ACTUALIZADORES` | `dict de 8 claves: 'a_calc_sscc_01', 'a_3_p9', 'a_5_p9', …` | Botón "Actualizar data": qué script lanza cada archivo maestro Solo va en los MAESTROS, que son los que el usuario edita. |
+| `CLAVES_TRASPASO` | `dict de 14 claves: 'a_sscc_desempeno', 'a_prorrata', 'a_calc_sscc_01', …` | Traduccion de los id del arbol a las claves del JSON de traspaso, que son las que esperan los actualizadores. |
+| `ARCHIVO_TRASPASO` | `'_traspaso_actualizador.json'` |  |
+| `TRASPASO_VERSION` | `_traspaso.VERSION_ACTUAL` |  |
+| `ACCIONES_INTERNAS` | `{'a_0_cuadros': [('Exportar CPRT', '_exportar_cprt')]}` | Acciones que corren DENTRO del revisor, sin lanzar otro proceso. |
+| `C_OK` | `'#1a7f1a'` | colores |
+| `C_FALTA` | `'#c00000'` |  |
+| `C_AMARILLO` | `'#ffe600'` |  |
+| `C_VENCIDA` | `'#ff9900'` |  |
+| `C_GRIS` | `'#777777'` |  |
+| `C_NEUTRO` | `'SystemButtonFace'` |  |
+| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
+| `DIR_CONFIG` | `_cfg.carpeta_config()` |  |
+| `CONFIG_PATH` | `DIR_CONFIG / 'config.json'` |  |
+| `DIR_SALIDAS` | `_sal.raiz_salidas()` |  |
+| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
+| `CACHE` | `CacheValores()` |  |
+| `ESTADO` | `Estado()` |  |
+| `C_LOG_MALO` | `'#c00000'` | Coloreado del log y del detalle Los mensajes ya vienen rotulados: ">>" es fallo, "OK" es bien, "?" es sin datos y ".." es "trabajando". |
+| `C_LOG_DUDA` | `'#b45309'` |  |
+| `C_LOG_BIEN` | `'#1d6b1d'` |  |
+| `_PALABRAS_MALO` | `tupla de 13 elementos: 'FALTA ', 'FALTA EL ARCHIVO', 'NO CUADRA', …` | Palabras que pintan la linea sin importar el bloque en que caiga. |
+| `_PALABRAS_DUDA` | `tupla de 10 elementos: 'OJO', 'AMARILLO', 'ADVERTENCIA', …` | Ojo: aca NO van "omitidas" ni "descartadas". |
+| `HOJA_CPRT` | `'CPRT'` | Exportar el CPRT a csv El cuadro cero trae en su hoja "CPRT" el cuadro de pago ya armado. |
+| `CPRT_FILAS_META` | `5` |  |
+| `CPRT_FILA_ENCABEZADO` | `6` |  |
+| `CPRT_N_CAMPOS` | `7` | El csv lleva 7 campos: A:F mas UNA columna de monto. |
+| `CPRT_COL_MONTO` | `8` |  |
+| `CPRT_ROTULO_DESDE_G` | `True` | El ROTULO de esa columna se sigue tomando de la G, o sea que el encabezado dice "Monto" y no "Monto retenido". |
+| `CPRT_CODIF` | `'cp1252'` |  |
+| `UMBRAL_PAR_SEGURO` | `100.0` | El cuadro de pagos: la matriz y la tabla dinamica CuadroPago arma en 01.SSCC_Recurso_Tecnico una matriz cruzada: N8 = "Pagan" O8:..8 = las empresas que RECIBEN N9:N.. |
+
+### Clases
+
+#### `class Estado(_Estado)`
+
+Compatibilidad histórica con las dependencias del punto de entrada.
+
+- `def __init__(self)` — Por balance (año_mes_proceso), no por mes: ver __comun__/balance.py.
+
+#### `class CacheValores(_CacheValores)`
+
+Compatibilidad histórica con las dependencias del punto de entrada.
+
+- `def __init__(self)`
+
+#### `class Revisor`
+
+- `def __init__(self, root)`
+- `def log(self, msg='')`
+- `def examinar(self)` — Elige la carpeta 02 CASO RELIQUIDACION del balance de las casillas.
+- `def ir_a_mes(self)` — «Ir a este balance»: abre la carpeta que ya tiene el balance elegido en las casillas, con su estado guardado.
+- `def avisar_si_bloqueado(self)` — True (y lo avisa) si el caso abierto esta bloqueado.
+- `def alternar_bloqueo(self)` — Bloquea o desbloquea el caso abierto (pregunta antes).
+- `def actualizar(self, motivo=None, solo_ids=None)` — Relee la carpeta: reubica los archivos, repinta fechas y recalcula la vigencia de las verificaciones.
+- `def estado_verificador(self, vid, _visitados=None)` — OK | VENCIDA | NO CUADRA | NO SE PUDO | SIN VERIFICAR.
+- `def configurar_valores(self)` — Ventana para indicar donde esta cada valor, sin editar el codigo.
+- `def reiniciar_mes(self)` — Borra el estado y los valores guardados del balance ABIERTO, para partir limpio.
+- `def ver_detalle_verificacion(self, vid)` — Totales, comprobaciones y bitácora de la última corrida.
+- `def ver_estado_mes(self)` — Abre el estado guardado del balance elegido en las casillas.
+- `def verificar(self, vid)`
+- `def verificar_todo(self)`
+
+### Funciones
+
+#### `def dir_mes(aamm, crear=False)`
+
+00_Salidas/AAAA/MM Mes, adentro de Revisor_Relq.
+
+La logica vive en __comun__/salidas.py porque los comparadores tienen que armar
+exactamente la misma ruta; si se separan, uno lee donde el otro no escribe.
+
+#### `def dir_config_mes(aamm, crear=False)`
+
+__config__/AAAA/MM Mes para estado, cache y traspasos internos.
+
+#### `def dir_config_balance(clave, crear=False)`
+
+__config__/AAAA/MM Mes/<Proceso>: el estado y el cache de UN balance
+('2601_Definitivo'). Sin proceso ('2601') es la del mes, como antes.
+Ver __comun__/balance.py.
 
 #### `def leer_config()`
 
@@ -2884,1442 +4359,94 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 
 ---
 
-## `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py`
+## `Herramientas/Actualizar_desde_GitHub.py`
 
-> Actualiza Cuadro 0   (0_CUADROS_RELIQUIDACION SSCC)
-> ALCANCE: deja los DATOS y las FORMULAS al dia, nada mas.
->     - pega la tabla del 1_CUADROS
->     - la tasa de O2 NO se toca (15 minutos, usuaria 2026-10-29): queda la que
->       tenga el Excel y solo se anota su valor en el log
->     - reescribe las listas de empresas (K de la hoja #3, I de 01.SSCC)
->     - estira o corta las formulas de L:P, R:U, A:G y J:K
-> NO llama a Cuadro de pagos, NO llama a Actualiza Rango y NO refresca la tabla
-> dinamica de CPRT: eso se hace a mano en Excel despues de correr esto. La
-> dinamica cuelga de una Power Query ("Consulta - TEE") que depende de un libro
-> externo, y automatizarla escondia los errores en vez de resolverlos.
+> Actualizar_desde_GitHub.py
 >
-> ES EL ARCHIVO QUE SE VA A PAGO, asi que cada paso queda escrito en el log con
-> lo que habia antes y lo que quedo despues.
+> Trae los cambios del repositorio de GitHub (Abby) a esta carpeta, sin Git y
+> sin copiar a mano desde el zip. Es la misma herramienta de Balance_SSCC,
+> apuntando a este repositorio.
 >
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `json`, `os`, `pathlib`, `re`, `socket`, `sys`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| **— Hojas y celdas —** | | |
-| `IDX_HOJA_3` | `2` |  |
-| `HOJA_SSCC` | `'01.SSCC_Recurso_Técnico'` |  |
-| `HOJA_ORIGEN_CUADRO1` | `'01.SSCC_Recurso_Técnico'` |  |
-| `CELDA_TASA` | `'O2'` |  |
-| `ORIGEN_TABLA` | `('I', 'K')` | Tabla que se pega del 1_CUADROS: I9:K de su hoja -> A5:C de la hoja #3 |
-| `ORIGEN_TABLA_FILA` | `9` |  |
-| `DESTINO_TABLA` | `('A', 'C')` |  |
-| `DESTINO_TABLA_FILA` | `5` |  |
-| `BLOQUES_TABLA` | `[('D', 'D')]` | La D de la hoja #3 es una formula que acompaña a la tabla A:C: D5 = B5 + C5 (el neto por empresa: lo que paga mas lo que recibe) O sea que su largo lo manda la TABLA PEGADA, no la lista K. |
-| `FILA_K` | `5` | --- Formulas que se escriben ---------------------------------------------- IMPORTANTE: por COM las formulas se escriben en INGLES y con COMA como separador, aunque en pantalla se vean en espanol con… |
-| `FORMULA_K` | `'=LET(x,UNIQUE(VSTACK(F{f}:F{tope},A{f}:A{tope})),FILTER(x,(x<>0)*(x<>"")))'` |  |
-| `TOPE_K` | `1000` |  |
-| `FILA_I` | `9` |  |
-| `FORMULA_I` | `'=LET(x,UNIQUE(C{f}:C{tope}),FILTER(x,(x<>0)*(x<>"")))'` |  |
-| `TOPE_I` | `4345` |  |
-| `BLOQUES` | `lista de 3 elementos: ('#3', 5, [('L', 'P'), ('R', 'U')], 'K'), ('SSCC', 9, [('A', 'G')], 'K'), ('SSCC', 9, [('J', 'K')], 'I'), …` | --- Bloques de formulas que hay que estirar o cortar ---------------------- (hoja, primera_fila, [(col_ini, col_fin), ...], que define el largo) "K" -> tantas filas como empresas haya en K de la hoja… |
-| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def buscar_hoja(wb, nombre)`
-
-Busca la hoja tolerando tildes y mayusculas.
-
-#### `def col_num(letra)`
-
-#### `def ultima_fila(sh, col, desde=1)`
-
-Ultima fila con ALGO en la columna, mirando de abajo hacia arriba.
-Cuenta las cadenas vacias como contenido: para el desbordamiento un "" es
-tan estorbo como un numero.
-
-#### `def recalcular(app, log, motivo)`
-
-Recalcula UNA vez y dice cuanto tardo.
-
-El libro se queda en calculo MANUAL de punta a punta. Con automatico, cada
-AutoFill dispara un recalculo completo, y las formulas de aca son caras: L5
-es =SUMIF(A:A,K5,D:D), un SUMIF de COLUMNA ENTERA repetido por cada empresa,
-y J9/K9 evaluan su SUMIF dos veces (una en la condicion y otra en el
-resultado). Recalcular cuatro veces a proposito, en vez de una por cada
-escritura, es la diferencia entre segundos y minutos.
-
-Se cronometra y queda en el log: si algun mes se pone lento, se ve donde.
-
-#### `def paso_pegar_tabla(sh1, sh3, log)`
-
-I9:K del cuadro 1 -> A5:C de la hoja #3. Solo valores.
-
-#### `def paso_formula_desbordada(sh, celda, formula, col, fila, log, etiqueta)`
-
-Limpia la columna y escribe la formula. Devuelve la ultima fila ocupada.
-
-Limpiar PRIMERO es obligatorio: cualquier celda no vacia debajo hace que la
-formula desbordada tire #DESBORDAMIENTO, y al reliquidar el archivo llega
-con los datos del mes anterior.
-
-#### `def paso_estirar(sh, fila_ini, bloques, hasta, log)`
-
-Deja las formulas de esos bloques cubriendo exactamente hasta 'hasta'.
-
-#### `def paso_validar_signos(sh, log)`
-
-AVISO, no corta. Comprueba lo mismo que valida CuadroPago antes de armar
-la matriz: en la tabla I:K, todo numero de la columna J (paga) tiene que ser
-NEGATIVO y todo numero de la K (recibe) POSITIVO.
-
-Se avisa aca porque CuadroPago ATRAPA su propio error: muestra un MsgBox y
-sale con Exit Sub sin escribir la matriz. Corriendola a mano se ve el cartel,
-pero conviene saber de antemano si va a fallar. Devuelve True si esta OK.
-
-#### `def ejecutar(rutas, op, log, progreso)`
-
-Corre la secuencia completa. Lo unico opcional es guardar. La tasa (O2)
-no se toca: solo se anota en el log.
-
-op: {"guardar": bool}
-Devuelve (ok, resumen).
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`
-
-> Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC  (15 MIN)
-> Junta, en una sola tabla apilada, los pagos por empresa de:
+>     python Herramientas/Actualizar_desde_GitHub.py
 >
->   PLANILLA 4  (4_REMUNERACIÓN_SC_CO_Y_Pagos_Retiros_*), una hoja por tipo:
->       hojas PAGO_EMPRESAS_*  (SC_SSCC, CO, CO_ERNC, BESS, CPF(-), CRA, ...)
->       B1 (celda combinada B1:D1) -> el tipo de pago
->       A3:D  Empresa | RECIBE | PAGA | Paga+Recibe   (la fila TOTAL no entra)
+> Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/),
+> y solo lo que hace falta para correr: Revisor_Relq/ y
+> Herramientas/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
+> (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
 >
->   PLANILLA 8  (8_REMUNERACIÓN_CONTROL_CONTINGENCIAS_*), hoja RESUMEN, fila 9:
->       C tipo | D empresa | E recibe | F paga | G neto
->
-> DESTINO, hoja 01.SSCC_Recurso_Técnico, desde la fila 9:
->     B  tipo de pago        C  Empresa      D  RECIBE      E  PAGA     F  SEN
->     A y G son formula: se estiran o se cortan al largo de la tabla.
->     Las filas con RECIBE y PAGA en 0 no se pegan (se ve mas limpio).
+> 1. Se elige la rama en la lista desplegable (se carga sola al abrir; por
+>    defecto "main"; las "claude/..." son las de trabajo). Al elegir la rama se
 >
 > *(el encabezado sigue arriba de todo en el archivo)*
 
-**Importa:** `pathlib`, `re`, `sys`, `time`, `tkinter`, `traceback`, `zipfile`
+**Importa:** `io`, `json`, `pathlib`, `queue`, `ssl`, `threading`, `time`, `tkinter`, `urllib`, `zipfile`
 
 ### Constantes
 
 | Nombre | Valor | |
 |---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y vive en __config__, junto a Revisor_Relq_15min. |
-| **— CONFIGURACION —** | | |
-| `HOJA_DESTINO` | `'01.SSCC_Recurso_Técnico'` |  |
-| `FILA_DESTINO` | `9` |  |
-| `COLS_DATOS` | `('B', 'F')` |  |
-| `COLS_FORMULA` | `('A', 'G')` |  |
-| `COLS_EMPRESAS` | `('I', 'K')` |  |
-| `PREFIJO_HOJAS_P4` | `'PAGO_EMPRESA'` | Planilla 4 |
-| `FILA_DATOS_P4` | `3` |  |
-| `CELDA_TIPO_P4` | `('B', 1)` |  |
-| `HOJA_P8` | `'RESUMEN'` | Planilla 8 |
-| `FILA_DATOS_P8` | `9` |  |
-| `COLS_P8` | `{'tipo': 'C', 'empresa': 'D', 'recibe': 'E', 'paga': 'F', 'neto': 'G'}` |  |
-| `CARPETA_ENT` | `'00 Entregables'` |  |
-| `PATRONES` | `{'p4': '^4_remuneracion_sc', 'p8': '^8_remuneracion_control', 'cuadro_1': '^1_cuadros'}` |  |
-| `F_EMPRESAS` | `'=LET(c,$C$9:$C${u},e,UNIQUE(FILTER(c,c<>"")),s,SUMIF(c,e,$G$9:$G${u}),FILTER(e,ABS(s)>0.…` | Formulas de I9, J9 y K9, en ingles y con coma (por COM no se pueden escribir en espanol): UNIQUE = UNICOS, FILTER = FILTRAR, SUMIF = SUMAR.SI. |
-| `F_PAGA` | `'=LET(s,SUMIF($C$9:$C${u},I9#,$G$9:$G${u}),IF(s<-0.00001,s,""))'` |  |
-| `F_RECIBE` | `'=LET(s,SUMIF($C$9:$C${u},I9#,$G$9:$G${u}),IF(s>0.00001,s,""))'` |  |
-| `EPS_CERO` | `1e-05` | Tolerancia para decir que una fila o una empresa "es 0". |
-| `F_TOTALES` | `dict de 6 claves: 'F3', 'G3', 'F4', …` | Totales de arriba (F3:G5) |
-| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def col_num(letra)`
-
-#### `def buscar_archivo(carpeta_reliq, patron)`
-
-El mas reciente de 00 Entregables que calce, sin temporales ni copias.
-
-**— LECTURA DE LOS ORIGENES (sin Excel) —**
-
-#### `def hojas_de(ruta)`
-
-#### `def leer_p4(ruta, log)`
-
-(tipos en orden, filas). filas: [tipo, empresa, recibe, paga, sen].
-
-#### `def leer_p8(ruta, log)`
-
-(tipos en orden, filas) del RESUMEN de la planilla 8.
-
-#### `def combinar(existentes, tipos_p4, tipos_p8, nuevas_p4, nuevas_p8, hacer_p4, hacer_p8, log)`
-
-La tabla final, B:F. La planilla que no se actualiza se toma de las filas
-que ya estaban (`existentes`), clasificadas por su tipo.
-
-tipos_p8 None: no se pudo leer la planilla 8, y entonces es de la 8 todo lo
-que no es de la 4. Devuelve (filas, n_p4, n_p8).
-
-#### `def sin_ceros(filas)`
-
-(filas sin las que traen RECIBE y PAGA en 0, cuantas se sacaron).
-
-#### `def n_empresas(filas)`
-
-Las empresas que va a listar I9: distintas en C (UNICOS no distingue
-mayusculas, asi que aca tampoco) y con total (columna SEN) distinto de 0.
-Es solo para el log: la lista la arma la formula.
-
-#### `def formulas_empresas(ultima)`
-
-Las formulas de I9, J9 y K9 para una tabla que llega a `ultima`.
-
-**— ESCRITURA (xlwings) —**
-
-#### `def ultima_fila(sh, col, desde=1)`
-
-#### `def actualizar_en_libro(sh, rutas, hacer_p4, hacer_p8, log, progreso=lambda *a: None)`
-
-Trabaja sobre la hoja destino YA ABIERTA. No recalcula ni guarda.
-Devuelve (n_filas, n_p4, n_p8, n_empresas).
-
-#### `def ejecutar(rutas, hacer_p4, hacer_p8, log, progreso)`
-
-Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen).
-
-**— VENTANA (chica, a proposito) —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`
-
-> Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6  —  VERSION 15 MIN
-> Reemplaza, en el modo 15 minutos, a Actualiza_Access_P9.py: los mismos cuatro
-> bloques de las planillas 3, 5 y 6 ya no se cargan en el Access
-> Ocupar_este_para_Reliquidacion, sino que se escriben en un CSV:
->
->     04 Planilla 9/pagos_varios_AAMM.csv
->     Fecha_Hora,CONFIGURACION,Central,Pago,Tipo_pago,Bloque_15min
->
-> DE DONDE SALE CADA DATO  —  confirmado por la usuaria el 2026-10-28
->  | Fuente   | Archivo | Hoja                       | Fecha | Central | Pago | Tipo | Bloque |
->  |----------|---------|----------------------------|-------|---------|------|------|--------|
->  | SUBASTAS | 3_      | DB                         |  (*)  |   BF    |  BH  |  BE  |   BG   |
->  | CRA      | 5_      | CÁLCULO_CRA                |  AV   |   AX    |  AY  |  AZ  |   BA   |
->  | CO_ERNC  | 6_      | ENERGIA_Y_CALCULO_CO_ERNC  |  BB   |   BE    |  BF  |  BG  |   BD   |
->  | REA      | 6_      | CALCULO_REA_CENTRAL        |  matriz (ver abajo)                    |
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `csv`, `datetime`, `io`, `os`, `pathlib`, `re`, `sys`, `time`, `tkinter`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y vive en __config__, junto a Revisor_Relq_15min. |
-| **— CONFIGURACION —** | | |
-| `CARPETA_P9` | `'04 Planilla 9'` |  |
-| `ENCABEZADO_CSV` | `['Fecha_Hora', 'CONFIGURACION', 'Central', 'Pago', 'Tipo_pago', 'Bloque_15min']` |  |
-| `FORMATO_FECHA` | `'%d/%m/%Y %H:%M'` |  |
-| `BLOQUES_POR_DIA` | `96` |  |
-| `EPS_CERO` | `1e-12` |  |
-| `FILAS_BUSCAR_ENCABEZADO` | `20` |  |
-| `PLANILLAS` | `dict de 3 claves: 'p3', 'p5', 'p6', …` |  |
-| `ORDEN_PL` | `['p3', 'p5', 'p6']` |  |
-| `FUENTES` | `lista de 4 elementos: {'nombre': 'SUBASTAS', 'planilla': 'p3', 'hoja': 'DB', 'fila_datos': 3, 'fecha': None, 'central': 'BF', 'pago': 'BH', 'tipo': 'BE', 'bloque': 'BG'}, {'nombre': 'CRA', 'planilla': 'p5', 'hoja': 'CÁLCULO_CRA', 'fila_datos': 9, 'fecha': 'AV', 'central': 'AX', 'pago': 'AY', 'tipo': 'AZ', 'bloque': 'BA'}, {'nombre': 'CO_ERNC', 'planilla': 'p6', 'hoja': 'ENERGIA_Y_CALCULO_CO_ERNC', 'fila_datos': 9, 'fecha': 'BB', 'central': 'BE', 'pago': 'BF', 'tipo': 'BG', 'bloque': 'BD'}, …` | Los cuatro bloques, en el orden en que van en el CSV. |
-| `ENCABEZADOS` | `dict de 5 claves: 'pago', 'central', 'tipo', …` | Encabezados aceptados por campo, en orden de preferencia (se comparan sin tildes, espacios ni guiones bajos). |
-| `CAMPOS_OPCIONALES` | `('fecha',)` |  |
-| `ZONA_ENCABEZADO` | `('A', 'EZ')` |  |
-| `MAX_DISTANCIA_ENCABEZADO` | `8` |  |
-| `FUENTES_POR_NOMBRE` | `{f['nombre']: f for f in FUENTES}` |  |
-| `RE_AAMM` | `re.compile('[_\\s](\\d{4})(?=[_\\s.])')` | AAMM del nombre del archivo: '..._2609_R01D.xlsm' -> 2609. |
-| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def aamm_de_nombre(ruta)`
-
-El AAMM del nombre de un archivo, o None. Un AAMM valido tiene mes 1..12.
-
-#### `def detectar_aamm(rutas)`
-
-(aamm, motivo). Si los archivos son de meses distintos, devuelve None.
-
-#### `def buscar_planilla(carpeta_reliq, patron)`
-
-El archivo mas reciente de 04 Planilla 9 que calce con el patron,
-descartando temporales y copias de Windows.
-
-#### `def ruta_salida(carpeta_p9, aamm)`
-
-#### `def fecha_de(v)`
-
-Lo que venga en la celda de fecha -> datetime redondeado al minuto, o None.
-Por ZIP llega el numero de serie de Excel; por xlwings, un datetime.
-
-#### `def bloque_de_fecha(f)`
-
-(dia-1)*96 + hora*4 + minuto/15 + 1: la regla con la que calza el
-pagos_varios de referencia en todas sus filas. En un mes con cambio de hora
-no calza los dias siguientes: se avisa.
-
-#### `def fecha_de_bloque(bloque, anio, mes)`
-
-#### `def fmt_pago(v)`
-
-Como el de referencia: la representacion mas corta que vuelve al mismo
-numero (3112.342612166663), sin '.0' en los enteros.
-
-#### `def leer_columnas(ruta, hoja, columnas, log)`
-
-{COL: {fila: valor}} desde la fila 1. Primero sin Excel (ZIP/XML); si eso
-no funciona, con xlwings en solo lectura.
-
-#### `def leer_zona(ruta, hoja, col_ini, col_fin, fila_fin, log)`
-
-{COL: {fila: valor}} de col_ini:col_fin, filas 1..fila_fin (para buscar
-encabezados). Sin Excel si se puede; si no, con xlwings.
-
-#### `def ubicar_encabezado(zona, respaldo=None, encabezados=ENCABEZADOS, opcionales=CAMPOS_OPCIONALES, max_dist=MAX_DISTANCIA_ENCABEZADO)`
-
-Busca la tabla por sus encabezados. Devuelve (fila, {campo: COL}, n_tablas)
-o None. respaldo: {campo: COL} de la tabla esperada, para elegir si hay mas
-de una que calce (la mas cercana a su "pago").
-
-#### `def leer_matriz(ruta, fte, anio_mes, log)`
-
-REA como matriz: una fila del CSV por central (columna) y bloque (fila)
-con monto distinto de 0. Orden: central por central, como la tabla de antes.
-Si B viene solo en la primera fila de cada dia (celdas combinadas), se
-arrastra hacia abajo.
-
-#### `def leer_fuente(ruta, fte, anio_mes, log)`
-
-Las filas de una fuente, ya en el formato del CSV, y los avisos.
-
-#### `def generar(rutas, aamm, salida, log, progreso=lambda *a: None)`
-
-rutas: {"p3":..., "p5":..., "p6":...}. Escribe `salida` y devuelve
-(filas, resumen_por_tipo, avisos). Ante un problema lanza la excepcion sin
-tocar el archivo anterior.
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py`
-
-> Actualiza la hoja "SC y CO" de la planilla 5_  —  VERSION 15 MINUTOS
-> Pega los SC y los CO de los EMBALSES, con su prorrata por servicio.
-> Metodologia: la del CRA de Balance_SSCC (trazabilidad v5, seccion 6.6),
-> confirmada por la usuaria el 2026-10-23.
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `json`, `os`, `pathlib`, `re`, `socket`, `sys`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
-| `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Revisor_Reliquidacion_15min.py. |
-| **— Configuracion de origenes y destino —** | | |
-| `HOJA_DESTINO` | `'SC y CO'` |  |
-| `FILA_DESTINO` | `9` |  |
-| `COLS_ID` | `('C', 'G')` | Tres bloques de VALORES: identificacion (C:G), las 18 prorratas (I:Z) y las tres sumas por servicio (AA:AC). |
-| `COLS_PRO` | `('I', 'Z')` |  |
-| `COLS_SUMA` | `('AA', 'AC')` |  |
-| `BLOQUES_FORMULA` | `[('AD', 'AD'), ('AF', 'AG'), ('AI', 'AI')]` | Bloques de formulas, EN BLOQUES y no un rango corrido: AE y AH no llevan formula, y a la derecha (AT:AV) esta la tabla dict_SCCO, que es un maestro. |
-| `COL_FIN_CONTROL_FORMULAS` | `'AS'` | Hasta donde se mira la fila 9 para avisar si hay formulas fuera de la particion (la tabla dict_SCCO empieza en AT). |
-| `COL_TIPO` | `'D'` |  |
-| `COL_CLAVE` | `'C'` |  |
-| `COL_CENTRAL` | `'E'` |  |
-| `N_ID` | `5` |  |
-| `N_PRO` | `18` |  |
-| `N_SUMA` | `3` |  |
-| `TIPO_SC` | `'SCCF'` |  |
-| `TIPO_CO` | `'CO'` |  |
-| `BLOQUES_POR_DIA` | `96` | Bloques de 15 minutos por dia en la formula de Clave_Bloque de SC (la del Excel). |
-| `SUMAS_SC` | `{'CPF': (0, 1, 6, 7, 12, 13), 'CSF': (2, 4, 8, 10, 14, 16), 'CTF': (3, 5, 9, 11, 15, 17)}` | Posiciones dentro de I:Z (0 = I) que suma cada servicio, igual que las formulas AA:AC del libro. |
-| `FUENTES` | `dict de 2 claves: 'SC', 'CO', …` |  |
-| `ORDEN` | `['SC', 'CO']` |  |
-| `RE_UNIDAD` | `re.compile('-\\d+\\s*$')` | Una central "-numero" que no este en la lista es sospechosa: el sufijo indica unidad, y las unidades son justamente lo que tienen los embalses. |
-| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
-| **— TRASPASO DESDE EL REVISOR —** | | |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def quitar_filtros(sh, log=print)`
-
-Muestra todas las filas de una hoja que tiene un filtro aplicado.
-
-Hay que hacerlo ANTES de pegar: con un filtro puesto en el destino, la
-escritura de un bloque de valores no cae en las filas que corresponden
-(en Cálculo_Sobrecostos quedó una fila con la fecha en todas las columnas;
-sin el filtro salió bien, usuaria 2026-10-29). Se limpia solo el criterio:
-las flechas del filtro quedan. Cubre el filtro de la hoja y el de las
-tablas (ListObjects). Devuelve cuantos filtros se limpiaron.
-
-#### `def buscar_hoja(wb, nombre)`
-
-#### `def col_num(letra)`
-
-#### `def col_letra(n)`
-
-#### `def ultima_fila(sh, col, desde=1)`
-
-#### `def dia_de(v)`
-
-DIA() de Excel para lo que venga en la celda de fecha: un datetime (xlwings),
-un numero de serie, o un texto "dd-mm-aaaa" / "dd/mm/aaaa" / "aaaa-mm-dd"
-(el CSV). None si no se entiende.
-
-#### `def clave_bloque(dia, bloque)`
-
-DIA & "#" & bloque, como lo arma el Excel ("1#38").
-
-#### `def leer_sc(app, ruta, cfg, log)`
-
-Devuelve (filas_id, filas_pro, filas_suma, avisos) del Calculo_Sobrecostos.
-
-filas_id:   5 valores (C:G).
-filas_pro:  las 18 prorratas (I:Z), tal cual.
-filas_suma: CPF, CSF, CTF (AA:AC), sumadas desde las 18.
-
-#### `def leer_co(ruta, cfg, log)`
-
-Devuelve (filas_id, filas_pro, filas_suma, avisos) del Reporte_CRA (csv).
-filas_pro va vacia: el CSV no trae el desglose ID / Pmax / Real.
-
-#### `def leer_bloque_destino(sh, tipo, log)`
-
-Lee del propio destino las filas de un tipo (SCCF o CO).
-
-Sirve para conservar el bloque que el usuario NO eligio actualizar: como los
-dos bloques van uno debajo del otro, hay que reescribirlos juntos.
-
-#### `def controlar_formulas(sh, log)`
-
-Mira la fila 9 entre AD y COL_FIN_CONTROL_FORMULAS y avisa si la
-particion BLOQUES_FORMULA no calza con el libro: una columna de la particion
-sin formula (se estiraria vacia) o una formula fuera de la particion (no se
-estiraria). No cambia nada: solo avisa.
-
-#### `def actualizar_en_libro(app, wb_d, rutas, hacer, aamm_respaldo, log, progreso)`
-
-El trabajo de verdad, sobre un libro YA ABIERTO: lee los origenes, limpia
-y escribe la hoja "SC y CO" y estira las formulas. No cambia el modo de
-calculo, no recalcula ni guarda: eso es de quien abrio el libro.
-
-Lo usan ejecutar() (la ventana de este script) y Actualiza_datos.py, que en
-15 minutos tiene SC y CO como casillas de la planilla 5 junto con FD y
-prorrata, sobre el mismo libro abierto.
-
-rutas: {"SC": Calculo_SobrecostosSSCC, "CO": Reporte_CRA (.csv)}; solo hacen
-       falta las de lo que se pide en `hacer`.
-Devuelve (hoja, n_sc, n_co, avisos). Ante un problema lanza la excepcion.
-
-#### `def ejecutar(rutas, hacer, aamm_respaldo, log, progreso)`
-
-hacer: subconjunto de ["SC", "CO"]. Devuelve (ok, resumen).
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq_15min/actualizadores/Actualiza_Sobrecostos.py`
-
-> Actualiza Cálculo_SobrecostosSSCC  —  VERSION 15 MIN
-> Ventana propia del maestro 01 Sobrecostos/Cálculo_SobrecostosSSCC_AAMM_*.xlsm,
-> separada de la de las planillas 3, 5 y 6 (usuaria, 2026-10-30). Dos casillas:
->
->   FD           hojas FD_* desde SSCC_Desempeno (MAPEO_SOBRECOSTOS_FD)
->   SOBRECOSTOS  hoja SOBRECOSTOS!A7:R desde
->                01 Sobrecostos/SC_CfrecSinFD_AAMM_para_coyailen.csv, con las
->                formulas de S:EH al largo de lo pegado
->
-> El motor es el mismo de Actualiza_datos.py (ejecutar_actualizacion con la
-> planilla "sc"): aca solo esta la ventana. Corre en un hilo aparte, asi que
-> la ventana no se congela mientras trabaja.
->
-> Se puede correr solo, o recibir del Revisor la ruta de un JSON de traspaso.
-
-**Importa:** `pathlib`, `sys`, `tkinter`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CLAVES` | `dict de 3 claves: 'destino', 'sscc', 'coyailen', …` | Claves del JSON de traspaso de cada archivo de la ventana. |
-
-### Funciones
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq_15min/actualizadores/Actualiza_datos.py`
-
-**Importa:** `json`, `os`, `pathlib`, `re`, `socket`, `sys`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `CONFIG_PATH` | `Path(__file__).resolve().parent.parent.parent / '__config__' / 'config.json'` | ── Config por usuario/PC ─────────────────────────────────────────────────── config.json es compartido con el Revisor y el resto de los actualizadores, que viven un nivel arriba (en scripts/, junto a… |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
-| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
-| `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | ── Traspaso desde el Revisor ─────────────────────────────────────────────── El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
-| `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
-| `MAPEO_SOBRECOSTOS_FD` | `lista de 6 elementos: {'hoja_origen': 'CT Diario', 'cols_origen': [('D', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'D', 'hoja_destino': 'FD_CT', 'cols_destino': [('C', 'H')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B')]}, {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CPF', 'cols_destino': [('C', 'K')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B'), ('L', 'P')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CSF', 'cols_destino': [('C', 'I')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('A', 'B'), ('J', 'M')]}, …` |  |
-| `MAPEO_P3_FD` | `lista de 3 elementos: {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CPF_FD', 'cols_destino': [('F', 'N')], 'fila_ini_destino': 9, 'fila_det_destino': 'F', 'cols_formulas': [('A', 'E'), ('P', 'R')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CSF_FD', 'cols_destino': [('F', 'L')], 'fila_ini_destino': 9, 'fila_det_destino': 'F', 'cols_formulas': [('A', 'E'), ('N', 'O'), ('Q', 'Y')]}, {'hoja_origen': 'CTF Horario', 'cols_origen': [('B', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'CTF_FD', 'cols_destino': [('F', 'M')], 'fila_ini_destino': 9, 'fila_det_destino': 'F', 'cols_formulas': [('A', 'E'), ('O', 'Q'), ('S', 'Z')]}, …` | Planilla 3, modo 15 minutos: en las tres hojas el bloque que se pega empieza en la F (antes D / E / E). |
-| `MAPEO_P5_FD` | `lista de 3 elementos: {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CPF', 'cols_destino': [('B', 'J')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CSF', 'cols_destino': [('B', 'H')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, {'hoja_origen': 'CTF Horario', 'cols_origen': [('B', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CTF', 'cols_destino': [('B', 'I')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': [('A', 'A')]}, …` |  |
-| `MAPEO_P6_FD` | `lista de 1 elementos: {'hoja_origen': 'CT Diario', 'cols_origen': [('B', 'B'), ('D', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD', 'cols_destino': [('B', 'H')], 'fila_ini_destino': 7, 'fila_det_destino': 'B', 'cols_formulas': []}, …` |  |
-| `SOBRECOSTOS_COYAILEN` | `dict de 6 claves: 'hoja_destino', 'fila_ini', 'col_ini', …` | ── SOBRECOSTOS desde SC sin FD (para Coyailen) ───────────────────────────── Modo 15 minutos (usuaria, 2026-10-29): la hoja SOBRECOSTOS de Cálculo_SobrecostosSSCC se llena con la salida de Reorganiza… |
-| `_RE_FECHA` | `re.compile('^(\\d{1,2})[-/](\\d{1,2})[-/](\\d{4})(?:[ T](\\d{1,2}):(\\d{2})(?::(\\d{2}))?…` |  |
-| `_RE_FECHA_ISO` | `re.compile('^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$')` |  |
-| `BLOQUES_POR_HORA` | `4` | ── Configuración Prorrata (pivot tabla→matriz) ────────────────────────────── Origen: hoja "Prorrata 15min" (en el modo horario era PRORRATA_HORARIA_TABULAR), fila 2 en adelante. |
-| `MAX_FILAS_PRORRATA` | `31 * 24 * BLOQUES_POR_HORA + BLOQUES_POR_HORA` |  |
-| `PRORRATA_CONFIG` | `dict de 9 claves: 'hoja_origen', 'fila_ini_origen', 'col_hora', …` |  |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_traspaso(argv)`
-
-#### `def buscar_sscc_desempeno(carpeta_reliq: Path) -> Path | None`
-
-FD está un nivel arriba de 02 CASO RELIQUIDACION.
-
-#### `def buscar_sobrecostos_xlsm(carpeta_reliq: Path) -> Path | None`
-
-#### `def buscar_sc_cfrec_coyailen(carpeta_reliq: Path) -> Path | None`
-
-La salida de Reorganiza_SC_Cfrec.py: 01 Sobrecostos/SC_CfrecSinFD_*_para_coyailen.csv.
-
-#### `def buscar_planilla9(carpeta_reliq: Path, prefijo: str) -> Path | None`
-
-#### `def buscar_reporte_cra(carpeta_reliq: Path) -> Path | None`
-
-04 Planilla 9/Reporte_CRA_15min_AAMM.csv — origen del CO de "SC y CO".
-
-#### `def buscar_prorrata(carpeta_reliq: Path) -> Path | None`
-
-04 Planilla 9/Prorrata_Retiros_AAMM…
-
-**— Lógica xlwings —**
-
-#### `def col_letra_a_num(letra: str) -> int`
-
-#### `def expandir_cols(rangos: list) -> list`
-
-#### `def ultima_fila(sheet, col_letra: str, desde: int) -> int`
-
-Última fila con valor O fórmula en la columna, desde 'desde'.
-
-#### `def sheet_last_row_col(sheet, col_num: int, desde: int) -> int`
-
-Última fila con valor o fórmula en columna por número, desde 'desde'.
-
-#### `def ultima_fila_usedrange(sheet, fila_ini: int) -> int`
-
-Última fila usada en la hoja según UsedRange (incluye fórmulas y formatos).
-
-#### `def fmt_tiempo(segundos)`
-
-#### `def aplicar_mapeo(app_xw, wb_o, wb_d, mapeo: list, log_func=print, progreso_func=None)`
-
-Aplica una lista de mapeos entre wb_o (origen) y wb_d (destino).
-
-#### `def valor_csv(texto)`
-
-Texto del csv -> lo que se escribe en Excel. Los numeros van como numero
-(con punto decimal, que es como los escribe el csv: si se mandaran como
-texto, un Excel en español podria leer "3.5" como 35), las fechas
-DD-MM-AAAA / DD/MM/AAAA / AAAA-MM-DD como fecha, lo vacio como celda vacia
-y el resto tal cual.
-
-#### `def leer_csv_coyailen(ruta: Path, n_cols: int=18) -> list`
-
-Filas de datos (sin encabezado) del csv para Coyailen, ya convertidas y
-con n_cols columnas cada una. Sin filas vacias.
-
-#### `def pegar_sobrecostos_coyailen(wb_d, ruta_csv: Path, cfg: dict=SOBRECOSTOS_COYAILEN, log_func=print) -> int`
-
-Pega el csv para Coyailen en la hoja SOBRECOSTOS desde A7 y borra en A:R
-lo que sobre de la pegada anterior. Las formulas de S:EH quedan del mismo
-largo que lo pegado (ver ajustar_formulas_al_largo). Devuelve cuantas
-filas pego.
-
-#### `def ajustar_formulas_al_largo(sh, f_modelo, nuevo_fin, viejo_fin, col_desde, col_hasta, log_func=print)`
-
-Deja cada columna de col_desde:col_hasta que tenga formula en la fila
-f_modelo con esa formula hasta nuevo_fin (Excel corre las referencias
-relativas, como al arrastrar) y borra lo que tenga debajo hasta viejo_fin.
-Las columnas sin formula en la fila modelo no se tocan. Devuelve cuantas
-columnas ajusto.
-
-#### `def aplicar_prorrata(app_xw, wb_o, wb_d, cfg: dict, log_func=print, progreso_func=None)`
-
-Transforma tabla larga (Hora,Suministrador,Valor) a matriz pivote en destino.
-
-#### `def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str, hacer_fd: bool, hacer_otro: bool, log_func=print, progreso_func=None, rutas: dict | None=None, hacer_sc_co: list | None=None) -> tuple[bool, list]`
-
-planilla: 'sc' | 'p3' | 'p5' | 'p6'
-hacer_fd: actualizar FD
-hacer_sc_co: solo p5, subconjunto de ["SC", "CO"]: la hoja "SC y CO", con el
-       motor de Actualiza_SC_CO.py (actualizar_en_libro) sobre el mismo
-       libro abierto. Va despues de FD y prorrata.
-hacer_otro: p3/p5/p6=Prorrata. sc=hoja SOBRECOSTOS desde
-            SC_CfrecSinFD_AAMM_para_coyailen.csv (reemplaza al "Traer
-            Consolidado" del modo horario).
-rutas: dict del traspaso del Revisor. Las claves que vengan se usan tal
-       cual y NO se vuelve a buscar el archivo; las que falten caen al
-       buscar_* de siempre.
-Retorna (ok, lista_rutas_modificadas)
-
-#### `def ejecutar_en_hilo(*args, **kwargs)`
-
-ejecutar_actualizacion desde un hilo que no es el de la ventana: COM
-(xlwings) hay que inicializarlo en cada hilo. Asi la ventana no se congela
-mientras corre (usuaria, 2026-10-30).
-
-**— Ventana —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq_15min/actualizadores/Reorganiza_SC_Cfrec.py`
-
-> Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen  —  VERSION 15 MIN
-> Integra el reorganizar_sc_cfrec.py que mando la usuaria (2026-10-29). La
-> logica es la misma; cambia solo de donde lee y donde deja la salida:
->
->     01 Sobrecostos/SC_CfrecSinFD_AAMM.csv                 <- entrada
->     01 Sobrecostos/SC_CfrecSinFD_AAMM_para_coyailen.csv   <- salida
->
-> El mes ya no va fijo en el codigo (CLAVE): se toma el SC_CfrecSinFD_* mas
-> nuevo de la carpeta, o el que mande el Revisor.
->
-> Las columnas de la ENTRADA se toman por su encabezado (ver COLUMNAS): en
-> marzo 2026 vino una columna menos antes de "Fecha" y las letras se
-> corrieron. Mapeo (salida <- encabezado de la entrada):
->     A = Fecha
->     B = Hora
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `csv`, `io`, `os`, `pathlib`, `re`, `sys`, `time`, `tkinter`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parent.parent / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y vive en __config__, junto a Revisor_Relq_15min. |
-| **— CONFIGURACION —** | | |
-| `CARPETA_SOB` | `'01 Sobrecostos'` |  |
-| `PREFIJO_ENTRADA` | `'SC_CfrecSinFD_'` |  |
-| `SUFIJO_SALIDA` | `'_para_coyailen'` |  |
-| `ENCODING_SALIDA` | `'utf-8-sig'` |  |
-| `CLAVE_TRASPASO` | `'sc_cfrec'` | Clave del JSON de traspaso con la entrada (ver CLAVES_TRASPASO del Revisor). |
-| `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: todo lo de esta version va dentro de la clave SECCION_CONFIG de config.json (ver Actualiza_Pagos_Varios.py). |
-| `COLUMNAS` | `dict de 20 claves: 'clave', 'bloque', 'fecha', …` | Las columnas de la entrada se toman POR ENCABEZADO, no por letra: en marzo 2026 el SinFD trae una columna menos antes de "Fecha" y todo se corrio una letra (usuaria, 2026-10-29). |
-| `OPCIONALES` | `('clave',)` |  |
-| `BANDERAS` | `['cpf_mas', 'cpf_menos', 'csf_mas', 'ctf_mas', 'csf_menos', 'ctf_menos']` | Banderas en el orden de salida K..P (asi venian en el original: CTF(+) antes que CSF(-)). |
-
-### Funciones
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def leer_traspaso(argv)`
-
-**— ARCHIVOS —**
-
-#### `def es_salida(ruta)`
-
-#### `def buscar_entrada(carpeta_reliq)`
-
-El SC_CfrecSinFD_*.csv mas nuevo de 01 Sobrecostos (sin las salidas).
-
-#### `def ruta_salida(ruta_entrada)`
-
-Misma carpeta, mismo nombre + _para_coyailen.
-
-#### `def leer_texto(ruta)`
-
-Lee el CSV en UTF-8; si no lo es, cae a Windows-1252 (ANSI).
-
-#### `def reparar_texto(v)`
-
-Repara textos mal codificados, ej: 'DEGAÃ‘' -> 'DEGAÑ'.
-
-#### `def clave_col(texto)`
-
-Encabezado comparable: sin tildes, espacios ni guiones bajos, minusculas.
-
-#### `def ubicar_columnas(encabezado)`
-
-{campo: indice} segun el encabezado. Levanta ValueError con lo que falta.
-
-#### `def a_float(valor)`
-
-#### `def es_uno(valor)`
-
-#### `def es_caso_especial(fila, ix)`
-
-Caso especial: generacion en GEN TG+TV distinta de 0.
-
-#### `def construir_encabezado(h, ix)`
-
-#### `def transformar_fila(fila, h, ix)`
-
-#### `def combinar(grupo, h, ix)`
-
-Une en una sola fila las filas de una misma configuracion y cuarto de hora
-con generacion en GEN TG+TV:
-  - D, F, H (salida) = de la primera fila del grupo (como el BUSCARV
-                       del proceso manual: Unidad = primera unidad)
-  - E (salida)     = suma del Sobrecosto
-  - G (salida)     = suma de la Generacion
-  - banderas K..P  = se marcan si alguna fila del grupo tiene 1
-  - resto          = se toma de la primera fila del grupo
-
-#### `def procesar(ruta_entrada, ruta_sal=None, log=print)`
-
-Escribe la salida y devuelve (ruta_salida, filas_entrada, filas_salida,
-bloques_combinados). Las columnas se ubican por encabezado; si falta
-alguna levanta ValueError y no escribe nada.
-
-**— VENTANA —**
-
-#### `def main()`
-
-
----
-
-## `Revisor_Relq_15min/actualizadores/ventana_chica.py`
-
-> Ventana chica comun de los actualizadores  —  VERSION 15 MIN
-> La usuaria pidio (2026-10-30) ventanas mas simples, intuitivas y chicas,
-> como la de la planilla 1: los botones justos, con su descripcion justa, sin
-> tantas rutas ni tanta informacion. Esta es esa ventana, armada una sola vez:
->
->     Titulo                                  (una linea de descripcion)
->     [Mes 2603 · desde el Revisor]           (solo si vino del Revisor)
->     ┌ seccion ─────────────────────────────┐
->     │ ☐ Casilla             nota corta     │
->     │   Etiqueta   nombre_del_archivo.xlsx │  <- verde si esta, rojo si no;
->     └──────────────────────────────────────┘     clic abre la carpeta
->     Estado ...                     00:00:12
->     [ log chico ]
->     [ ACCION ]  [Carpeta…]  [Salir]
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `pathlib`, `queue`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `VERDE` | `'#1e7b34'` |  |
-| `ROJO` | `'#c0392b'` |  |
-| `GRIS` | `'#666666'` |  |
-| `AMARILLO` | `'#fff4c2'` |  |
-| `BOTON` | `'#2d7a2d'` |  |
-| `FUENTE` | `'Segoe UI'` |  |
+| `DUENO` | `'italocarreran'` |  |
+| `REPO` | `'Abby'` |  |
+| `RAMA_POR_DEFECTO` | `'main'` |  |
+| `_ESTA` | `Path(__file__).resolve().parent` | La carpeta del proyecto: la de arriba si este archivo esta en Herramientas/. |
+| `AQUI` | `_ESTA.parent if _ESTA.name.lower() == 'herramientas' else _ESTA` |  |
+| `CARPETAS_ALCANCE` | `('Revisor_Relq', 'Herramientas')` | Lo que se actualiza: las carpetas de los programas. |
+| `EXTENSIONES_FUERA` | `('.md',)` | Lo que viene en esas carpetas y no hace falta para correr. |
+| `PREFIJOS_FUERA` | `('test_',)` |  |
+| `CARPETAS_PROTEGIDAS` | `{'__config__', '00_salidas', '__pycache__', '.git', '.vscode', '.venv', 'venv'}` | Lo que nunca se escribe aunque viniera en el zip: configuracion, resultados y carpetas de herramientas. |
 
 ### Clases
 
-#### `class VentanaChica`
+#### `class Ventana`
 
-- `def __init__(self, titulo, descripcion='', traspaso=None, ancho=560, alto=400)`
-- `def seccion(self, titulo, parent=None)`
-- `def archivo(self, parent, etiqueta, var, crea=False, sangria=0)` — Una linea: etiqueta gris + nombre del archivo en color.
-- `def casilla(self, parent, texto, var, nota=None)`
-- `def nota(self, parent, texto)`
-- `def boton(self, texto, comando, principal=False)`
-- `def pintar(self)`
-- `def log(self, m='')` — Seguro desde cualquier hilo.
-- `def estado(self, m)`
-- `def progreso(self, a=0, t=100, m=None)`
-- `def limpiar_log(self)`
-- `def correr(self, trabajo, fin, boton=None, hilo=True, estado='Procesando...')` — Corre trabajo() (en un hilo, o en el principal si hilo=False, que es lo que necesitan los que manejan Excel desde ahi)…
-- `def iniciar(self)`
+- `def __init__(self, raiz)`
+- `def cargar_ramas(self)` — La lista desplegable de ramas, cargada en segundo plano al abrir.
+- `def revisar(self)`
+- `def alternar(self, ruta)`
+- `def actualizar(self)`
 
 ### Funciones
 
-#### `def fmt_tiempo(seg)`
+#### `def carpeta_config()`
 
-#### `def abrir_carpeta(ruta)`
+El __config__ de este proyecto, con la misma regla de
+__comun__/config.py: el de adentro de Revisor_Relq/, o el de antes, al
+lado, si todavia no se movio.
 
-Abre la carpeta de un archivo (o la carpeta misma), subiendo hasta la
-primera que exista. No hace nada con los textos entre corchetes.
+#### `def ruta_ajustes()`
 
-#### `def texto_archivo(valor, crea=False)`
+#### `def leer_ajustes()`
 
-(texto, color) para mostrar una ruta: solo el nombre del archivo. Un
-valor entre corchetes es un aviso ("[no encontrado]") y va en rojo. crea:
-es una salida, que puede no existir todavia.
+#### `def guardar_ajustes(datos)`
+
+#### `def listar_ramas()`
+
+Las ramas del repo, con main primero.
+
+#### `def bajar_zip(rama)`
+
+#### `def archivos_del_zip(contenido)`
+
+{ruta relativa con '/': bytes}, sin la carpeta raiz del zip.
+
+#### `def en_alcance(relativa)`
+
+Lo necesario para correr: las carpetas de los programas, sin notas ni pruebas.
+
+#### `def comparar(remotos, aqui=None)`
+
+{ruta: "Nuevo" | "Modificado"} de lo que cambio, dentro del alcance.
+
+#### `def aplicar(remotos, rutas, aqui=None)`
+
+Escribe las rutas encima de lo que hay (sin respaldo).
+
+#### `def main()`
 
 
 ---
 
-## `Revisor_Relq_15min/revisor/archivos.py`
-
-> Búsqueda de carpetas y archivos con caché acotada a una relectura.
->
-> Por qué existe el caché: una relectura completa hacía 68 recorridos de carpeta
-> para 13 carpetas distintas — cada nodo del árbol recorría la carpeta entera de
-> nuevo, y encima ``resolver_carpeta`` recorría la raíz una vez por nodo. En un
-> disco local no se nota; en la T: cada recorrido es un viaje de red y ahí está el
-> tiempo.
->
-> Se usa ``os.scandir`` y no ``iterdir`` porque trae la fecha y el tamaño en el
-> mismo recorrido: con ``Path.iterdir`` + ``.stat()`` cada archivo cuesta un viaje
-> aparte.
->
-> El caché está **apagado por omisión** y solo se enciende dentro de
-> ``with cache_directorios():``. Fuera de ahí todo lee del disco como siempre, que
-> es lo que hace falta para que ``mtime()`` no devuelva datos viejos cuando se
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `__comun__`, `datetime`, `os`, `pathlib`, `re`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `TOL_MTIME` | `2` | Segundos de tolerancia al comparar fechas de modificacion entre una copia y su maestro. |
-| `RE_COPIA` | `_archivos.PATRON_COPIA` |  |
-| `_DIR_CACHE` | `{'on': False, 'datos': {}, 'hits': 0, 'scans': 0}` | Apagado por omisión: fuera del context manager las fechas siempre vienen del disco. |
-
-### Clases
-
-#### `class cache_directorios`
-
-Enciende el caché durante un bloque y publica ``(scans, hits)`` al salir.
-
-
-### Funciones
-
-#### `def leer_dir(carpeta)`
-
-Obtiene el listado de una carpeta, usando el caché si está encendido.
-
-#### `def buscar_carpeta(base, nombre)`
-
-Busca una subcarpeta tolerando tildes, mayúsculas y espacios extra.
-
-#### `def resolver_carpeta(base, partes)`
-
-Resuelve partes sucesivas; cada una puede ofrecer nombres alternativos.
-
-#### `def buscar_archivo(carpeta, patron_regex, extensiones)`
-
-Devuelve el archivo original más reciente que coincide con el patrón.
-
-#### `def mtime(ruta)`
-
-Fecha de modificación, tomada del recorrido cuando el caché está activo.
-
-#### `def tamano(ruta)`
-
-Tamaño, tomado del recorrido cuando el caché está activo.
-
-#### `def fmt_fecha(ts)`
-
-#### `def iguales_mtime(a, b)`
-
-#### `def fmt_monto(valor)`
-
-
----
-
-## `Revisor_Relq_15min/revisor/balance.py`
-
-> El balance del caso: AÑO_MES_PROCESO (Revisor 15 min).
->
-> Pedido de la usuaria (2026-11-24): el principio de la ventana del Revisor tiene
-> que quedar como el de la ventana del BESS (``Balance_SSCC/Balance_BESS.py``):
-> tres casillas que se leen «2026_Enero_Definitivo», la ruta del balance al lado
-> y los botones «Ir a este balance», «Examinar» y «Bloquear caso».
->
-> Lo que cambia por dentro:
->
-> * **Una carpeta por balance**, no por mes: el Preliminar y el Definitivo del
->   mismo mes son dos casos. Se recuerdan en ``carpetas_por_balance``
->   (``{"2601_Definitivo": ruta}``) del config.json de esta version.
->   ``carpetas_por_mes`` se sigue escribiendo (lo leen otros scripts), y una
->   carpeta anotada solo por mes sirve para el proceso que dice su nombre.
-> * **El estado de las verificaciones va por balance** (usuaria): en
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `pathlib`, `shutil`, `time`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `ANO_INICIAL` | `2025` |  |
-| `MESES` | `tupla de 12 elementos: 'Enero', 'Febrero', 'Marzo', …` |  |
-| `PROCESOS_FIJOS` | `('Preliminar', 'Definitivo')` | Los que estan siempre; los demas (R01P, R01D, ...) los agrega la usuaria con el "+" de la lista y quedan en config.json (clave CLAVE_PROCESOS). |
-| `OPCION_AGREGAR_PROCESO` | `'+ Agregar otro...'` |  |
-| `CLAVE_PROCESOS` | `'procesos'` |  |
-| `CLAVE_CARPETAS` | `'carpetas_por_balance'` |  |
-| `ARCHIVO_BLOQUEO` | `'CASO_BLOQUEADO.txt'` |  |
-
-### Funciones
-
-#### `def anos_disponibles(ano_actual=None, extra=())`
-
-['2025', '2026', ...] hasta el año de hoy, mas los años de 'extra'
-(los de balances ya recordados) aunque sean de antes de ANO_INICIAL.
-
-#### `def aamm_de(ano, mes)`
-
-('2026', 'Enero') -> '2601'. '' si falta algo o no es valido.
-
-#### `def ano_mes_de(aamm)`
-
-'2601' -> ('2026', 'Enero'). ('', '') si no es un AAMM.
-
-#### `def nombre_balance(ano, mes, proceso)`
-
-'2026_Enero_Definitivo' (lo que falte no se escribe).
-
-#### `def clave_balance(aamm, proceso)`
-
-'2601_Definitivo'; solo '2601' si no hay proceso.
-
-#### `def partir_clave(clave)`
-
-'2601_Definitivo' -> ('2601', 'Definitivo'); '2601' -> ('2601', '').
-
-#### `def nombre_de_clave(clave)`
-
-'2601_Definitivo' -> '2026_Enero_Definitivo'.
-
-#### `def limpiar_proceso(texto)`
-
-El nombre de un proceso agregado a mano: sin espacios ni caracteres
-que no van en un nombre de carpeta. '' si no queda nada.
-
-#### `def procesos_de(cfg)`
-
-Preliminar, Definitivo y los que agrego este usuario.
-
-#### `def con_proceso_nuevo(cfg, texto)`
-
-(proceso, lista_para_guardar_o_None). La lista es None si el proceso
-ya estaba (no hay que escribir nada); proceso '' si el texto no sirve.
-
-#### `def proceso_en_el_nombre(ruta, procesos=PROCESOS_FIJOS)`
-
-El proceso que dice el nombre de la carpeta, o '' si no dice ninguno
-(o dice mas de uno). Se mira la carpeta y la de arriba: la del caso
-suele llamarse siempre «02 CASO RELIQUIDACION».
-
-#### `def carpetas_de(cfg)`
-
-#### `def carpeta_del_balance(cfg, aamm, proceso)`
-
-La carpeta de ese balance si ya tiene una y todavia existe; '' si no.
-Una carpeta anotada solo por mes (``carpetas_por_mes``, de antes de que
-hubiera proceso) sirve si su nombre dice ese proceso.
-
-#### `def misma_carpeta(a, b)`
-
-True si las dos rutas son la misma carpeta (resolviendo).
-
-#### `def balance_de_la_carpeta(cfg, ruta)`
-
-La clave del balance que ya usa esa carpeta ('2601_Preliminar'), o ''.
-
-#### `def carpetas_con(cfg, clave, ruta)`
-
-``carpetas_por_balance`` con 'ruta' anotada para 'clave'. Una carpeta
-es de un solo balance: si otro la tenia, la pierde.
-
-#### `def dir_balance(dir_config_mes, clave, crear=False)`
-
-``__config__/AAAA/MM Mes/<Proceso>`` (o la del mes si no hay proceso).
-``dir_config_mes`` es la del Revisor, que vive en ``__comun__/salidas.py``:
-la carpeta del mes no se arma a mano (ver AGENTS.md).
-
-#### `def heredar_estado_del_mes(dir_config_mes, clave, archivos)`
-
-Copia a la carpeta del balance los archivos de estado que haya a nivel
-de mes y que el balance todavia no tenga. No borra ni mueve nada: lo del
-mes queda donde estaba. Devuelve los nombres copiados.
-
-El que llama decide si corresponde (la carpeta del caso tiene que ser la
-que ese mes ya tenia en ``carpetas_por_mes``).
-
-#### `def ruta_bloqueo(carpeta_base)`
-
-#### `def info_bloqueo(carpeta_base)`
-
-{"quien", "cuando", "motivo"} si el caso esta bloqueado; None si no
-(o si no hay carpeta).
-
-#### `def bloquear(carpeta_base, quien, motivo='')`
-
-Deja el archivo de bloqueo. Devuelve su ruta.
-
-#### `def desbloquear(carpeta_base)`
-
-Borra el archivo de bloqueo. True si habia uno.
-
-
----
-
-## `Revisor_Relq_15min/revisor/cambio_hora.py`
-
-> Cambios de hora de Chile, detectados solos a partir del AAMM.
->
-> Copiado de ``Balance_SSCC/Script/nucleo/cambio_hora.py`` (2026-11-24) para el
-> aviso del recuadro «Balance del caso» del Revisor 15 min, que es igual al de la
-> ventana del BESS (pedido de la usuaria). Se dejo fuera ``hora_mes_correlativa``
-> (usa pandas y el Revisor no la necesita) y se agrego ``bloques_del_mes``.
->
-> Se recorre el mes hora por hora en UTC y se mira el desfase de
-> ``America/Santiago``: donde cambia, hay cambio de hora. No hay fechas
-> escritas a mano, asi que si la ley cambia la fecha basta con que la
-> base de zonas horarias (``tzdata``) este al dia.
->
-> Dos clases de cambio:
->
-> - **adelanta** (septiembre, horario de verano): el reloj salta de 00:00
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `calendar`, `dataclasses`, `datetime`, `functools`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `ZONA_HORARIA` | `'America/Santiago'` |  |
-| `_UTC` | `datetime.timezone.utc` |  |
-| `_UNA_HORA` | `datetime.timedelta(hours=1)` |  |
-| `_TODOS_LOS_PERIODOS` | `frozenset(range(1, 25))` |  |
-
-### Clases
-
-`@dataclass(frozen=True)`
-#### `class CambioHora`
-
-Un cambio de hora y el dia local que lo sufre.
-
-- `def tipo(self)`
-- `def horas_del_dia(self)`
-- `def descripcion(self)`
-
-### Funciones
-
-#### `def hay_base_de_zonas()`
-
-False si no se pudo cargar America/Santiago (falta tzdata).
-
-#### `def cambios_de_hora(anio, mes)`
-
-Lista de CambioHora del mes (vacia si no hay cambio).
-
-#### `def cambios_del_periodo(aamm)`
-
-Lo mismo, a partir del AAMM de la ventana (ej. '2609').
-
-#### `def describir_periodo(aamm)`
-
-Texto para la ventana y el log: si el mes tiene cambio y cuando.
-
-#### `def bloques_del_mes(aamm)`
-
-Bloques de 15 minutos del mes: 96 por dia, +-4 por cada hora que el
-cambio de hora salta o repite (2976 en un mes de 31 dias sin cambio).
-
-#### `def horas_del_dia(anio, mes, dia)`
-
-Periodos que existen en el dia local de Chile (1..24 normalmente).
-
-El dia que se adelanta la hora falta el periodo del salto; el dia
-que se atrasa la hora que se repite se numera despues de la 24
-(1..25), como lo traen las ofertas SSCC en su columna E.
-
-
----
-
-## `Revisor_Relq_15min/revisor/embalses.py`
-
-> Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
->
-> La lista base de los 27 embalses vive en el codigo (``CENTRALES_EMBALSE`` del
-> Revisor y de ``Actualiza_SC_CO.py``). Cuando V10 encuentra en un origen una
-> central "-numero" que no esta en la lista, el Revisor pregunta (usuaria,
-> 2026-10-30) si es un embalse nuevo:
->
-> * si -> va a ``agregadas`` y desde ahi la toman el Revisor y el actualizador
->   de la hoja "SC y CO";
-> * no -> va a ``ignoradas`` y no se vuelve a avisar.
->
-> Se guarda en ``__config__/centrales_embalse_15min.json``, compartido por
-> todos los usuarios: que una central sea o no embalse no depende de quien mira.
-> Solo biblioteca estandar + ``__comun__/config.py`` (escritura atomica).
-
-**Importa:** `__comun__`, `pathlib`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `RUTA` | `Path(__file__).resolve().parents[2] / '__config__' / 'centrales_embalse_15min.json'` |  |
-
-### Funciones
-
-#### `def leer(ruta=None)`
-
-(agregadas, ignoradas), cada una una lista de nombres.
-
-#### `def ampliar(base, ruta=None)`
-
-Agrega en el lugar (a la misma lista) las centrales agregadas que no
-esten ya. Devuelve las que agrego.
-
-#### `def claves_ignoradas(ruta=None)`
-
-#### `def guardar(agregar=(), ignorar=(), ruta=None)`
-
-Anota las decisiones. Una central agregada deja de estar ignorada y al
-reves. Devuelve True si se escribio.
-
-
----
-
-## `Revisor_Relq_15min/revisor/estado.py`
-
-> Persistencia del estado de verificaciones y del caché de valores.
-
-**Importa:** `datetime`, `json`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `ARCHIVO_ESTADO` | `'_revisor_verificaciones.json'` |  |
-| `ARCHIVO_CACHE` | `'_revisor_cache_valores.json'` |  |
-
-### Clases
-
-#### `class Estado`
-
-Verificaciones de un mes. Se guardan en ``__config__/AAAA/MM Mes``.
-
-Las rutas, la escritura y la firma se reciben explícitamente.
-
-- `def __init__(self, dir_mes, escribir_json, firma_verificador)`
-- `def cargar(self, aamm)`
-- `def existe(self)`
-- `def guardar(self)`
-- `def get(self, vid)`
-- `def vigente(self, vid)` — El registro guardado, si hay alguno.
-- `def firma_guardada_distinta(self, vid)` — True si hay un registro pero es de una definición anterior.
-- `def set(self, vid, registro)`
-
-#### `class CacheValores`
-
-Guarda el valor ya leído de cada origen junto con la ruta y la fecha de
-modificación del archivo. Si el archivo no cambió y se pide lo mismo, no se
-vuelve a abrir. Se guarda en ``__config__/AAAA/MM Mes`` entre ejecuciones.
-
-Las dependencias de disco las inyecta el punto de entrada.
-
-- `def __init__(self, dir_mes, escribir_json, mtime, tamano, fmt_fecha)`
-- `def cargar(self, aamm)`
-- `def guardar(self)`
-- `def obtener(self, clave, ruta, huella)`
-- `def poner(self, clave, ruta, huella, valor, filas=None)`
-- `def descartar(self, claves=None)`
-
-### Funciones
-
-#### `def leer_estado_mes(aamm, dir_mes)`
-
-Lee el estado de otro mes sin modificar la instancia activa.
-
-
----
-
-## `Revisor_Relq_15min/revisor/lanzamiento.py`
-
-> Traspaso y lanzamiento de los actualizadores desde el Revisor.
->
-> Las dependencias de UI, rutas y configuración se inyectan desde el punto de
-> entrada para que este módulo no lo importe ni forme ciclos.
-
-**Importa:** `pathlib`, `re`
-
-### Funciones
-
-#### `def configurar(dependencias)`
-
-Inyecta el espacio histórico del Revisor sin importar su ventana.
-
-#### `def bloqueado_para_escritura(self, ruta)`
-
-True si otro proceso tiene el archivo tomado y no se va a poder
-guardar. Es la prueba DIRECTA de lo que importa: se pide permiso de
-escritura y se cierra al instante, sin escribir ni un byte.
-
-Es mejor que mirar el "~$": Excel deja ese archivo huérfano cuando se
-cae o lo matan, y entonces el "~$" existe para siempre aunque el libro
-esté cerrado. Esta prueba, en cambio, dice la verdad de ahora.
-
-#### `def lock_excel(self, ruta)`
-
-Ruta del "~$" que Excel deja al lado del libro abierto, si existe.
-
-#### `def dueno_del_lock(self, lock)`
-
-Nombre de quien tiene el libro abierto. Excel lo guarda dentro del
-"~$": un byte con el largo y despues el nombre, a veces en ANSI y a
-veces en UTF-16. El formato no esta documentado, asi que esto es al
-mejor esfuerzo: si no se entiende se devuelve None y listo.
-
-#### `def armar_traspaso(self, aamm, planilla, nid=None)`
-
-JSON que reciben los actualizadores. Solo se escriben las rutas que
-el revisor pudo resolver; el actualizador tolera que falte alguna.
-
-nid: la fila DESDE LA QUE se apreto el boton. Hace falta cuando el mismo
-script cuelga de varias filas (en el modo horario, Prorratear estaba en los
-tres .mdb): sin esto el script no puede saber a cual le dieron y tiene que
-adivinar.
-Se manda el id del nodo y tambien la clave de su ruta, ya resuelta.
-
-#### `def lanzar_actualizador(self, nid, indice=0)`
-
-Caso bloqueado (recuadro «Balance del caso»): no se lanza nada. Va aca y
-no en el metodo de la ventana para que ese siga siendo un envoltorio de
-una linea (lo cuenta revisor/test_modulos_fase4.py).
-
-
----
-
-## `Revisor_Relq_15min/revisor/lectores.py`
-
-> Adaptadores de lectura Excel usados por los verificadores del Revisor.
->
-> Este módulo no conoce la ventana ni las reglas V4…V17. Conserva los fallbacks
-> openpyxl/xlwings y los diagnósticos OOXML del punto de entrada histórico.
-
-**Importa:** `__comun__`, `pathlib`, `re`, `revisor`, `sys`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `CACHE_COLUMNAS` | `{}` |  |
-| `NS_XL` | `_excel_xml.NS_XL` |  |
-| `NS_REL` | `_excel_xml.NS_REL` |  |
-
-### Funciones
-
-#### `def col_letra(n)`
-
-4 -> "D".  Al reves de col_letra_a_num.
-
-#### `def col_letra_a_num(letra)`
-
-#### `def leer_columna_excel(ruta, hoja, columna, fila_inicio, col_filtro, valores_filtro, log, excluir=None)`
-
-Suma una columna completa desde fila_inicio hacia abajo.
-Si se indica col_filtro, suma solo las filas cuyo valor de esa columna esta
-en valores_filtro (comparacion sin tildes ni mayusculas). Con ``excluir``
-(y valores_filtro vacio) suma todas las filas MENOS las de esos valores:
-asi un valor nuevo que aparezca en la columna entra igual, no se pierde.
-Devuelve (suma, n_filas, {valor_filtro: suma}) o (None, 0, {}).
-
-#### `def buscar_marcas_rapido(ruta, hoja, fila_inicio, reglas, log, tope_detalle=30)`
-
-Busca errores de fórmula y textos prohibidos en columnas puntuales,
-escaneando el XML de la hoja por trozos en vez de cargar el libro.
-
-reglas: [{"rangos": ["CF:CI"], "errores": True, "textos": ["REVISAR"]}, ...]
-Devuelve {"conteo": {motivo: n}, "marcas": [(celda, motivo, valor)]} o None.
-
-#### `def leer_celdas_rapido(ruta, hoja, celdas)`
-
-Lee celdas puntuales de un .xlsx/.xlsm sin cargar el libro completo.
-
-Un .xlsm es un ZIP con XML adentro. Se recorre el XML de la hoja en
-streaming y se corta en cuanto se pasa de la ultima fila pedida, asi que
-para celdas de las primeras filas (H1, EE6) casi no se lee nada, aunque el
-archivo tenga miles de filas y millones de formulas.
-
-Devuelve {celda: valor} con los valores YA CALCULADOS que Excel dejo
-guardados. Si el archivo nunca fue calculado y guardado, no habra valores.
-Devuelve None si no se pudo (formato distinto, hoja inexistente, etc.).
-
-#### `def diagnosticar_celda(ruta, hoja, celda, log)`
-
-Cuando una celda no entrega valor, explica POR QUE mirando el XML crudo:
-si esta vacia, si tiene formula sin resultado guardado, si trae texto, si es
-un error, o si es parte de una celda combinada.
-
-#### `def resolver_hoja(nombres, hoja)`
-
-Traduce lo pedido al nombre real de la hoja: acepta '#1' (por posicion) y
-tolera tildes y mayusculas. Devuelve None si no calza ninguna.
-
-#### `def es_significativo(v)`
-
-Sirve para decidir si una celda 'cuenta' al buscar el ultimo dato de una
-columna: se omiten vacios, ceros y errores de formula (#REF!, #N/D...).
-
-#### `def leer_columnas_rapido(ruta, hoja, columnas, fila_inicio, log)`
-
-``{COL: {fila: valor}}`` sin abrir Excel. Un ``.csv`` (el
-Reporte_CRA_15min del CO, modo 15 minutos) se lee con
-``__comun__/csv_columnas.py`` y la hoja no aplica; todo lo demas va al
-lector OOXML de siempre, que ante un formato que no entiende devuelve None
-para que el llamador caiga a xlwings.
-
-#### `def leer_formulas_rapido(ruta, hoja, columnas, fila_inicio, log)`
-
-Devuelve {"COL": set(filas_que_TIENEN_formula)}.
-
-A diferencia de leer_columnas_rapido, que lee el resultado, esto detecta la
-PRESENCIA del nodo <f>, o sea si la celda es una formula o un valor escrito
-a mano. Sirve para saber hasta donde se arrastro una formula.
-
-Ojo con las formulas compartidas: la primera celda trae la formula completa
-(<f t="shared" ref="L5:L120" si="0">...) y las siguientes solo <f t="shared"
-si="0"/> sin texto. Como aca solo importa que exista un <f>, las dos formas
-cuentan igual.
-
-#### `def armar_tabla(datos, col_clave, cols_valor, log, etiqueta='', excluir=('0',), info=None)`
-
-Convierte {"A":{fila:val}} en {clave_normalizada: (nombre, [valores])}.
-Se salta las filas sin clave, que es lo que aparece como vacios al final.
-
-excluir: claves normalizadas que NO son empresas y hay que descartar. Por
-         defecto el "0", porque ninguna empresa se llama asi y se cuela
-         cuando sobran formulas arrastrando ceros.
-info:    dict opcional que se rellena con {"duplicadas", "excluidas",
-         "vacias"} para que quien llame decida si eso es un fallo.
-
-#### `def configurar(dependencias)`
-
-Inyecta VALORES, CACHE y helpers del punto de entrada sin importarlo.
-
-#### `def obtener_valor(clave, rutas, log, usar_cache=True)`
-
-Devuelve (valor, mensaje_error_o_None).
-Si el archivo no cambio desde la ultima lectura y se pide exactamente lo
-mismo, devuelve el valor guardado sin abrir el archivo.
-
-
----
-
-## `Revisor_Relq_15min/revisor/verificaciones.py`
-
-> Motor de las comprobaciones V4…V17 del Revisor.
->
-> No importa el punto de entrada para evitar ciclos. ``configurar`` recibe una vez
-> las constantes y adaptadores históricos que usa el motor; la ventana solo llama
-> a ``comprobar`` y conserva el orden observable de ejecución.
-
-### Funciones
-
-#### `def configurar(dependencias)`
-
-Inyecta el espacio histórico del Revisor sin importar su ventana.
-
-#### `def comprobar(self, c, valores, L)`
-
-Corre una comprobacion y devuelve un dict con su resultado.
-
-
----
-
-## `Comparadores/Comparador_Etapas.py`
+## `Herramientas/Comparador_Etapas.py`
 
 > Comparador_Etapas.py
 >
@@ -4350,10 +4477,9 @@ Corre una comprobacion y devuelve un dict con su resultado.
 | `APP_TITULO` | `'Comparador de etapas — Def / Rpre / Rdef'` |  |
 | `BASE` | `Path(__file__).resolve().parent` |  |
 | `DIR_REVISOR` | `_hallar_revisor(BASE.parent)` |  |
-| `DIR_RAIZ` | `DIR_REVISOR.parent` |  |
-| `CONFIG_RAIZ` | `_sal.raiz_config(BASE)` |  |
+| `CONFIG_RAIZ` | `_cfg.carpeta_config()` |  |
 | `CONFIG_PATH` | `CONFIG_RAIZ / 'config.json'` |  |
-| `SALIDAS` | `_sal.raiz_salidas(BASE)` |  |
+| `SALIDAS` | `_sal.raiz_salidas()` |  |
 | `LOG_ARCHIVO` | `CONFIG_RAIZ / '_comparador_etapas.log'` | Registro a archivo: lo que la ventana muestra, mas cualquier caida El log de la ventana muere con la ventana. |
 | `TOPE_LOG` | `2 * 1024 * 1024` |  |
 | `CLAVE_JSON_PROPIA` | `'comparador_etapas'` | Clave nueva y propia dentro del JSON de traspaso del revisor. |
@@ -4679,7 +4805,7 @@ memoria, pero es la unica forma de no borrar el trabajo de otra persona.
 
 ---
 
-## `Comparadores/Comparador_Tabulado.py`
+## `Herramientas/Comparador_Tabulado.py`
 
 > Comparador_Tabulado.py
 >
@@ -4712,10 +4838,9 @@ memoria, pero es la unica forma de no borrar el trabajo de otra persona.
 | `APP_TITULO` | `'Comparador de consolidados tabulados — Def / Rpre / Rdef'` |  |
 | `BASE` | `Path(__file__).resolve().parent` |  |
 | `DIR_REVISOR` | `_hallar_revisor(BASE.parent)` |  |
-| `DIR_RAIZ` | `DIR_REVISOR.parent` |  |
-| `CONFIG_RAIZ` | `_sal.raiz_config(BASE)` |  |
+| `CONFIG_RAIZ` | `_cfg.carpeta_config()` |  |
 | `CONFIG_PATH` | `CONFIG_RAIZ / 'config.json'` |  |
-| `SALIDAS` | `_sal.raiz_salidas(BASE)` |  |
+| `SALIDAS` | `_sal.raiz_salidas()` |  |
 | `NOMBRE_JSON_MES` | `'_traspaso_actualizador.json'` |  |
 | `CLAVE_JSON_PROPIA` | `'comparador_etapas'` |  |
 | `ETAPAS` | `['def', 'rpre', 'rdef']` |  |
@@ -4966,140 +5091,56 @@ Igual espiritu que exportar_excel: solo pisa sus propias hojas.
 
 ---
 
-## `Herramientas/Actualizar_desde_GitHub.py`
-
-> Actualizar_desde_GitHub.py
->
-> Trae los cambios del repositorio de GitHub (Abby) a esta carpeta, sin Git y
-> sin copiar a mano desde el zip. Es la misma herramienta de Balance_SSCC,
-> apuntando a este repositorio.
->
->     python Herramientas/Actualizar_desde_GitHub.py
->
-> Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/,
-> Revisor_Relq_15min/, __comun__/...), y solo lo que hace falta para correr:
-> los dos Revisores con sus actualizadores, Comparadores/, __comun__/ y
-> Herramientas/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
-> (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
->
-> 1. Se elige la rama en la lista desplegable (se carga sola al abrir; por
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `io`, `json`, `pathlib`, `queue`, `ssl`, `threading`, `time`, `tkinter`, `urllib`, `zipfile`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DUENO` | `'italocarreran'` |  |
-| `REPO` | `'Abby'` |  |
-| `RAMA_POR_DEFECTO` | `'main'` |  |
-| `_ESTA` | `Path(__file__).resolve().parent` | La carpeta del proyecto: la de arriba si este archivo esta en Herramientas/. |
-| `AQUI` | `_ESTA.parent if _ESTA.name.lower() == 'herramientas' else _ESTA` |  |
-| `CARPETAS_ALCANCE` | `('Revisor_Relq', 'Revisor_Relq_15min', 'Comparadores', '__comun__', 'Herramientas')` | Lo que se actualiza: las carpetas de los programas. |
-| `EXTENSIONES_FUERA` | `('.md',)` | Lo que viene en esas carpetas y no hace falta para correr. |
-| `PREFIJOS_FUERA` | `('test_',)` |  |
-| `CARPETAS_PROTEGIDAS` | `{'__config__', '00_salidas', '__pycache__', '.git', '.vscode', '.venv', 'venv'}` | Lo que nunca se escribe aunque viniera en el zip: configuracion, resultados y carpetas de herramientas. |
-
-### Clases
-
-#### `class Ventana`
-
-- `def __init__(self, raiz)`
-- `def cargar_ramas(self)` — La lista desplegable de ramas, cargada en segundo plano al abrir.
-- `def revisar(self)`
-- `def alternar(self, ruta)`
-- `def actualizar(self)`
-
-### Funciones
-
-#### `def carpeta_config()`
-
-El __config__ de este proyecto, al lado de los programas.
-
-#### `def ruta_ajustes()`
-
-#### `def leer_ajustes()`
-
-#### `def guardar_ajustes(datos)`
-
-#### `def listar_ramas()`
-
-Las ramas del repo, con main primero.
-
-#### `def bajar_zip(rama)`
-
-#### `def archivos_del_zip(contenido)`
-
-{ruta relativa con '/': bytes}, sin la carpeta raiz del zip.
-
-#### `def en_alcance(relativa)`
-
-Lo necesario para correr: las carpetas de los programas, sin notas ni pruebas.
-
-#### `def comparar(remotos, aqui=None)`
-
-{ruta: "Nuevo" | "Modificado"} de lo que cambio, dentro del alcance.
-
-#### `def aplicar(remotos, rutas, aqui=None)`
-
-Escribe las rutas encima de lo que hay (sin respaldo).
-
-#### `def main()`
-
-
----
-
 ## Constantes definidas en más de un archivo
 
 Cada una es un punto donde un cambio hay que hacerlo en varios lados a la vez. Candidatas a mudarse a `__comun__/`.
 
 | Constante | Archivos |
 |---|---|
-| `APP_TITULO` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `BASE` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `BLOQUES_POR_DIA` | `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py` |
-| `CENTRALES_EMBALSE` | `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py` |
-| `CHUNK` | `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Revisor_Relq/actualizadores/Prorratear.py` |
-| `CLAVE_JSON_PROPIA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `COLORES` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `COLUMNAS_VISTA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `COL_HORA` | `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Comparadores/Comparador_Etapas.py` |
-| `CONFIG_PATH` | `Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/actualizadores/Actualiza_datos.py`, `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Revisor_Relq/actualizadores/Prorratear.py`, `Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq_15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq_15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `CONFIG_RAIZ` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `DIR_CONFIG` | `Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq_15min/Revisor_Reliquidacion_15min.py` |
-| `DIR_RAIZ` | `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`, `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `DIR_REVISOR` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `DIR_SCRIPT` | `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Revisor_Relq/actualizadores/Prorratear.py`, `Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Sobrecostos.py`, `Revisor_Relq_15min/actualizadores/Reorganiza_SC_Cfrec.py` |
-| `EPS_CERO` | `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py` |
-| `ETAPAS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `ETIQUETA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `ETIQUETA_SLOT` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `FALTAN` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `FILA_DESTINO` | `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py` |
-| `FUENTES` | `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py` |
-| `HOJAS_PROPIAS_FIJAS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `HOJA_DESTINO` | `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py` |
-| `LARGO_TEXTO` | `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Revisor_Relq/actualizadores/Prorratear.py` |
-| `LIMITE_FILAS_HOJA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `MESES` | `__comun__/salidas.py`, `Revisor_Relq_15min/revisor/balance.py` |
-| `NOMBRE_JSON_MES` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `NS_REL` | `__comun__/excel_xml.py`, `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/revisor/lectores.py`, `Revisor_Relq_15min/revisor/lectores.py` |
-| `NS_XL` | `__comun__/excel_xml.py`, `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/revisor/lectores.py`, `Revisor_Relq_15min/revisor/lectores.py` |
-| `PAT_COPIA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `PAT_SOB` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `PAT_SSCC` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `REQUISITOS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `SALIDAS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `SECCION_CONFIG` | `Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq_15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq_15min/actualizadores/Reorganiza_SC_Cfrec.py` |
-| `SERVER` | `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Revisor_Relq/actualizadores/Prorratear.py` |
-| `SLOTS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `TRAMOS_DEF` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `TRASPASO_ORIGEN` | `Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/actualizadores/Actualiza_datos.py`, `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Revisor_Relq/actualizadores/Prorratear.py`, `Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq_15min/actualizadores/Actualiza_datos.py` |
-| `TRASPASO_VERSION_MAX` | `Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/actualizadores/Actualiza_datos.py`, `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Revisor_Relq/actualizadores/Prorratear.py`, `Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq_15min/actualizadores/Actualiza_datos.py` |
-| `_CACHE_DIR` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `_CACHE_DIRECTORIOS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `_NECESITA` | `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/actualizadores/Actualiza_Energia.py` |
-| `_RAIZ_COMUN` | `Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/actualizadores/Actualiza_datos.py`, `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Revisor_Relq/actualizadores/Prorratear.py`, `Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq_15min/actualizadores/Actualiza_datos.py` |
-| `_TIENE` | `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/actualizadores/Actualiza_Energia.py` |
+| `APP_TITULO` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `BASE` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `BLOQUES_POR_DIA` | `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` |
+| `CARPETA` | `Revisor_Relq/__comun__/config.py`, `Revisor_Relq/__comun__/salidas.py` |
+| `CARPETA_ANTERIOR` | `Revisor_Relq/__comun__/config.py`, `Revisor_Relq/__comun__/salidas.py` |
+| `CENTRALES_EMBALSE` | `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
+| `CHUNK` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
+| `CLAVE_JSON_PROPIA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `COLORES` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `COLUMNAS_VISTA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `COL_HORA` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Herramientas/Comparador_Etapas.py` |
+| `CONFIG_PATH` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py`, `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `CONFIG_RAIZ` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `DIR_CONFIG` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
+| `DIR_REVISOR` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `DIR_SCRIPT` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Sobrecostos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
+| `EPS_CERO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py` |
+| `ETAPAS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `ETIQUETA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `ETIQUETA_SLOT` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `FALTAN` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `FILA_DESTINO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` |
+| `FUENTES` | `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py` |
+| `HOJAS_PROPIAS_FIJAS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `HOJA_DESTINO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` |
+| `LARGO_TEXTO` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
+| `LIMITE_FILAS_HOJA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `MESES` | `Revisor_Relq/__comun__/balance.py`, `Revisor_Relq/__comun__/salidas.py` |
+| `NOMBRE_JSON_MES` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `NS_REL` | `Revisor_Relq/__comun__/excel_xml.py`, `Revisor_Relq/15min/revisor/lectores.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/revisor/lectores.py` |
+| `NS_XL` | `Revisor_Relq/__comun__/excel_xml.py`, `Revisor_Relq/15min/revisor/lectores.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/revisor/lectores.py` |
+| `PAT_COPIA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `PAT_SOB` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `PAT_SSCC` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `REQUISITOS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `SALIDAS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `SECCION_CONFIG` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
+| `SERVER` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
+| `SLOTS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `TRAMOS_DEF` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `TRASPASO_ORIGEN` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
+| `TRASPASO_VERSION_MAX` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
+| `_CACHE_DIR` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `_CACHE_DIRECTORIOS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `_NECESITA` | `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py` |
+| `_RAIZ_COMUN` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
+| `_TIENE` | `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py` |

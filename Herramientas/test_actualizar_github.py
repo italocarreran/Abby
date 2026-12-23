@@ -38,19 +38,19 @@ def _zip(archivos):
     return datos.getvalue()
 
 
-REUC = "Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py"
-REVISOR_15 = "Revisor_Relq_15min/Revisor_Reliquidacion_15min.py"
-LECTORES = "Revisor_Relq_15min/revisor/lectores.py"
+REUC = "Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py"
+REVISOR_15 = "Revisor_Relq/Revisor_Reliquidacion_15min.py"
+LECTORES = "Revisor_Relq/15min/revisor/lectores.py"
 
 REMOTOS = {
     REVISOR_15: b"nuevo\n",
     LECTORES: b"nuevo\n",
     REUC: b"nuevo\n",
-    "__comun__/config.py": b"igual\n",
+    "Revisor_Relq/__comun__/config.py": b"igual\n",
     "README.md": b"no va",
     "generar_interfaces.py": b"no va",
     "Revisor_Relq/README.md": b"no va",
-    "Revisor_Relq/revisor/test_estado.py": b"no va",
+    "Revisor_Relq/Horario/revisor/test_estado.py": b"no va",
     "docs/a.md": b"no va",
     "__config__/config.json": b"nunca",
 }
@@ -58,7 +58,7 @@ REMOTOS = {
 LOCALES = {
     REVISOR_15: b"viejo\n",
     REUC: b"viejo\n",
-    "__comun__/config.py": b"igual\r\n",
+    "Revisor_Relq/__comun__/config.py": b"igual\r\n",
     "__config__/config.json": b"mio",
 }
 
@@ -76,17 +76,28 @@ class TestComparar(unittest.TestCase):
         self.assertEqual((m.DUENO, m.REPO, m.RAMA_POR_DEFECTO),
                          ("italocarreran", "Abby", "main"))
         self.assertEqual(m.AQUI, AQUI.parent)
-        self.assertEqual(m.carpeta_config(), AQUI.parent / "__config__")
+
+    def test_config_adentro_o_la_de_antes(self):
+        m = _modulo()
+        with tempfile.TemporaryDirectory() as carpeta:
+            base = Path(carpeta)
+            with mock.patch.object(m, "AQUI", base):
+                nueva = base / "Revisor_Relq" / "__config__"
+                self.assertEqual(m.carpeta_config(), nueva)
+                (base / "__config__").mkdir()
+                self.assertEqual(m.carpeta_config(), base / "__config__")
+                nueva.mkdir(parents=True)
+                self.assertEqual(m.carpeta_config(), nueva)
 
     def test_solo_lo_que_se_ocupa_para_correr(self):
         m = _modulo()
-        for dentro in (REVISOR_15, LECTORES, REUC, "__comun__/config.py",
-                       "Comparadores/Comparador_Etapas.py",
+        for dentro in (REVISOR_15, LECTORES, REUC, "Revisor_Relq/__comun__/config.py",
+                       "Herramientas/Comparador_Etapas.py",
                        "Herramientas/Actualizar_desde_GitHub.py"):
             self.assertTrue(m.en_alcance(dentro), dentro)
         for fuera in ("README.md", "BITACORA.md", "generar_interfaces.py",
                       "docs/a.md", "scripts/verificar.sh",
-                      "Comparadores/README.md", "__comun__/test_config.py",
+                      "Herramientas/README.md", "Revisor_Relq/__comun__/test_config.py",
                       "Revisor_Relq/.vscode/settings.json",
                       "Revisor_Relq/__pycache__/a.pyc",
                       "__config__/config.json", "00_Salidas/a.xlsx"):
@@ -158,14 +169,16 @@ class TestVentana(unittest.TestCase):
 
     def test_todo_marcado_y_las_carpetas_marcan_lo_de_adentro(self):
         v, m = self.v, self.m
-        carpeta = v.item_de["Revisor_Relq_15min"]
+        carpeta = v.item_de["Revisor_Relq/15min"]
         self.assertEqual(v.marcados, {REVISOR_15, LECTORES, REUC})
         self.assertFalse(v.arbol.item(carpeta, "open"))
-        # "Revisor_Relq/" no arrastra a "Revisor_Relq_15min/".
-        v.alternar("Revisor_Relq/")
+        # Una carpeta marca solo lo suyo, no lo de la otra version.
+        v.alternar("Revisor_Relq/Horario/")
         self.assertEqual(v.marcados, {REVISOR_15, LECTORES})
         v.alternar(LECTORES)
-        self.assertTrue(v.arbol.item(carpeta, "text").startswith(m.PARCIAL))
+        self.assertTrue(v.arbol.item(carpeta, "text").startswith(m.VACIO))
+        self.assertTrue(v.arbol.item(v.item_de["Revisor_Relq"], "text")
+                        .startswith(m.PARCIAL))
 
     def test_actualizar_escribe_solo_lo_marcado(self):
         self.v.alternar(REVISOR_15)

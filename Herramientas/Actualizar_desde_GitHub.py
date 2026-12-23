@@ -8,9 +8,8 @@ apuntando a este repositorio.
 
     python Herramientas/Actualizar_desde_GitHub.py
 
-Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/,
-Revisor_Relq_15min/, __comun__/...), y solo lo que hace falta para correr:
-los dos Revisores con sus actualizadores, Comparadores/, __comun__/ y
+Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/),
+y solo lo que hace falta para correr: Revisor_Relq/ y
 Herramientas/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
 (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
 
@@ -52,8 +51,7 @@ _ESTA = Path(__file__).resolve().parent
 AQUI = _ESTA.parent if _ESTA.name.lower() == "herramientas" else _ESTA
 
 # Lo que se actualiza: las carpetas de los programas.
-CARPETAS_ALCANCE = ("Revisor_Relq", "Revisor_Relq_15min", "Comparadores",
-                    "__comun__", "Herramientas")
+CARPETAS_ALCANCE = ("Revisor_Relq", "Herramientas")
 
 # Lo que viene en esas carpetas y no hace falta para correr. Se descarta por
 # nombre, en vez de aceptar solo los .py, para que un archivo de otro tipo que
@@ -74,9 +72,12 @@ MARCADO, VACIO, PARCIAL = "☑", "☐", "▣"
 # ------------------------------------------------------------
 
 def carpeta_config():
-    """El __config__ de este proyecto, al lado de los programas."""
+    """El __config__ de este proyecto, con la misma regla de
+    __comun__/config.py: el de adentro de Revisor_Relq/, o el de antes, al
+    lado, si todavia no se movio."""
 
-    return AQUI / "__config__"
+    nueva, anterior = AQUI / "Revisor_Relq" / "__config__", AQUI / "__config__"
+    return anterior if anterior.is_dir() and not nueva.is_dir() else nueva
 
 
 def ruta_ajustes():

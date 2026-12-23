@@ -70,6 +70,56 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-23 — Claude — Los dos Revisores en una sola carpeta
+
+Italo pidió entrar a una sola carpeta y ver ahí los dos scripts y un par de
+carpetas con lo que ocupan, ordenado.
+
+- `Revisor_Relq/` tiene los dos Revisores sueltos y `Horario/` y `15min/`, cada
+  una con `actualizadores/`, `Reemplazos REUC/` y `revisor/`. Desaparece
+  `Revisor_Relq_15min/`. Las entradas de abajo usan las rutas viejas.
+- También pidió `__comun__/`, `__config__/` y `00_Salidas/` adentro de `Revisor_Relq/`, y los
+  comparadores en `Herramientas/` (desaparece `Comparadores/`).
+- Las rutas de `__config__/` y `00_Salidas/` salen ahora de un solo lugar cada
+  una, `_cfg.carpeta_config()` y `_sal.raiz_salidas()`: la de adentro o, si no
+  existe, la de antes. Así nadie pierde sus ajustes por
+  actualizar; la carpeta la mueve la persona, no el código.
+- Cada Revisor pone su `DIR_VERSION` primera en `sys.path`: las dos versiones
+  tienen un paquete `revisor`, y en un PC actualizado puede quedar el viejo.
+- **Ojo:** el actualizador no borra; las carpetas viejas se borran a mano
+  (`README.md`, «Traer los cambios»).
+- Va encima del cambio de año, mes y proceso (entrada de abajo). De ese cambio
+  se corrige que el horario solo ofrecía años desde 2025: ahora parte en 2020
+  (`ANO_INICIAL_HORARIO`), porque el AAMM a mano sí dejaba ir a esos meses.
+- **Pendiente:** probarlo en Windows.
+
+---
+
+## 2026-12-23 — Claude — Año, mes y proceso en los dos Revisores
+
+Italo pidió elegir año, mes y proceso en la ventana principal, como en
+`Balance_SSCC`, con reliquidación preliminar y reliquidación definitiva por
+ahora, y que se pueda ampliar a definitivo.
+
+- El recuadro «Balance del caso» del 15 min pasó también al horario y
+  reemplaza «Carpeta 02 CASO RELIQUIDACION» y «Mes reliquidado (AAMM)».
+  Incluye «Bloquear caso»; el aviso de cambio de hora no, porque cuenta
+  bloques de 15 minutos.
+- `revisor/balance.py` se mudó a `__comun__/balance.py`. `PROCESOS_FIJOS` ahora
+  es Reliquidación Preliminar / Reliquidación Definitiva para los dos. Lo que
+  el 15 min guardó como «Preliminar» o «Definitivo» sigue abriendo. Las pruebas
+  de cambio de hora quedaron en `revisor/test_cambio_hora.py` del 15 min.
+- Nuevo: una carpeta guardada solo por mes se ofrece y «Ir a este balance»
+  pregunta de qué proceso es.
+- Corregido en el 15 min: tras «Reiniciar este balance», el siguiente
+  ACTUALIZAR volvía a copiar el estado viejo del mes. Ahora se hereda solo la
+  primera vez.
+- Probado con tkinter bajo xvfb en las dos ventanas, con carpetas de prueba.
+- **Pendiente:** probarlo en Windows con casos reales. Sin confirmar por Italo:
+  que vaya en los dos Revisores.
+
+---
+
 ## 2026-12-23 — Claude — Actualizador desde GitHub
 
 El usuario pidió el mismo actualizador de `Balance_SSCC`, apuntando a este
