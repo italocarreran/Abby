@@ -99,9 +99,9 @@ para Excel y demás resultados entregables.
   el actualizador que corresponde.
 - **Consume:** todo el árbol de `02 CASO RELIQUIDACION` + `FD/`, las tres bases
   Access, `config.json` (`carpeta_base`, `ultimo_mes`, `carpetas_por_mes`,
-  `_valores`).
-- **Produce:** `00_Salidas/AAAA/MM Mes/`, en la carpeta hermana de `Revisor_Relq/` —
-  estado, caché y `_traspaso_actualizador.json`, que
+  `carpetas_por_balance`, `proceso`, `procesos`, `_valores`).
+- **Produce:** `__config__/AAAA/MM Mes/<Proceso>/` (estado y caché, por balance:
+  ver `__comun__/balance.py`) y `__config__/AAAA/MM Mes/_traspaso_actualizador.json`, que
   le pasa como único argumento al actualizador que lanza.
 - **Expone:** el JSON de traspaso (`origen`, `version`, `aamm`, `carpeta_reliq`,
   `planilla`, `rutas`, `nodo`, `clave_nodo`, `ruta_nodo`); `plan_traer_maestro()`
@@ -733,37 +733,6 @@ y el paquete `revisor/`, salvo lo indicado).
   `cache_directorios` es una clase, no una función: al salir deja
   `self.stats = (scans, hits)` para poder decir en la bitácora cuánto se ahorró.
 
-### `Revisor_Relq_15min/revisor/balance.py` — el balance del caso (2026-11-24)
-
-- **Qué hace:** la lógica del recuadro «Balance del caso» del Revisor 15 min,
-  copiado de la ventana del BESS (`Balance_SSCC/Balance_BESS.py`) a pedido de
-  la usuaria: casillas **Año _ Mes _ Proceso** («2026_Enero_Definitivo»),
-  nombre y ruta del balance (clic abre la carpeta), «Ir a este balance» (azul
-  si ya tiene carpeta, bloqueado si no), «Examinar» (rojo si falta),
-  «Bloquear caso», «Ver estado guardado», «Reiniciar este balance», el aviso
-  de cambio de hora y la línea «Salidas». Reemplaza los recuadros «Carpeta 02
-  CASO RELIQUIDACION» y «Mes reliquidado (AAMM)». Sin tkinter: la ventana
-  vive en `Revisor._armar_balance` y sus métodos.
-- **Una carpeta por balance:** `carpetas_por_balance`
-  (`{"2601_Definitivo": ruta}`) en la sección `modo_15min`; una carpeta es de
-  un solo balance. `carpetas_por_mes` y `ultimo_mes` se siguen escribiendo; una
-  carpeta anotada solo por mes sirve para el proceso que dice su nombre (o el
-  de la carpeta de arriba). Procesos: Preliminar y Definitivo fijos, los demás
-  con «+ Agregar otro...» (clave `procesos`). El proceso abierto va en
-  `proceso`.
-- **Estado por balance:** `dir_config_balance(clave)` del Revisor =
-  `__config__/AAAA/MM Mes/<Proceso>/` (sin proceso, la del mes, como antes).
-  `Estado` y `CacheValores` reciben esa función, así que `revisor/estado.py`
-  no cambió; su `aamm` ahora es la clave del balance. La primera vez que un
-  balance abre la carpeta que ese mes ya tenía en `carpetas_por_mes`, se
-  **copia** el estado del mes a su carpeta (`heredar_estado_del_mes`); lo del
-  mes no se toca. El `_traspaso_actualizador.json` sigue en la carpeta del mes.
-- **Bloqueo:** `CASO_BLOQUEADO.txt` en la carpeta del caso (quién, cuándo).
-  Con el caso bloqueado no se lanzan actualizadores (`lanzamiento.py` llama a
-  `avisar_si_bloqueado`), no se trae ningún maestro ni se exporta el CPRT;
-  verificar sí, porque solo lee.
-- **Pruebas:** `revisor/test_balance.py`.
-
 ### `Revisor_Relq_15min/revisor/cambio_hora.py` — cambio de hora del mes (2026-11-24)
 
 - Copia de `Balance_SSCC/Script/nucleo/cambio_hora.py`, sin
@@ -887,6 +856,41 @@ código.** Corregir el documento cuando haya oportunidad:
   solo para avisar. Tolera variantes existentes como `7 Julio` o `07 julio`,
   y, también con `crear=True`, reutiliza esa variante para no partir el mes en dos carpetas.
 - **Pruebas:** `__comun__/test_salidas.py`, solo stdlib.
+
+### `__comun__/balance.py` — el balance del caso, **hecho** (2026-12-23)
+
+- **Qué hace:** la lógica del recuadro «Balance del caso» de los **dos**
+  Revisores (nació en el de 15 min, 2026-11-24), copiado de la ventana del
+  BESS (`Balance_SSCC/Balance_BESS.py`): casillas **Año _ Mes _ Proceso**,
+  nombre y ruta del balance (clic abre la carpeta), «Ir a este balance» (azul
+  si ya tiene carpeta, apagado si no), «Examinar» (rojo si falta), «Bloquear
+  caso», «Ver estado guardado» y «Reiniciar este balance». Sin tkinter: la
+  ventana vive en `Revisor._armar_balance` y sus métodos, que están en los
+  dos Revisores; un arreglo ahí va en ambos. El aviso de cambio de hora es
+  solo del de 15 min.
+- **Procesos:** `PROCESOS_FIJOS` = Reliquidación Preliminar y Reliquidación
+  Definitiva. **Para sumar «Definitivo» para todos se agrega ahí.** Cada
+  usuario suma los suyos con «+ Agregar otro...» (clave `procesos`), y los que
+  ya tienen un balance guardado se siguen mostrando (el «Preliminar» y el
+  «Definitivo» que fueron fijos en el de 15 min). El abierto va en `proceso`.
+- **Una carpeta por balance:** `carpetas_por_balance`
+  (`{"2601_Reliquidación Definitiva": ruta}`), en el nivel de arriba para el
+  horario y en `modo_15min` para el de 15. `carpetas_por_mes` y `ultimo_mes`
+  se siguen escribiendo. Una carpeta anotada solo por mes se ofrece como
+  «guardada sin proceso» (`carpeta_sin_proceso`) y «Ir a este balance»
+  pregunta si es la del proceso elegido.
+- **Estado por balance:** `dir_config_balance(clave)` del Revisor =
+  `__config__/AAAA/MM Mes/<Proceso>/` (sin proceso, la del mes, como antes).
+  `Estado` y `CacheValores` reciben esa función; su `aamm` es la clave del
+  balance. La **primera** vez que un balance toma una carpeta que era del mes,
+  o de otro proceso del mismo mes, se **copia** su estado (`origen_del_estado`,
+  `heredar_estado`); lo de origen no se toca. El
+  `_traspaso_actualizador.json` sigue en la carpeta del mes.
+- **Bloqueo:** `CASO_BLOQUEADO.txt` en la carpeta del caso (quién, cuándo).
+  Con el caso bloqueado no se lanzan actualizadores (`lanzamiento.py` llama a
+  `avisar_si_bloqueado`), no se trae ningún maestro ni se exporta el CPRT;
+  verificar sí, porque solo lee.
+- **Pruebas:** `__comun__/test_balance.py`.
 
 ### `__comun__/config.py` — **hecho**
 

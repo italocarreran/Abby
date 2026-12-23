@@ -1,21 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Pruebas de revisor/balance.py y revisor/cambio_hora.py (recuadro «Balance
-del caso» del Revisor 15 min)."""
+"""Pruebas de __comun__/balance.py (recuadro «Balance del caso» de los dos
+Revisores)."""
 
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 
-RAIZ = Path(__file__).resolve().parents[2]
-REVISOR = Path(__file__).resolve().parents[1]
-for carpeta in (RAIZ, REVISOR):
-    if str(carpeta) not in sys.path:
-        sys.path.insert(0, str(carpeta))
+RAIZ = Path(__file__).resolve().parents[1]
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
 
+from __comun__ import balance as B
 from __comun__ import salidas as _sal
-from revisor import balance as B
-from revisor import cambio_hora as CH
+
+RPRE, RDEF = "Reliquidación Preliminar", "Reliquidación Definitiva"
 
 
 class NombresTests(unittest.TestCase):
@@ -42,21 +41,33 @@ class NombresTests(unittest.TestCase):
                          ["2024", "2025", "2026"])
 
     def test_procesos(self):
-        self.assertEqual(B.procesos_de({}), ["Preliminar", "Definitivo"])
-        cfg = {"procesos": ["R01P", "r01p", "mal nombre!", ""]}
-        self.assertEqual(B.procesos_de(cfg),
-                         ["Preliminar", "Definitivo", "R01P", "malnombre"])
-        self.assertEqual(B.con_proceso_nuevo({}, " R01D "),
-                         ("R01D", ["R01D"]))
-        self.assertEqual(B.con_proceso_nuevo(cfg, "definitivo"),
-                         ("Definitivo", None))
+        self.assertEqual(B.procesos_de({}), [RPRE, RDEF])
+        cfg = {"procesos": ["R01P", "r01p", " mal   nombre_! ", ""]}
+        self.assertEqual(B.procesos_de(cfg), [RPRE, RDEF, "R01P", "mal nombre"])
+        self.assertEqual(B.con_proceso_nuevo({}, " Definitivo "),
+                         ("Definitivo", ["Definitivo"]))
+        self.assertEqual(B.con_proceso_nuevo(cfg, "reliquidación definitiva"),
+                         (RDEF, None))
         self.assertEqual(B.con_proceso_nuevo({}, "  "), ("", None))
 
+    def test_un_proceso_con_balance_guardado_sigue_en_la_lista(self):
+        # Los del 15 min de antes: «Definitivo» dejo de ser fijo.
+        cfg = {"carpetas_por_balance": {"2601_Definitivo": "X"},
+               "proceso": "Preliminar"}
+        self.assertEqual(B.procesos_de(cfg), [RPRE, RDEF, "Definitivo", "Preliminar"])
+
+    def test_clave_con_espacios_ida_y_vuelta(self):
+        clave = B.clave_balance("2601", RDEF)
+        self.assertEqual(B.partir_clave(clave), ("2601", RDEF))
+        self.assertEqual(B.limpiar_proceso(RDEF), RDEF)
+
     def test_proceso_en_el_nombre(self):
-        self.assertEqual(B.proceso_en_el_nombre("T:/2601 Definitivo/02 CASO"),
-                         "Definitivo")
+        self.assertEqual(
+            B.proceso_en_el_nombre("T:/2601 reliquidacion_definitiva/02 CASO"), RDEF)
         self.assertEqual(B.proceso_en_el_nombre("T:/2601/02 CASO RELIQUIDACION"), "")
-        self.assertEqual(B.proceso_en_el_nombre("T:/Preliminar y Definitivo"), "")
+        self.assertEqual(
+            B.proceso_en_el_nombre(f"T:/{RPRE}", [RPRE, RDEF, "Preliminar"]), RPRE)
+        self.assertEqual(B.proceso_en_el_nombre(f"T:/{RPRE} y {RDEF}"), "")
 
 
 class CarpetasTests(unittest.TestCase):
@@ -77,9 +88,31 @@ class CarpetasTests(unittest.TestCase):
         self.assertEqual(B.carpeta_del_balance(cfg, "2601", "Definitivo"), "")
 
     def test_carpeta_vieja_por_mes_si_el_nombre_dice_el_proceso(self):
-        cfg = {"carpetas_por_mes": {"2601": str(self.dfn)}}
+        cfg = {"carpetas_por_mes": {"2601": str(self.dfn)}, "procesos": ["Definitivo"]}
         self.assertEqual(B.carpeta_del_balance(cfg, "2601", "Definitivo"), str(self.dfn))
-        self.assertEqual(B.carpeta_del_balance(cfg, "2601", "Preliminar"), "")
+        self.assertEqual(B.carpeta_del_balance(cfg, "2601", RPRE), "")
+        self.assertEqual(B.carpeta_sin_proceso(cfg, "2601"), "")
+
+    def test_carpeta_vieja_sin_proceso_se_ofrece_hasta_que_tiene_balance(self):
+        cfg = {"carpetas_por_mes": {"2601": str(self.dfn)}}
+        self.assertEqual(B.carpeta_del_balance(cfg, "2601", RDEF), "")
+        self.assertEqual(B.carpeta_sin_proceso(cfg, "2601"), str(self.dfn))
+        self.assertEqual(B.carpeta_sin_proceso(cfg, "2602"), "")
+        cfg["carpetas_por_balance"] = {f"2601_{RDEF}": str(self.dfn)}
+        self.assertEqual(B.carpeta_sin_proceso(cfg, "2601"), "")
+
+    def test_origen_del_estado(self):
+        dfn, pre = str(self.dfn), str(self.pre)
+        cfg = {"carpetas_por_mes": {"2601": dfn}}
+        self.assertEqual(B.origen_del_estado(cfg, f"2601_{RDEF}", dfn), "2601")
+        self.assertEqual(B.origen_del_estado(cfg, f"2601_{RPRE}", pre), "")
+        # Ya anotado: no se hereda de nuevo (si no, «Reiniciar» reviviria).
+        cfg["carpetas_por_balance"] = {f"2601_{RDEF}": dfn}
+        self.assertEqual(B.origen_del_estado(cfg, f"2601_{RDEF}", dfn), "")
+        # La carpeta pasa de un proceso a otro del mismo mes.
+        cfg["carpetas_por_balance"] = {"2601_Definitivo": dfn}
+        self.assertEqual(B.origen_del_estado(cfg, f"2601_{RDEF}", dfn), "2601_Definitivo")
+        self.assertEqual(B.origen_del_estado(cfg, f"2602_{RDEF}", dfn), "")
 
     def test_carpeta_que_ya_no_existe(self):
         cfg = {"carpetas_por_balance": {"2601_Preliminar": str(self.d / "no")}}
@@ -118,13 +151,13 @@ class EstadoPorBalanceTests(unittest.TestCase):
         (mes / "b.json").write_text("viejo", encoding="utf-8")
         destino = B.dir_balance(self.dir_mes, "2601_Definitivo", crear=True)
         (destino / "b.json").write_text("nuevo", encoding="utf-8")
-        copiados = B.heredar_estado_del_mes(
-            self.dir_mes, "2601_Definitivo", ["a.json", "b.json", "c.json"])
+        copiados = B.heredar_estado(
+            self.dir_mes, "2601_Definitivo", "2601", ["a.json", "b.json", "c.json"])
         self.assertEqual(copiados, ["a.json"])
         self.assertEqual((destino / "a.json").read_text(encoding="utf-8"), "viejo")
         self.assertEqual((destino / "b.json").read_text(encoding="utf-8"), "nuevo")
         self.assertTrue((mes / "a.json").exists())        # no se movio
-        self.assertEqual(B.heredar_estado_del_mes(self.dir_mes, "2601", ["a.json"]), [])
+        self.assertEqual(B.heredar_estado(self.dir_mes, "2601_X", "", ["a.json"]), [])
 
 
 class BloqueoTests(unittest.TestCase):
@@ -139,25 +172,6 @@ class BloqueoTests(unittest.TestCase):
             self.assertIsNone(B.info_bloqueo(d))
             self.assertFalse(B.desbloquear(d))
         self.assertIsNone(B.info_bloqueo(""))
-
-
-class CambioHoraTests(unittest.TestCase):
-    def test_bloques_del_mes(self):
-        self.assertEqual(CH.bloques_del_mes("2601"), 31 * 96)
-        self.assertEqual(CH.bloques_del_mes("2602"), 28 * 96)
-        self.assertEqual(CH.bloques_del_mes("2604"), 30 * 96 + 4)
-        self.assertEqual(CH.bloques_del_mes("2609"), 30 * 96 - 4)
-
-    def test_descripcion(self):
-        self.assertIn("Sin cambio de hora", CH.describir_periodo("2601"))
-        self.assertIn("se atrasa la hora", CH.describir_periodo("2604"))
-        self.assertIn("se adelanta la hora", CH.describir_periodo("2609"))
-
-    def test_regla_sin_tzdata_da_lo_mismo(self):
-        for mes in (4, 9):
-            regla = CH._cambios_por_regla(2026, mes)
-            real = CH.cambios_de_hora(2026, mes)
-            self.assertEqual([c.fecha for c in regla], [c.fecha for c in real])
 
 
 if __name__ == "__main__":

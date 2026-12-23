@@ -1,33 +1,41 @@
 # -*- coding: utf-8 -*-
-"""El balance del caso: AÑO_MES_PROCESO (Revisor 15 min).
+"""El balance del caso: AÑO_MES_PROCESO.
 
-Pedido de la usuaria (2026-11-24): el principio de la ventana del Revisor tiene
-que quedar como el de la ventana del BESS (``Balance_SSCC/Balance_BESS.py``):
-tres casillas que se leen «2026_Enero_Definitivo», la ruta del balance al lado
-y los botones «Ir a este balance», «Examinar» y «Bloquear caso».
+Lo usan los dos Revisores (el horario y el de 15 minutos) para el recuadro
+«Balance del caso», que es el de la ventana del BESS
+(``Balance_SSCC/Balance_BESS.py``): tres casillas que se leen
+«2026_Enero_Reliquidación Definitiva», la ruta del balance al lado y los
+botones «Ir a este balance», «Examinar» y «Bloquear caso».
 
 Lo que cambia por dentro:
 
-* **Una carpeta por balance**, no por mes: el Preliminar y el Definitivo del
-  mismo mes son dos casos. Se recuerdan en ``carpetas_por_balance``
-  (``{"2601_Definitivo": ruta}``) del config.json de esta version.
-  ``carpetas_por_mes`` se sigue escribiendo (lo leen otros scripts), y una
-  carpeta anotada solo por mes sirve para el proceso que dice su nombre.
+* **Los procesos** son los de ``PROCESOS_FIJOS``. Para sumar uno para todos
+  (por ejemplo «Definitivo») basta con agregarlo ahi; cada usuario puede
+  sumar los suyos con «+ Agregar otro...».
+* **Una carpeta por balance**, no por mes: la reliquidacion preliminar y la
+  definitiva del mismo mes son dos casos. Se recuerdan en
+  ``carpetas_por_balance`` (``{"2601_Reliquidación Definitiva": ruta}``) del
+  config.json. ``carpetas_por_mes`` se sigue escribiendo; una carpeta anotada
+  solo por mes (de antes de que hubiera proceso) se ofrece para el proceso que
+  se elija, preguntando (``carpeta_sin_proceso``).
 * **El estado de las verificaciones va por balance** (usuaria): en
-  ``__config__/AAAA/MM Mes/<Proceso>/``. Un caso sin proceso (lo de antes de
-  este cambio) sigue en ``__config__/AAAA/MM Mes/``, donde ya estaba. La
-  primera vez que un balance abre la carpeta que ya tenia ese mes, se COPIA
-  ahi el estado viejo del mes (no se mueve ni se borra nada).
+  ``__config__/AAAA/MM Mes/<Proceso>/``. Un caso sin proceso sigue en
+  ``__config__/AAAA/MM Mes/``, donde ya estaba. La primera vez que un balance
+  toma una carpeta que ya era de ese mes, o de otro proceso de ese mes, se
+  COPIA su estado (no se mueve ni se borra nada).
 * **Bloqueo**: como en el BESS, un archivo ``CASO_BLOQUEADO.txt`` en la
   carpeta del caso, asi viaja con ella y lo ve cualquiera que la abra.
 
-Por dentro el Revisor sigue usando el AAMM («2601»), que sale del año y el mes.
-Solo biblioteca estandar; sin tkinter, para poder probarlo sin pantalla.
+Por dentro los Revisores siguen usando el AAMM («2601»), que sale del año y el
+mes. Solo biblioteca estandar; sin tkinter, para poder probarlo sin pantalla.
 """
 
 import shutil
 import time
+import unicodedata
 from pathlib import Path
+
+from __comun__ import texto as _texto
 
 ANO_INICIAL = 2025
 
@@ -36,9 +44,12 @@ MESES = (
     "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
 )
 
-# Los que estan siempre; los demas (R01P, R01D, ...) los agrega la usuaria
-# con el "+" de la lista y quedan en config.json (clave CLAVE_PROCESOS).
-PROCESOS_FIJOS = ("Preliminar", "Definitivo")
+# Los que estan siempre, en los dos Revisores (Italo, 2026-12-23). Para
+# ampliarlo a un "Definitivo" se agrega aca. Los demas los agrega cada usuario
+# con el "+" de la lista y quedan en config.json (clave CLAVE_PROCESOS). El
+# nombre es tambien el de la carpeta del estado: cambiarlo deja sin usar lo
+# guardado con el anterior.
+PROCESOS_FIJOS = ("Reliquidación Preliminar", "Reliquidación Definitiva")
 OPCION_AGREGAR_PROCESO = "+ Agregar otro..."
 CLAVE_PROCESOS = "procesos"
 CLAVE_CARPETAS = "carpetas_por_balance"
@@ -104,20 +115,27 @@ def nombre_de_clave(clave):
 
 
 def limpiar_proceso(texto):
-    """El nombre de un proceso agregado a mano: sin espacios ni caracteres
-    que no van en un nombre de carpeta. '' si no queda nada."""
-    return "".join(c for c in str(texto or "").strip() if c.isalnum() or c == "-")
+    """El nombre de un proceso: letras, numeros, guiones y espacios simples (es
+    tambien el nombre de una carpeta). '' si no queda nada."""
+    texto = unicodedata.normalize("NFC", str(texto or ""))
+    limpio = "".join(c for c in texto if c.isalnum() or c in "- ")
+    return " ".join(limpio.split())
 
 
 def procesos_de(cfg):
-    """Preliminar, Definitivo y los que agrego este usuario."""
+    """Los fijos, los que agrego este usuario y los que ya tienen un balance
+    guardado (asi lo anotado con un nombre que dejo de ser fijo, como el
+    «Definitivo» que tuvo el de 15 min, se sigue pudiendo abrir)."""
+    cfg = cfg or {}
+    extra = cfg.get(CLAVE_PROCESOS)
+    candidatos = list(extra) if isinstance(extra, list) else []
+    candidatos += [partir_clave(k)[1] for k in carpetas_de(cfg)]
+    candidatos.append(cfg.get("proceso"))
     procesos = list(PROCESOS_FIJOS)
-    extra = (cfg or {}).get(CLAVE_PROCESOS)
-    if isinstance(extra, list):
-        for p in extra:
-            p = limpiar_proceso(p)
-            if p and p.lower() not in (x.lower() for x in procesos):
-                procesos.append(p)
+    for p in candidatos:
+        p = limpiar_proceso(p)
+        if p and p.lower() not in (x.lower() for x in procesos):
+            procesos.append(p)
     return procesos
 
 
@@ -139,11 +157,20 @@ def proceso_en_el_nombre(ruta, procesos=PROCESOS_FIJOS):
     (o dice mas de uno). Se mira la carpeta y la de arriba: la del caso
     suele llamarse siempre «02 CASO RELIQUIDACION»."""
     p = Path(str(ruta or ""))
-    for nombre in (p.name.lower(), p.parent.name.lower()):
-        hallados = [x for x in procesos if x.lower() in nombre]
+    for nombre in (_plano(p.name), _plano(p.parent.name)):
+        hallados = [x for x in procesos if _plano(x) in nombre]
+        # «Reliquidación Preliminar» tambien contiene «Preliminar»: gana el
+        # nombre mas completo.
+        hallados = [x for x in hallados
+                    if not any(x != y and _plano(x) in _plano(y) for y in hallados)]
         if len(hallados) == 1:
             return hallados[0]
     return ""
+
+
+def _plano(texto):
+    """Sin tildes, espacios ni guiones, en minuscula."""
+    return "".join(c for c in _texto.sin_tildes(str(texto)).lower() if c.isalnum())
 
 
 # ── Carpeta de cada balance ─────────────────────────────────────────────────
@@ -170,6 +197,17 @@ def carpeta_del_balance(cfg, aamm, proceso):
         if vieja and proceso_en_el_nombre(vieja, procesos_de(cfg)) == proceso:
             ruta = vieja
     return ruta if _existe(ruta) else ""
+
+
+def carpeta_sin_proceso(cfg, aamm):
+    """La carpeta anotada solo por mes que todavia no es de ningun balance, o
+    ''. No dice de que proceso es: el que llama tiene que preguntarlo. Si su
+    nombre dice un proceso no se ofrece aca (ver carpeta_del_balance)."""
+    ruta = ((cfg or {}).get("carpetas_por_mes") or {}).get(str(aamm), "")
+    if (not _existe(ruta) or balance_de_la_carpeta(cfg, ruta)
+            or proceso_en_el_nombre(ruta, procesos_de(cfg))):
+        return ""
+    return ruta
 
 
 def misma_carpeta(a, b):
@@ -216,25 +254,38 @@ def dir_balance(dir_config_mes, clave, crear=False):
     return ruta
 
 
-def heredar_estado_del_mes(dir_config_mes, clave, archivos):
-    """Copia a la carpeta del balance los archivos de estado que haya a nivel
-    de mes y que el balance todavia no tenga. No borra ni mueve nada: lo del
-    mes queda donde estaba. Devuelve los nombres copiados.
+def origen_del_estado(cfg, clave, ruta):
+    """De donde copia su estado el balance 'clave' al tomar la carpeta 'ruta':
+    la clave del otro proceso del mismo mes que la tenia, el AAMM si era la del
+    mes, o '' si no corresponde. Hay que llamarla ANTES de anotar la carpeta.
 
-    El que llama decide si corresponde (la carpeta del caso tiene que ser la
-    que ese mes ya tenia en ``carpetas_por_mes``)."""
+    Solo la primera vez: con el balance ya anotado no se hereda, porque si no
+    «Reiniciar este balance» reviviria lo viejo al releer."""
     aamm, proceso = partir_clave(clave)
-    if not proceso:
+    if not aamm or not proceso or clave in carpetas_de(cfg):
+        return ""
+    duena = balance_de_la_carpeta(cfg, ruta)
+    if duena:
+        return duena if partir_clave(duena)[0] == aamm else ""
+    del_mes = ((cfg or {}).get("carpetas_por_mes") or {}).get(aamm, "")
+    return aamm if del_mes and misma_carpeta(del_mes, ruta) else ""
+
+
+def heredar_estado(dir_config_mes, clave, origen, archivos):
+    """Copia a la carpeta del balance 'clave' los archivos de estado de
+    'origen' (ver origen_del_estado) que todavia no tenga. No borra ni mueve
+    nada. Devuelve los nombres copiados."""
+    if not origen or origen == clave:
         return []
-    origen = Path(dir_config_mes(aamm))
+    desde = Path(dir_balance(dir_config_mes, origen))
     pendientes = [a for a in archivos
-                  if (origen / a).is_file()
-                  and not (dir_balance(dir_config_mes, clave) / a).exists()]
+                  if (desde / a).is_file()
+                  and not (Path(dir_balance(dir_config_mes, clave)) / a).exists()]
     if not pendientes:
         return []
     destino = dir_balance(dir_config_mes, clave, crear=True)
     for a in pendientes:
-        shutil.copy2(origen / a, destino / a)
+        shutil.copy2(desde / a, destino / a)
     return pendientes
 
 
@@ -269,7 +320,7 @@ def bloquear(carpeta_base, quien, motivo=""):
     """Deja el archivo de bloqueo. Devuelve su ruta."""
     ruta = ruta_bloqueo(carpeta_base)
     ruta.write_text(
-        "Caso bloqueado: el Revisor 15 min no lanza actualizadores ni trae "
+        "Caso bloqueado: el Revisor no lanza actualizadores ni trae "
         "maestros en este caso.\n"
         "Para desbloquearlo, usar el boton 'Desbloquear caso' (o borrar este "
         "archivo).\n"

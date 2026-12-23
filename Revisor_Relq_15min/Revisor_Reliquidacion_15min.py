@@ -51,6 +51,7 @@ try:
     from __comun__ import excel_xml as _excel_xml
     from __comun__ import texto as _texto
     from __comun__ import archivos as _archivos
+    from __comun__ import balance as _balance
 except ImportError as e:
     _morir_import(
         "No se pudo cargar __comun__/salidas.py.\n\n"
@@ -950,7 +951,7 @@ def dir_config_mes(aamm, crear=False):
 def dir_config_balance(clave, crear=False):
     """__config__/AAAA/MM Mes/<Proceso>: el estado y el cache de UN balance
     ('2601_Definitivo'). Sin proceso ('2601') es la del mes, como antes.
-    Ver revisor/balance.py."""
+    Ver __comun__/balance.py."""
     return _balance.dir_balance(dir_config_mes, clave, crear=crear)
 
 
@@ -1128,7 +1129,6 @@ try:
         ARCHIVO_CACHE, ARCHIVO_ESTADO, CacheValores as _CacheValores,
         Estado as _Estado, leer_estado_mes as _leer_estado_mes,
     )
-    from revisor import balance as _balance
     from revisor import cambio_hora as _cambio_hora
 except ImportError as e:
     _morir_import(
@@ -1143,7 +1143,7 @@ class Estado(_Estado):
     """Compatibilidad histórica con las dependencias del punto de entrada."""
 
     def __init__(self):
-        # Por balance (año_mes_proceso), no por mes: ver revisor/balance.py.
+        # Por balance (año_mes_proceso), no por mes: ver __comun__/balance.py.
         super().__init__(dir_config_balance, escribir_json, firma_verificador)
 
 
@@ -1898,7 +1898,7 @@ class Revisor:
         self.var_releer = tk.BooleanVar(value=False)
         self.var_aamm_info = tk.StringVar(
             value="último mes visto" if self.cfg.get("ultimo_mes") else "se detecta al actualizar")
-        # El proceso del caso ABIERTO (Preliminar, Definitivo, R01P...). Un
+        # El proceso del caso ABIERTO (Reliquidación Preliminar...). Un
         # config de antes no lo tiene: se toma del nombre de la carpeta, y si
         # tampoco lo dice queda vacio (el estado sigue en la carpeta del mes).
         self.var_proceso = tk.StringVar(
@@ -1994,8 +1994,8 @@ class Revisor:
 
         # --- el balance del caso: AÑO _ MES _ PROCESO
         # Igual al de la ventana del BESS (usuaria, 2026-11-24): tres casillas
-        # que se leen «2026_Enero_Definitivo», debajo el nombre y la ruta del
-        # balance (clic abre la carpeta) y los botones. Elegir en las casillas
+        # que se leen «2026_Enero_Reliquidación Definitiva», debajo el nombre y
+        # la ruta del balance (clic abre la carpeta) y los botones. Elegir ahi
         # NO cambia el caso abierto: recien lo cambian «Ir a este balance» o
         # «Examinar». var_base / var_aamm / var_proceso son los del caso ABIERTO.
         self._armar_balance(contenedor)
@@ -2169,7 +2169,7 @@ class Revisor:
         guion()
         self.cb_proceso = casilla(
             _balance.procesos_de(self.cfg) + [_balance.OPCION_AGREGAR_PROCESO],
-            self.var_sel_proceso, 16)
+            self.var_sel_proceso, 26)
 
         # Nombre del balance y su ruta (la ruta abre la carpeta).
         fila_ruta = tk.Frame(fp)
@@ -2195,7 +2195,7 @@ class Revisor:
         self.btn_examinar_balance.pack(side="left", padx=8)
         self._color_boton = self.btn_examinar_balance.cget("bg")
         # Bloquear / Desbloquear el caso ABIERTO, como en el BESS ("para no
-        # correr un caso anterior por error"). Ver revisor/balance.py.
+        # correr un caso anterior por error"). Ver __comun__/balance.py.
         self.btn_bloqueo = tk.Button(botones, text="Bloquear caso", width=16,
                                      command=self.alternar_bloqueo)
         self.btn_bloqueo.pack(side="left", padx=(16, 0))
@@ -2244,7 +2244,8 @@ class Revisor:
 
     def _abrir_carpeta_balance(self):
         aamm, proceso, _ = self._seleccion()
-        ruta = _balance.carpeta_del_balance(self.cfg, aamm, proceso)
+        ruta = (_balance.carpeta_del_balance(self.cfg, aamm, proceso)
+                or _balance.carpeta_sin_proceso(self.cfg, aamm))
         if ruta:
             abrir_en_explorador(ruta)
 
@@ -2273,6 +2274,14 @@ class Revisor:
             self.btn_ir_balance.config(state="normal", bg="#1f5fa8", fg="white")
             self.btn_examinar_balance.config(bg=self._color_boton, fg="black",
                                              font=("Segoe UI", 9))
+        elif aamm and proceso and _balance.carpeta_sin_proceso(self.cfg, aamm):
+            # De antes de que hubiera proceso: «Ir a este balance» pregunta.
+            self.var_ruta_balance.set(
+                f"- {_balance.carpeta_sin_proceso(self.cfg, aamm)}   (guardada sin proceso)")
+            self.lbl_ruta_balance.config(fg=C_GRIS)
+            self.btn_ir_balance.config(state="normal", bg="#1f5fa8", fg="white")
+            self.btn_examinar_balance.config(bg=self._color_boton, fg="black",
+                                             font=("Segoe UI", 9))
         else:
             self.var_ruta_balance.set("- (sin carpeta: elígela con Examinar)")
             self.lbl_ruta_balance.config(fg=C_FALTA)
@@ -2288,7 +2297,7 @@ class Revisor:
             return
         from tkinter import simpledialog
         texto = simpledialog.askstring(
-            "Agregar proceso", "Nombre del proceso (por ejemplo R01P o R01D):",
+            "Agregar proceso", "Nombre del proceso (por ejemplo Definitivo):",
             parent=self.root)
         nuevo, lista = _balance.con_proceso_nuevo(self.cfg, texto)
         if not nuevo:
@@ -2302,12 +2311,27 @@ class Revisor:
                                + [_balance.OPCION_AGREGAR_PROCESO])
         self.var_sel_proceso.set(nuevo)
 
+    def _heredar_estado(self, clave, ruta):
+        """La primera vez que un balance toma una carpeta que ya era del mes
+        (o de otro proceso del mes), arranca con una COPIA de su estado."""
+        origen = _balance.origen_del_estado(self.cfg, clave, ruta)
+        try:
+            copiados = _balance.heredar_estado(
+                dir_config_mes, clave, origen, [ARCHIVO_ESTADO, ARCHIVO_CACHE])
+        except OSError as e:
+            self.log(f"  ! No se pudo copiar el estado de {origen}: {e}")
+            return
+        if copiados:
+            self.log(f"  Estado de {_balance.nombre_de_clave(origen)} copiado a "
+                     f"{dir_config_balance(clave)}: {', '.join(copiados)}")
+
     def _usar_carpeta(self, ruta):
         """Pasa a trabajar sobre esa carpeta como la del balance de las
         casillas: la anota como la de ese balance, la guarda y relee."""
         ruta = str(ruta)
         aamm, proceso, nombre = self._seleccion()
         clave = _balance.clave_balance(aamm, proceso)
+        self._heredar_estado(clave, ruta)       # antes de anotar la carpeta
         carpetas = _balance.carpetas_con(self.cfg, clave, ruta)
         cambios = {"carpeta_base": ruta, "proceso": proceso,
                    _balance.CLAVE_CARPETAS: carpetas}
@@ -2365,8 +2389,15 @@ class Revisor:
         en las casillas, con su estado guardado."""
         if self.trabajando:
             return
-        aamm, proceso, _ = self._seleccion()
+        aamm, proceso, nombre = self._seleccion()
         ruta = _balance.carpeta_del_balance(self.cfg, aamm, proceso)
+        if not ruta and aamm and proceso:
+            ruta = _balance.carpeta_sin_proceso(self.cfg, aamm)
+            if ruta and not messagebox.askyesno(
+                    "Carpeta guardada sin proceso",
+                    f"{ruta}\n\nEsta carpeta se guardó solo con el mes.\n\n"
+                    f"¿Es la de {nombre}?"):
+                return
         if not ruta:
             self._refrescar_balance()
             return
@@ -2569,49 +2600,32 @@ class Revisor:
         else:
             aamm, det = detectar_aamm(self.rutas)
             manual = self.var_aamm.get().strip()
-            carpeta_del_mes = ""
             if aamm:
                 if manual and manual != aamm:
-                    self.log(f"  OJO: el AAMM escrito ({manual}) no coincide con el "
+                    self.log(f"  OJO: el mes elegido ({manual}) no coincide con el "
                              f"detectado ({aamm}). Se usa el detectado.")
                 self.var_aamm.set(aamm)
                 self.var_aamm_info.set(f"detectado {det}")
                 # Se recuerda la carpeta de cada mes para poder volver a el despues.
-                # La carpeta del mes ANTES de anotar esta: con ella se decide si
-                # el balance hereda el estado viejo del mes (mas abajo).
-                carpeta_del_mes = (self.cfg.get("carpetas_por_mes") or {}).get(aamm, "")
                 carpetas = dict(self.cfg.get("carpetas_por_mes") or {})
                 carpetas[aamm] = str(base)
                 cambios = {"ultimo_mes": aamm, "carpetas_por_mes": carpetas}
                 # Y la del balance (año_mes_proceso), que es la que usan las
-                # casillas de arriba. Ver revisor/balance.py.
+                # casillas de arriba. Ver __comun__/balance.py.
                 if self.var_proceso.get():
+                    clave = _balance.clave_balance(aamm, self.var_proceso.get())
+                    self._heredar_estado(clave, base)   # antes de anotarla
                     cambios[_balance.CLAVE_CARPETAS] = _balance.carpetas_con(
-                        self.cfg, _balance.clave_balance(aamm, self.var_proceso.get()),
-                        str(base))
+                        self.cfg, clave, str(base))
                 self.cfg.update(cambios)
                 guardar_config(cambios)
             elif manual:
                 aamm = manual
-                self.var_aamm_info.set("escrito a mano (no se pudo detectar)")
+                self.var_aamm_info.set("el elegido (no se pudo detectar)")
             else:
-                self.var_aamm_info.set("no se pudo detectar: escríbelo a mano")
+                self.var_aamm_info.set("no se pudo detectar: elige el balance")
             if aamm:
                 clave = _balance.clave_balance(aamm, self.var_proceso.get())
-                # El estado va por balance. Si esta carpeta ya era la del mes
-                # (de antes de que hubiera proceso), el balance arranca con una
-                # COPIA del estado del mes; lo del mes no se toca.
-                if (clave != aamm and carpeta_del_mes
-                        and _balance.misma_carpeta(carpeta_del_mes, base)):
-                    try:
-                        copiados = _balance.heredar_estado_del_mes(
-                            dir_config_mes, clave, [ARCHIVO_ESTADO, ARCHIVO_CACHE])
-                    except OSError as e:
-                        copiados = []
-                        self.log(f"  ! No se pudo copiar el estado del mes: {e}")
-                    if copiados:
-                        self.log(f"  Estado del mes {aamm} copiado a "
-                                 f"{dir_config_balance(clave)}: {', '.join(copiados)}")
                 habia = ESTADO.cargar(clave)
                 CACHE.cargar(clave)
                 self.log(f"  Balance {_balance.nombre_de_clave(clave)} — estado en "

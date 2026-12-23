@@ -26,6 +26,7 @@ Convenciones de esta página:
 ## Índice
 
 - [`__comun__/archivos.py`](#__comun__archivospy) — 39 líneas — Reglas compartidas para descartar temporales y copias de Windows.
+- [`__comun__/balance.py`](#__comun__balancepy) — 341 líneas — El balance del caso: AÑO_MES_PROCESO.
 - [`__comun__/comparadores.py`](#__comun__comparadorespy) — 370 líneas — Infraestructura compartida por los dos comparadores.
 - [`__comun__/config.py`](#__comun__configpy) — 118 líneas — Lectura y escritura del config.json, indexado por <equipo>_<usuario>.
 - [`__comun__/csv_columnas.py`](#__comun__csv_columnaspy) — 104 líneas — Lectura de un .csv por letra de columna y fila, como si fuera una hoja.
@@ -34,7 +35,7 @@ Convenciones de esta página:
 - [`__comun__/texto.py`](#__comun__textopy) — 51 líneas — Normalización compartida de nombres del dominio y de rutas.
 - [`__comun__/traspaso.py`](#__comun__traspasopy) — 50 líneas — Contrato compartido del JSON que el Revisor pasa a los actualizadores.
 - [`Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relqreemplazos-reucactualizaremplazospy) — 2064 líneas — ActualizaRemplazos.py
-- [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 3792 líneas — Revisor de entregables - CASO RELIQUIDACION
+- [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4060 líneas — Revisor de entregables - CASO RELIQUIDACION
 - [`Revisor_Relq/actualizadores/Actualiza_Access_P9.py`](#revisor_relqactualizadoresactualiza_access_p9py) — 1095 líneas — Actualiza el Access de la planilla 9
 - [`Revisor_Relq/actualizadores/Actualiza_Cuadro0.py`](#revisor_relqactualizadoresactualiza_cuadro0py) — 1004 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/actualizadores/Actualiza_Data_Access.py`](#revisor_relqactualizadoresactualiza_data_accesspy) — 1420 líneas — Actualiza la tabla [Sobrecostos] de un Access .mdb consolidando la informacion
@@ -45,11 +46,11 @@ Convenciones de esta página:
 - [`Revisor_Relq/actualizadores/Prorratear.py`](#revisor_relqactualizadoresprorratearpy) — 896 líneas — Prorratear: del Access a SQL Server
 - [`Revisor_Relq/revisor/archivos.py`](#revisor_relqrevisorarchivospy) — 214 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/revisor/estado.py`](#revisor_relqrevisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
-- [`Revisor_Relq/revisor/lanzamiento.py`](#revisor_relqrevisorlanzamientopy) — 241 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
+- [`Revisor_Relq/revisor/lanzamiento.py`](#revisor_relqrevisorlanzamientopy) — 254 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/revisor/lectores.py`](#revisor_relqrevisorlectorespy) — 802 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
 - [`Revisor_Relq/revisor/verificaciones.py`](#revisor_relqrevisorverificacionespy) — 1663 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq_15minreemplazos-reucactualizaremplazospy) — 1605 líneas — ActualizaRemplazos.py
-- [`Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`](#revisor_relq_15minrevisor_reliquidacion_15minpy) — 3834 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`](#revisor_relq_15minrevisor_reliquidacion_15minpy) — 3848 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq_15minactualizadoresactualiza_cuadro0py) — 702 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq_15minactualizadoresactualiza_cuadro1py) — 611 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
 - [`Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq_15minactualizadoresactualiza_pagos_variospy) — 823 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
@@ -59,7 +60,6 @@ Convenciones de esta página:
 - [`Revisor_Relq_15min/actualizadores/Reorganiza_SC_Cfrec.py`](#revisor_relq_15minactualizadoresreorganiza_sc_cfrecpy) — 471 líneas — Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen — VERSION 15 MIN
 - [`Revisor_Relq_15min/actualizadores/ventana_chica.py`](#revisor_relq_15minactualizadoresventana_chicapy) — 286 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq_15min/revisor/archivos.py`](#revisor_relq_15minrevisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
-- [`Revisor_Relq_15min/revisor/balance.py`](#revisor_relq_15minrevisorbalancepy) — 290 líneas — El balance del caso: AÑO_MES_PROCESO (Revisor 15 min).
 - [`Revisor_Relq_15min/revisor/cambio_hora.py`](#revisor_relq_15minrevisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
 - [`Revisor_Relq_15min/revisor/embalses.py`](#revisor_relq_15minrevisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
 - [`Revisor_Relq_15min/revisor/estado.py`](#revisor_relq_15minrevisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
@@ -107,6 +107,159 @@ Descarta copias si existe al menos un original; si no, conserva todas.
 #### `def mas_reciente(entradas, mtime=lambda entrada: entrada.stat().st_mtime)`
 
 Devuelve la entrada más reciente o ``None`` sin volver a recorrer carpetas.
+
+
+---
+
+## `__comun__/balance.py`
+
+> El balance del caso: AÑO_MES_PROCESO.
+>
+> Lo usan los dos Revisores (el horario y el de 15 minutos) para el recuadro
+> «Balance del caso», que es el de la ventana del BESS
+> (``Balance_SSCC/Balance_BESS.py``): tres casillas que se leen
+> «2026_Enero_Reliquidación Definitiva», la ruta del balance al lado y los
+> botones «Ir a este balance», «Examinar» y «Bloquear caso».
+>
+> Lo que cambia por dentro:
+>
+> * **Los procesos** son los de ``PROCESOS_FIJOS``. Para sumar uno para todos
+>   (por ejemplo «Definitivo») basta con agregarlo ahi; cada usuario puede
+>   sumar los suyos con «+ Agregar otro...».
+> * **Una carpeta por balance**, no por mes: la reliquidacion preliminar y la
+>   definitiva del mismo mes son dos casos. Se recuerdan en
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `__comun__`, `pathlib`, `shutil`, `time`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `ANO_INICIAL` | `2025` |  |
+| `MESES` | `tupla de 12 elementos: 'Enero', 'Febrero', 'Marzo', …` |  |
+| `PROCESOS_FIJOS` | `('Reliquidación Preliminar', 'Reliquidación Definitiva')` | Los que estan siempre, en los dos Revisores (Italo, 2026-12-23). |
+| `OPCION_AGREGAR_PROCESO` | `'+ Agregar otro...'` |  |
+| `CLAVE_PROCESOS` | `'procesos'` |  |
+| `CLAVE_CARPETAS` | `'carpetas_por_balance'` |  |
+| `ARCHIVO_BLOQUEO` | `'CASO_BLOQUEADO.txt'` |  |
+
+### Funciones
+
+#### `def anos_disponibles(ano_actual=None, extra=())`
+
+['2025', '2026', ...] hasta el año de hoy, mas los años de 'extra'
+(los de balances ya recordados) aunque sean de antes de ANO_INICIAL.
+
+#### `def aamm_de(ano, mes)`
+
+('2026', 'Enero') -> '2601'. '' si falta algo o no es valido.
+
+#### `def ano_mes_de(aamm)`
+
+'2601' -> ('2026', 'Enero'). ('', '') si no es un AAMM.
+
+#### `def nombre_balance(ano, mes, proceso)`
+
+'2026_Enero_Definitivo' (lo que falte no se escribe).
+
+#### `def clave_balance(aamm, proceso)`
+
+'2601_Definitivo'; solo '2601' si no hay proceso.
+
+#### `def partir_clave(clave)`
+
+'2601_Definitivo' -> ('2601', 'Definitivo'); '2601' -> ('2601', '').
+
+#### `def nombre_de_clave(clave)`
+
+'2601_Definitivo' -> '2026_Enero_Definitivo'.
+
+#### `def limpiar_proceso(texto)`
+
+El nombre de un proceso: letras, numeros, guiones y espacios simples (es
+tambien el nombre de una carpeta). '' si no queda nada.
+
+#### `def procesos_de(cfg)`
+
+Los fijos, los que agrego este usuario y los que ya tienen un balance
+guardado (asi lo anotado con un nombre que dejo de ser fijo, como el
+«Definitivo» que tuvo el de 15 min, se sigue pudiendo abrir).
+
+#### `def con_proceso_nuevo(cfg, texto)`
+
+(proceso, lista_para_guardar_o_None). La lista es None si el proceso
+ya estaba (no hay que escribir nada); proceso '' si el texto no sirve.
+
+#### `def proceso_en_el_nombre(ruta, procesos=PROCESOS_FIJOS)`
+
+El proceso que dice el nombre de la carpeta, o '' si no dice ninguno
+(o dice mas de uno). Se mira la carpeta y la de arriba: la del caso
+suele llamarse siempre «02 CASO RELIQUIDACION».
+
+#### `def carpetas_de(cfg)`
+
+#### `def carpeta_del_balance(cfg, aamm, proceso)`
+
+La carpeta de ese balance si ya tiene una y todavia existe; '' si no.
+Una carpeta anotada solo por mes (``carpetas_por_mes``, de antes de que
+hubiera proceso) sirve si su nombre dice ese proceso.
+
+#### `def carpeta_sin_proceso(cfg, aamm)`
+
+La carpeta anotada solo por mes que todavia no es de ningun balance, o
+''. No dice de que proceso es: el que llama tiene que preguntarlo. Si su
+nombre dice un proceso no se ofrece aca (ver carpeta_del_balance).
+
+#### `def misma_carpeta(a, b)`
+
+True si las dos rutas son la misma carpeta (resolviendo).
+
+#### `def balance_de_la_carpeta(cfg, ruta)`
+
+La clave del balance que ya usa esa carpeta ('2601_Preliminar'), o ''.
+
+#### `def carpetas_con(cfg, clave, ruta)`
+
+``carpetas_por_balance`` con 'ruta' anotada para 'clave'. Una carpeta
+es de un solo balance: si otro la tenia, la pierde.
+
+#### `def dir_balance(dir_config_mes, clave, crear=False)`
+
+``__config__/AAAA/MM Mes/<Proceso>`` (o la del mes si no hay proceso).
+``dir_config_mes`` es la del Revisor, que vive en ``__comun__/salidas.py``:
+la carpeta del mes no se arma a mano (ver AGENTS.md).
+
+#### `def origen_del_estado(cfg, clave, ruta)`
+
+De donde copia su estado el balance 'clave' al tomar la carpeta 'ruta':
+la clave del otro proceso del mismo mes que la tenia, el AAMM si era la del
+mes, o '' si no corresponde. Hay que llamarla ANTES de anotar la carpeta.
+
+Solo la primera vez: con el balance ya anotado no se hereda, porque si no
+«Reiniciar este balance» reviviria lo viejo al releer.
+
+#### `def heredar_estado(dir_config_mes, clave, origen, archivos)`
+
+Copia a la carpeta del balance 'clave' los archivos de estado de
+'origen' (ver origen_del_estado) que todavia no tenga. No borra ni mueve
+nada. Devuelve los nombres copiados.
+
+#### `def ruta_bloqueo(carpeta_base)`
+
+#### `def info_bloqueo(carpeta_base)`
+
+{"quien", "cuando", "motivo"} si el caso esta bloqueado; None si no
+(o si no hay carpeta).
+
+#### `def bloquear(carpeta_base, quien, motivo='')`
+
+Deja el archivo de bloqueo. Devuelve su ruta.
+
+#### `def desbloquear(carpeta_base)`
+
+Borra el archivo de bloqueo. True si habia uno.
 
 
 ---
@@ -890,7 +1043,7 @@ manteniendo el formato de las celdas.
 
 Compatibilidad histórica con las dependencias del punto de entrada.
 
-- `def __init__(self)`
+- `def __init__(self)` — Por balance (año_mes_proceso), no por mes: ver __comun__/balance.py.
 
 #### `class CacheValores(_CacheValores)`
 
@@ -902,14 +1055,16 @@ Compatibilidad histórica con las dependencias del punto de entrada.
 
 - `def __init__(self, root)`
 - `def log(self, msg='')`
-- `def examinar(self)`
+- `def examinar(self)` — Elige la carpeta 02 CASO RELIQUIDACION del balance de las casillas.
+- `def ir_a_mes(self)` — «Ir a este balance»: abre la carpeta que ya tiene el balance elegido en las casillas, con su estado guardado.
+- `def avisar_si_bloqueado(self)` — True (y lo avisa) si el caso abierto esta bloqueado.
+- `def alternar_bloqueo(self)` — Bloquea o desbloquea el caso abierto (pregunta antes).
 - `def actualizar(self, motivo=None, solo_ids=None)` — Relee la carpeta: reubica los archivos, repinta fechas y recalcula la vigencia de las verificaciones.
 - `def estado_verificador(self, vid, _visitados=None)` — OK | VENCIDA | NO CUADRA | NO SE PUDO | SIN VERIFICAR.
 - `def configurar_valores(self)` — Ventana para indicar donde esta cada valor, sin editar el codigo.
-- `def ir_a_mes(self)` — Lleva TODA la ventana al mes escrito: cambia la carpeta del caso a la que se usó ese mes, recarga el árbol y su estado…
-- `def reiniciar_mes(self)` — Borra el estado y los valores guardados de un mes, para partir limpio.
+- `def reiniciar_mes(self)` — Borra el estado y los valores guardados del balance ABIERTO, para partir limpio.
 - `def ver_detalle_verificacion(self, vid)` — Totales, comprobaciones y bitácora de la última corrida.
-- `def ver_estado_mes(self)` — Abre el estado guardado del AAMM escrito en el cuadro.
+- `def ver_estado_mes(self)` — Abre el estado guardado del balance elegido en las casillas.
 - `def verificar(self, vid)`
 - `def verificar_todo(self)`
 
@@ -925,6 +1080,12 @@ exactamente la misma ruta; si se separan, uno lee donde el otro no escribe.
 #### `def dir_config_mes(aamm, crear=False)`
 
 __config__/AAAA/MM Mes para estado, cache y traspasos internos.
+
+#### `def dir_config_balance(clave, crear=False)`
+
+__config__/AAAA/MM Mes/<Proceso>: el estado y el cache de UN balance
+('2601_Definitivo'). Sin proceso ('2601') es la del mes, como antes.
+Ver __comun__/balance.py.
 
 #### `def leer_config()`
 
@@ -967,9 +1128,10 @@ entrar con signo cambiado.  '-P4_L6' -> ('P4_L6', -1.0)
 Firma de QUE se lee de un archivo. Si cambia la hoja, la celda, la
 columna o el filtro, la huella cambia y el cache no aplica.
 
-#### `def leer_estado_mes(aamm)`
+#### `def leer_estado_mes(clave)`
 
-Lee el estado de cualquier mes sin tocar el estado en uso.
+Lee el estado de cualquier balance ('2601_Definitivo', o '2601' sin
+proceso) sin tocar el estado en uso.
 
 #### `def configurar_tags_log(widget)`
 
@@ -2687,7 +2849,7 @@ manteniendo el formato de las celdas.
 
 Compatibilidad histórica con las dependencias del punto de entrada.
 
-- `def __init__(self)` — Por balance (año_mes_proceso), no por mes: ver revisor/balance.py.
+- `def __init__(self)` — Por balance (año_mes_proceso), no por mes: ver __comun__/balance.py.
 
 #### `class CacheValores(_CacheValores)`
 
@@ -2729,7 +2891,7 @@ __config__/AAAA/MM Mes para estado, cache y traspasos internos.
 
 __config__/AAAA/MM Mes/<Proceso>: el estado y el cache de UN balance
 ('2601_Definitivo'). Sin proceso ('2601') es la del mes, como antes.
-Ver revisor/balance.py.
+Ver __comun__/balance.py.
 
 #### `def leer_config()`
 
@@ -3807,145 +3969,6 @@ Tamaño, tomado del recorrido cuando el caché está activo.
 #### `def iguales_mtime(a, b)`
 
 #### `def fmt_monto(valor)`
-
-
----
-
-## `Revisor_Relq_15min/revisor/balance.py`
-
-> El balance del caso: AÑO_MES_PROCESO (Revisor 15 min).
->
-> Pedido de la usuaria (2026-11-24): el principio de la ventana del Revisor tiene
-> que quedar como el de la ventana del BESS (``Balance_SSCC/Balance_BESS.py``):
-> tres casillas que se leen «2026_Enero_Definitivo», la ruta del balance al lado
-> y los botones «Ir a este balance», «Examinar» y «Bloquear caso».
->
-> Lo que cambia por dentro:
->
-> * **Una carpeta por balance**, no por mes: el Preliminar y el Definitivo del
->   mismo mes son dos casos. Se recuerdan en ``carpetas_por_balance``
->   (``{"2601_Definitivo": ruta}``) del config.json de esta version.
->   ``carpetas_por_mes`` se sigue escribiendo (lo leen otros scripts), y una
->   carpeta anotada solo por mes sirve para el proceso que dice su nombre.
-> * **El estado de las verificaciones va por balance** (usuaria): en
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `pathlib`, `shutil`, `time`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `ANO_INICIAL` | `2025` |  |
-| `MESES` | `tupla de 12 elementos: 'Enero', 'Febrero', 'Marzo', …` |  |
-| `PROCESOS_FIJOS` | `('Preliminar', 'Definitivo')` | Los que estan siempre; los demas (R01P, R01D, ...) los agrega la usuaria con el "+" de la lista y quedan en config.json (clave CLAVE_PROCESOS). |
-| `OPCION_AGREGAR_PROCESO` | `'+ Agregar otro...'` |  |
-| `CLAVE_PROCESOS` | `'procesos'` |  |
-| `CLAVE_CARPETAS` | `'carpetas_por_balance'` |  |
-| `ARCHIVO_BLOQUEO` | `'CASO_BLOQUEADO.txt'` |  |
-
-### Funciones
-
-#### `def anos_disponibles(ano_actual=None, extra=())`
-
-['2025', '2026', ...] hasta el año de hoy, mas los años de 'extra'
-(los de balances ya recordados) aunque sean de antes de ANO_INICIAL.
-
-#### `def aamm_de(ano, mes)`
-
-('2026', 'Enero') -> '2601'. '' si falta algo o no es valido.
-
-#### `def ano_mes_de(aamm)`
-
-'2601' -> ('2026', 'Enero'). ('', '') si no es un AAMM.
-
-#### `def nombre_balance(ano, mes, proceso)`
-
-'2026_Enero_Definitivo' (lo que falte no se escribe).
-
-#### `def clave_balance(aamm, proceso)`
-
-'2601_Definitivo'; solo '2601' si no hay proceso.
-
-#### `def partir_clave(clave)`
-
-'2601_Definitivo' -> ('2601', 'Definitivo'); '2601' -> ('2601', '').
-
-#### `def nombre_de_clave(clave)`
-
-'2601_Definitivo' -> '2026_Enero_Definitivo'.
-
-#### `def limpiar_proceso(texto)`
-
-El nombre de un proceso agregado a mano: sin espacios ni caracteres
-que no van en un nombre de carpeta. '' si no queda nada.
-
-#### `def procesos_de(cfg)`
-
-Preliminar, Definitivo y los que agrego este usuario.
-
-#### `def con_proceso_nuevo(cfg, texto)`
-
-(proceso, lista_para_guardar_o_None). La lista es None si el proceso
-ya estaba (no hay que escribir nada); proceso '' si el texto no sirve.
-
-#### `def proceso_en_el_nombre(ruta, procesos=PROCESOS_FIJOS)`
-
-El proceso que dice el nombre de la carpeta, o '' si no dice ninguno
-(o dice mas de uno). Se mira la carpeta y la de arriba: la del caso
-suele llamarse siempre «02 CASO RELIQUIDACION».
-
-#### `def carpetas_de(cfg)`
-
-#### `def carpeta_del_balance(cfg, aamm, proceso)`
-
-La carpeta de ese balance si ya tiene una y todavia existe; '' si no.
-Una carpeta anotada solo por mes (``carpetas_por_mes``, de antes de que
-hubiera proceso) sirve si su nombre dice ese proceso.
-
-#### `def misma_carpeta(a, b)`
-
-True si las dos rutas son la misma carpeta (resolviendo).
-
-#### `def balance_de_la_carpeta(cfg, ruta)`
-
-La clave del balance que ya usa esa carpeta ('2601_Preliminar'), o ''.
-
-#### `def carpetas_con(cfg, clave, ruta)`
-
-``carpetas_por_balance`` con 'ruta' anotada para 'clave'. Una carpeta
-es de un solo balance: si otro la tenia, la pierde.
-
-#### `def dir_balance(dir_config_mes, clave, crear=False)`
-
-``__config__/AAAA/MM Mes/<Proceso>`` (o la del mes si no hay proceso).
-``dir_config_mes`` es la del Revisor, que vive en ``__comun__/salidas.py``:
-la carpeta del mes no se arma a mano (ver AGENTS.md).
-
-#### `def heredar_estado_del_mes(dir_config_mes, clave, archivos)`
-
-Copia a la carpeta del balance los archivos de estado que haya a nivel
-de mes y que el balance todavia no tenga. No borra ni mueve nada: lo del
-mes queda donde estaba. Devuelve los nombres copiados.
-
-El que llama decide si corresponde (la carpeta del caso tiene que ser la
-que ese mes ya tenia en ``carpetas_por_mes``).
-
-#### `def ruta_bloqueo(carpeta_base)`
-
-#### `def info_bloqueo(carpeta_base)`
-
-{"quien", "cuando", "motivo"} si el caso esta bloqueado; None si no
-(o si no hay carpeta).
-
-#### `def bloquear(carpeta_base, quien, motivo='')`
-
-Deja el archivo de bloqueo. Devuelve su ruta.
-
-#### `def desbloquear(carpeta_base)`
-
-Borra el archivo de bloqueo. True si habia uno.
 
 
 ---
@@ -5083,7 +5106,7 @@ Cada una es un punto donde un cambio hay que hacerlo en varios lados a la vez. C
 | `HOJA_DESTINO` | `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py` |
 | `LARGO_TEXTO` | `Revisor_Relq/actualizadores/Carga_Retiros.py`, `Revisor_Relq/actualizadores/Prorratear.py` |
 | `LIMITE_FILAS_HOJA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `MESES` | `__comun__/salidas.py`, `Revisor_Relq_15min/revisor/balance.py` |
+| `MESES` | `__comun__/balance.py`, `__comun__/salidas.py` |
 | `NOMBRE_JSON_MES` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
 | `NS_REL` | `__comun__/excel_xml.py`, `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/revisor/lectores.py`, `Revisor_Relq_15min/revisor/lectores.py` |
 | `NS_XL` | `__comun__/excel_xml.py`, `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/revisor/lectores.py`, `Revisor_Relq_15min/revisor/lectores.py` |

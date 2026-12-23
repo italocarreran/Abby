@@ -120,6 +120,19 @@ def lanzar_actualizador(self, nid, indice=0):
     planilla = spec.get("planilla")
     nodo = NODO_POR_ID[nid]
 
+    # Caso bloqueado (recuadro «Balance del caso»): no se lanza nada. Va aca y
+    # no en el metodo de la ventana para que ese siga siendo un envoltorio de
+    # una linea (lo cuenta revisor/test_modulos_fase4.py).
+    if getattr(self, "avisar_si_bloqueado", None) and self.avisar_si_bloqueado():
+        return
+    spec = ACTUALIZADORES[nid][indice]
+    # El script puede estar en una subcarpeta ("Reemplazos REUC/..."), asi
+    # que se arma con Path para que la barra funcione igual en Windows.
+    script_rel = Path(spec["script"])
+    script_nombre = script_rel.name
+    planilla = spec.get("planilla")
+    nodo = NODO_POR_ID[nid]
+
     # Se relee el disco ANTES de leer la ruta del destino: si apareció una
     # revisión nueva (R01E donde antes había R01D), la ruta que tenía en
     # memoria apunta al archivo viejo y le mandaríamos ese al actualizador.

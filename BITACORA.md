@@ -70,6 +70,31 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-23 — Claude — Año, mes y proceso en los dos Revisores
+
+Italo pidió elegir año, mes y proceso en la ventana principal, como en
+`Balance_SSCC`, con reliquidación preliminar y reliquidación definitiva por
+ahora, y que se pueda ampliar a definitivo.
+
+- El recuadro «Balance del caso» del 15 min pasó también al horario y
+  reemplaza «Carpeta 02 CASO RELIQUIDACION» y «Mes reliquidado (AAMM)».
+  Incluye «Bloquear caso»; el aviso de cambio de hora no, porque cuenta
+  bloques de 15 minutos.
+- `revisor/balance.py` se mudó a `__comun__/balance.py`. `PROCESOS_FIJOS` ahora
+  es Reliquidación Preliminar / Reliquidación Definitiva para los dos. Lo que
+  el 15 min guardó como «Preliminar» o «Definitivo» sigue abriendo. Las pruebas
+  de cambio de hora quedaron en `revisor/test_cambio_hora.py` del 15 min.
+- Nuevo: una carpeta guardada solo por mes se ofrece y «Ir a este balance»
+  pregunta de qué proceso es.
+- Corregido en el 15 min: tras «Reiniciar este balance», el siguiente
+  ACTUALIZAR volvía a copiar el estado viejo del mes. Ahora se hereda solo la
+  primera vez.
+- Probado con tkinter bajo xvfb en las dos ventanas, con carpetas de prueba.
+- **Pendiente:** probarlo en Windows con casos reales. Sin confirmar por Italo:
+  que vaya en los dos Revisores.
+
+---
+
 ## 2026-12-23 — Claude — Actualizador desde GitHub
 
 El usuario pidió el mismo actualizador de `Balance_SSCC`, apuntando a este
