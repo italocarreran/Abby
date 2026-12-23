@@ -70,6 +70,24 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-23 — Claude — `Herramientas/` adentro de `Revisor_Relq/`
+
+Lo pidió Italo: ahora toda la herramienta cabe en `Revisor_Relq/`.
+
+- El actualizador reconoce las dos ubicaciones (`carpeta_proyecto()`), así que la
+  copia vieja, afuera, sirve para traer esta. Después se borra a mano.
+- Los comparadores toman la carpeta de arriba; se sacó la búsqueda entre
+  hermanas, también `hallar_revisor` de `__comun__/comparadores.py`, sin uso.
+- Entran tres scripts de Italo: `Consolidado_tabulado.py`, `Exporta_Retiros.py` y
+  `Paga-Recibe_planilla01.py`. No se tocó ningún cálculo; solo guardan sus
+  ajustes en el `config.json` compartido y dejan los resultados en
+  `00_Salidas/AAAA/MM Mes` (antes `Salidas/AAMM`, al lado del script). Con
+  archivos de ejemplo, los Excel de las dos comparaciones salen iguales a los
+  originales.
+- **Pendiente:** probarlo en Windows, con archivos reales.
+
+---
+
 ## 2026-12-23 — Claude — Los dos Revisores en una sola carpeta
 
 Italo pidió entrar a una sola carpeta y ver ahí los dos scripts y un par de

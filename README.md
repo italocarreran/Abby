@@ -5,12 +5,11 @@ prorrateador y los cargadores de datos.
 
 ## Para descargar y usar
 
-**`Revisor_Relq/` y `Herramientas/` son las dos carpetas de programas.**
-Descargás el repositorio (`Code` → `Download ZIP`), lo descomprimís y conservás
-ambas como hermanas. Adentro de `Revisor_Relq/`, `00_Salidas/` contiene
-solamente Excel/resultados, `__config__/` concentra todos los JSON, estados y
-datos intermedios, y `__comun__/` el código compartido; los comparadores, que
-están en `Herramientas/`, usan las tres.
+**`Revisor_Relq/` es la carpeta de los programas, con todo adentro.** Descargás el
+repositorio (`Code` → `Download ZIP`), lo descomprimís y entrás ahí.
+`00_Salidas/` contiene solamente Excel/resultados, `__config__/` concentra todos
+los JSON, estados y datos intermedios, `__comun__/` el código compartido y
+`Herramientas/` los comparadores, el actualizador y otras utilidades.
 
 Lo que no se sube y aparece solo al usarlo: `00_Salidas/` y `__config__/`.
 Ambas usan la estructura `AAAA/MM Mes` cuando corresponde. La segunda guarda
@@ -20,7 +19,7 @@ parquet y vistas.
 ### Traer los cambios sin volver a bajar el ZIP
 
 ```
-python Herramientas/Actualizar_desde_GitHub.py
+python Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py
 ```
 
 Se elige la rama (`main` por defecto) y se aprieta *Revisar*. Lo que cambió
@@ -29,7 +28,7 @@ carpeta y marcar una carpeta marca lo que cambió adentro. *Actualizar lo
 marcado* copia solo eso, encima de lo que hay (sin respaldo: lo anterior queda
 en GitHub).
 
-- **Trae:** `Revisor_Relq/` y `Herramientas/` (con los comparadores).
+- **Trae:** `Revisor_Relq/`.
 - **No trae:** notas (`.md`), `docs/`, `scripts/`, pruebas (`test_*.py`),
   `.vscode/` ni lo suelto en la raíz.
 - **Nunca toca** `__config__/` ni `00_Salidas/`, y nunca borra nada: si un
@@ -40,7 +39,8 @@ en GitHub).
 1. Mover las carpetas `__config__/` y `00_Salidas/` enteras adentro de
    `Revisor_Relq/`. Mientras no se muevan, los programas siguen usando las de
    afuera.
-2. Borrar `Comparadores/`, `Revisor_Relq_15min/` y `__comun__/` de la raíz y,
+2. Borrar `Herramientas/`, `Comparadores/`, `Revisor_Relq_15min/` y `__comun__/`
+   de la raíz (el actualizador se abre ahora desde `Revisor_Relq/Herramientas/`) y,
    dentro de `Revisor_Relq/`, las carpetas sueltas `actualizadores/`,
    `revisor/` y `Reemplazos REUC/` (ahora están en `Horario/` y `15min/`). Si
    alguna `Reemplazos REUC/` tiene `Auxiliares/` con archivos, pasarlos antes a
@@ -76,10 +76,6 @@ INTERFACES.md                   generado — firmas, constantes y dependencias
 generar_interfaces.py           el generador de INTERFACES.md
 docs/                           referencia de dominio y flujo de trabajo
 scripts/                        sincronizar.sh, verificar.sh, codex_setup.sh
-Herramientas/
-├── Actualizar_desde_GitHub.py  trae los cambios de GitHub a esta carpeta
-├── Comparador_Etapas.py        comparadores anuales
-└── Comparador_Tabulado.py
 Revisor_Relq/                   ← CARPETA DEL REVISOR (se entra acá)
 ├── Revisor_Reliquidacion.py         el que se abre para un mes horario
 ├── Revisor_Reliquidacion_15min.py   el que se abre para un mes de 15 minutos
@@ -91,6 +87,13 @@ Revisor_Relq/                   ← CARPETA DEL REVISOR (se entra acá)
 │   ├── actualizadores/
 │   ├── Reemplazos REUC/
 │   └── revisor/
+├── Herramientas/
+│   ├── Actualizar_desde_GitHub.py   trae los cambios de GitHub a esta carpeta
+│   ├── Comparador_Etapas.py         comparadores anuales
+│   ├── Comparador_Tabulado.py
+│   ├── Consolidado_tabulado.py      compara dos versiones de un mes (Excel y HTML)
+│   ├── Exporta_Retiros.py           filtra Retiros_h.parquet y lo pasa a Excel
+│   └── Paga-Recibe_planilla01.py    compara dos cuadros de pago
 ├── __comun__/                       código común (también lo usan los comparadores)
 ├── __config__/                      configuración/estado/caché local (ignorada por Git)
 └── 00_Salidas/                      resultados, por AAAA/MM Mes (ignorada por Git)
@@ -124,7 +127,7 @@ es una de estas tres:
 1. `__comun__/` no está todavía adentro de `Revisor_Relq/` — bajá el
    repositorio de nuevo, esa carpeta es código y viaja con los programas.
 2. Abriste una carpeta que no trae el `.vscode/` (por ejemplo una subcarpeta
-   suelta). Abrí la carpeta de trabajo, `Revisor_Relq/` o `Herramientas/`.
+   suelta). Abrí la carpeta de trabajo, `Revisor_Relq/` o `Revisor_Relq/Herramientas/`.
 3. VS Code quedó con el análisis viejo: `Ctrl+Shift+P` →
    *Developer: Reload Window*.
 

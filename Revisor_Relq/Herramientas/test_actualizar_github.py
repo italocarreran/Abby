@@ -75,7 +75,14 @@ class TestComparar(unittest.TestCase):
         m = _modulo()
         self.assertEqual((m.DUENO, m.REPO, m.RAMA_POR_DEFECTO),
                          ("italocarreran", "Abby", "main"))
-        self.assertEqual(m.AQUI, AQUI.parent)
+        self.assertEqual(m.AQUI, AQUI.parents[1])
+
+    def test_encuentra_la_carpeta_del_proyecto(self):
+        m = _modulo()
+        base = Path("proyecto")
+        for esta in (base / "Revisor_Relq" / "Herramientas",
+                     base / "Herramientas", base):
+            self.assertEqual(m.carpeta_proyecto(esta), base, esta)
 
     def test_config_adentro_o_la_de_antes(self):
         m = _modulo()
@@ -92,12 +99,13 @@ class TestComparar(unittest.TestCase):
     def test_solo_lo_que_se_ocupa_para_correr(self):
         m = _modulo()
         for dentro in (REVISOR_15, LECTORES, REUC, "Revisor_Relq/__comun__/config.py",
-                       "Herramientas/Comparador_Etapas.py",
-                       "Herramientas/Actualizar_desde_GitHub.py"):
+                       "Revisor_Relq/Herramientas/Comparador_Etapas.py",
+                       "Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py"):
             self.assertTrue(m.en_alcance(dentro), dentro)
         for fuera in ("README.md", "BITACORA.md", "generar_interfaces.py",
                       "docs/a.md", "scripts/verificar.sh",
-                      "Herramientas/README.md", "Revisor_Relq/__comun__/test_config.py",
+                      "Revisor_Relq/Herramientas/README.md",
+                      "Revisor_Relq/__comun__/test_config.py",
                       "Revisor_Relq/.vscode/settings.json",
                       "Revisor_Relq/__pycache__/a.pyc",
                       "__config__/config.json", "00_Salidas/a.xlsx"):
@@ -107,7 +115,7 @@ class TestComparar(unittest.TestCase):
         """Un .py nuevo que no sea prueba ni utilidad de desarrollo tiene que
         viajar: si se crea otra carpeta de programas, sumarla al alcance."""
         m = _modulo()
-        raiz = AQUI.parent
+        raiz = AQUI.parents[1]
         fuera = set()
         for ruta in raiz.rglob("*.py"):
             relativa = ruta.relative_to(raiz).as_posix()

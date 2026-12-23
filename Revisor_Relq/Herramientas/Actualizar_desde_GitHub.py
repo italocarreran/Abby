@@ -6,11 +6,10 @@ Trae los cambios del repositorio de GitHub (Abby) a esta carpeta, sin Git y
 sin copiar a mano desde el zip. Es la misma herramienta de Balance_SSCC,
 apuntando a este repositorio.
 
-    python Herramientas/Actualizar_desde_GitHub.py
+    python Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py
 
-Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/),
-y solo lo que hace falta para correr: Revisor_Relq/ y
-Herramientas/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
+Actualiza la carpeta que tiene adentro a Revisor_Relq/, y solo lo que hace
+falta para correr: lo que esta en Revisor_Relq/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
 (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
 
 1. Se elige la rama en la lista desplegable (se carga sola al abrir; por
@@ -46,12 +45,20 @@ DUENO = "italocarreran"
 REPO = "Abby"
 RAMA_POR_DEFECTO = "main"
 
-# La carpeta del proyecto: la de arriba si este archivo esta en Herramientas/.
-_ESTA = Path(__file__).resolve().parent
-AQUI = _ESTA.parent if _ESTA.name.lower() == "herramientas" else _ESTA
+def carpeta_proyecto(esta):
+    """La que tiene adentro a Revisor_Relq/, segun donde este este archivo:
+    en Revisor_Relq/Herramientas/, en la Herramientas/ de antes (al lado) o
+    suelto."""
+
+    if esta.name.lower() != "herramientas":
+        return esta
+    return esta.parents[1] if esta.parent.name.lower() == "revisor_relq" else esta.parent
+
+
+AQUI = carpeta_proyecto(Path(__file__).resolve().parent)
 
 # Lo que se actualiza: las carpetas de los programas.
-CARPETAS_ALCANCE = ("Revisor_Relq", "Herramientas")
+CARPETAS_ALCANCE = ("Revisor_Relq",)
 
 # Lo que viene en esas carpetas y no hace falta para correr. Se descarta por
 # nombre, en vez de aceptar solo los .py, para que un archivo de otro tipo que

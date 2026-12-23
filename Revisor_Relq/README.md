@@ -5,6 +5,7 @@ Revisor_Reliquidacion.py         ← se abre para un mes horario
 Revisor_Reliquidacion_15min.py   ← se abre para un mes de 15 minutos
 Horario/                         ← lo que ocupa el horario
 15min/                           ← lo que ocupa el de 15 minutos
+Herramientas/                    ← actualizador, comparadores y otras utilidades
 __comun__/                       ← código común, también de los comparadores
 __config__/                      ← ajustes y datos intermedios (no va a GitHub)
 00_Salidas/                      ← resultados, por AAAA/MM Mes (no va a GitHub)

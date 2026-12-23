@@ -15,10 +15,6 @@ Convención de cada bloque: **qué hace · consume · produce · expone · depen
 
 ```
 scripts/                           utilidades de sesión (sincronizar, verificar)
-Herramientas/                      lo que se abre suelto, hermana del Revisor
-├── Actualizar_desde_GitHub.py   trae los cambios de GitHub
-├── Comparador_Etapas.py         comparadores anuales
-└── Comparador_Tabulado.py
 Revisor_Relq/                      ← la carpeta a la que se entra
 ├── Revisor_Reliquidacion.py       ← se abre para un mes horario
 ├── Revisor_Reliquidacion_15min.py ← se abre para un mes de 15 minutos
@@ -39,6 +35,13 @@ Revisor_Relq/                      ← la carpeta a la que se entra
 │   ├── revisor/
 │   ├── actualizadores/
 │   └── Reemplazos REUC/
+├── Herramientas/                  lo que se abre suelto
+│   ├── Actualizar_desde_GitHub.py trae los cambios de GitHub
+│   ├── Comparador_Etapas.py       comparadores anuales
+│   ├── Comparador_Tabulado.py
+│   ├── Consolidado_tabulado.py    compara dos versiones de un mes
+│   ├── Exporta_Retiros.py         filtra Retiros_h.parquet a Excel
+│   └── Paga-Recibe_planilla01.py  compara dos cuadros de pago
 ├── __comun__/                     código compartido y sus pruebas
 ├── __config__/                    JSON, estados y datos intermedios locales
 └── 00_Salidas/                    resultados por año y mes
@@ -303,7 +306,7 @@ para Excel y demás resultados entregables.
   no existe; **el parquet no se modifica**. No la aplica si el archivo ya viene
   corrido (la hora del cambio no existe en los datos) ni si el mes está completo.
 
-## `Herramientas/Comparador_Etapas.py`
+## `Revisor_Relq/Herramientas/Comparador_Etapas.py`
 
 - **Qué hace:** consolida y compara por central y hora los sobrecostos de los dos
   Access de las etapas Definitivo, Rpre y Rdef para los doce meses de un año.
@@ -315,15 +318,14 @@ para Excel y demás resultados entregables.
   queda nada más que los `.xlsx`).
 - **Expone:** `cdir(anio)`, `ruta_json_mes(aamm)`, `path_excel_mes(aamm)` y el
   bloque propio `comparador_etapas` del JSON mensual.
-- **Depende de:** `__comun__/salidas.py`; localiza la carpeta del Revisor
-  por `Revisor_Reliquidacion.py`, no por su nombre.
+- **Depende de:** `__comun__/salidas.py`; la carpeta del Revisor es la de arriba.
 - **Detalles que importan:** el hilo de trabajo comunica log, estado, progreso y
   repintado mediante una cola; solo el hilo principal toca tkinter. **`pintar()`
   no toca el disco**: lee `self.instant`, la instantánea que `instantanea_mes()`
   calcula en el hilo de fondo. Sin eso cada click repetía más de cien `is_file()`
   contra el NAS y marcar una casilla tardaba lo mismo que la búsqueda entera.
 
-## `Herramientas/Comparador_Tabulado.py`
+## `Revisor_Relq/Herramientas/Comparador_Tabulado.py`
 
 - **Qué hace:** compara sobrecosto, generación, CV, CMg y USD entre Definitivo,
   Rpre y Rdef, por central y hora, desde los Consolidados Tabulados de un año.
@@ -351,7 +353,34 @@ para Excel y demás resultados entregables.
   se recuerda por firma del archivo (`__comun__/comparadores.py`,
   `CachePorArchivo`), en vez de releerse 36 veces por repintado.
 
-## `Herramientas/Actualizar_desde_GitHub.py`
+## `Revisor_Relq/Herramientas/Consolidado_tabulado.py`
+
+- **Qué hace:** compara el sobrecosto por central y hora entre dos Consolidados
+  Tabulados elegidos a mano (hoja `Sobrecostos`), separando SSCC (`C.Frec`) de
+  BAEN (`OTRO`, `SCMT`). Corrige la hora mensual después de un día de 25 horas.
+  No confundir con `Comparador_Tabulado.py`, que es anual y consolida a parquet.
+- **Produce:** `Comparacion_Consolidado_tabulado_<v1>_<v2>.xlsx` y
+  `Comparacion_<v1>_<v2>.html`, en `00_Salidas/AAAA/MM Mes` según el AAMM del
+  primer archivo, o en la carpeta que se elija. El HTML necesita internet
+  (carga Chart.js).
+- **Depende de:** `__comun__/` (config, salidas); guarda en `"Consolidado_Tabulado"`.
+
+## `Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`
+
+- **Qué hace:** cruza por empresa y concepto lo que RECIBE en el caso base con lo
+  que PAGA en el publicado (hoja `01.SSCC_Recurso_Técnico`). El orden importa.
+- **Produce:** `Paga_CasoBase_AAMM.xlsx`, en `00_Salidas/AAAA/MM Mes` según el
+  AAMM del publicado, o en la carpeta que se elija.
+- **Depende de:** `__comun__/` (config, salidas); guarda en `"Paga_Caso_base"`.
+
+## `Revisor_Relq/Herramientas/Exporta_Retiros.py`
+
+- **Qué hace:** filtra `Retiros_h.parquet` con DuckDB, sin cargarlo entero, y
+  exporta resumen, perfil horario y detalle. Un detalle grande va a CSV.
+- **Produce:** `Retiros_<fecha>_<hora>.xlsx` en la carpeta que se elija.
+- **Depende de:** `__comun__/config.py`; guarda en `"Exporta_Retiros"`.
+
+## `Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py`
 
 - **Qué hace:** baja el zip de una rama de GitHub, lo compara con la carpeta
   local y copia encima lo que se deje marcado. Copia de la herramienta del mismo

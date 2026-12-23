@@ -47,8 +47,8 @@ Almacenamiento incremental
 Al abrir la ventana NO se lee ningun archivo: solo se listan carpetas y se
 compara la fecha de modificacion. El contenido se lee unicamente al consolidar.
 
-Ubicacion: este .py va en ``Herramientas/``, carpeta hermana de la carpeta
-del Revisor.
+Ubicacion: este .py va en ``Herramientas/``, adentro de la carpeta del
+Revisor.
 
 Requiere: pandas, pyarrow, duckdb, xlsxwriter, openpyxl
 Opcional (muy recomendado): python-calamine  -> lectura varias veces mas rapida
@@ -175,26 +175,14 @@ def _morir(titulo, mensaje):
     raise SystemExit(1)
 
 
-def _hallar_revisor(raiz):
-    """Carpeta hermana que contiene Revisor_Reliquidacion.py."""
-    preferida = raiz / "Revisor_Relq"
-    if (preferida / "Revisor_Reliquidacion.py").is_file():
-        return preferida
-    for carpeta in sorted(p for p in raiz.iterdir() if p.is_dir()):
-        if (carpeta / "Revisor_Reliquidacion.py").is_file():
-            return carpeta
-    return None
-
-
-DIR_REVISOR = _hallar_revisor(BASE.parent)
-if DIR_REVISOR is None:
+DIR_REVISOR = BASE.parent
+if not (DIR_REVISOR / "Revisor_Reliquidacion.py").is_file():
     _morir(
         "No se encontro la carpeta del Revisor",
-        "Este comparador tiene que estar en una carpeta hermana de la del\n"
-        "Revisor (la que contiene Revisor_Reliquidacion.py).\n\n"
-        f"Se busco en: {BASE.parent}",
+        "Este comparador tiene que estar en Herramientas/, adentro de la\n"
+        "carpeta que contiene Revisor_Reliquidacion.py.\n\n"
+        f"Se busco en: {DIR_REVISOR}",
     )
-assert DIR_REVISOR is not None
 
 # __comun__/ vive adentro de la carpeta del Revisor.
 sys.path.insert(0, str(DIR_REVISOR))
