@@ -2088,6 +2088,7 @@ class Revisor:
     def __init__(self, root):
         self.root = root
         self.cfg = leer_config()
+        aviso_procesos = self._renombrar_procesos()
         self.rutas = {}          # id -> Path | None
         self.diarios = {}        # id -> {fecha: Path}
         self.detalle_diarios = {}  # id -> lista de strings con el detalle
@@ -2122,7 +2123,7 @@ class Revisor:
         self.var_releer = tk.BooleanVar(value=False)
         self.var_aamm_info = tk.StringVar(
             value="último mes visto" if self.cfg.get("ultimo_mes") else "se detecta al actualizar")
-        # El proceso del caso ABIERTO (Reliquidación Preliminar...). Un
+        # El proceso del caso ABIERTO (R01P, R01D...). Un
         # config de antes no lo tiene: se toma del nombre de la carpeta, y si
         # tampoco lo dice queda vacio (el estado sigue en la carpeta del mes).
         self.var_proceso = tk.StringVar(
@@ -2132,9 +2133,26 @@ class Revisor:
         self.bloqueo = None      # lo que dice CASO_BLOQUEADO.txt del caso abierto
 
         self._construir()
+        if aviso_procesos:
+            self.log(aviso_procesos)
         if self.var_base.get() and Path(self.var_base.get()).is_dir():
             self.root.after(200, self.actualizar)
         self.root.after(300, self._bombear_cola)
+
+    def _renombrar_procesos(self):
+        """Lo guardado como «Reliquidación Preliminar/Definitiva» pasa a R01P y
+        R01D. Devuelve el aviso para el log, que todavia no existe."""
+        try:
+            cambios = _balance.renombrar_procesos(
+                self.cfg, dir_config_mes, [ARCHIVO_ESTADO, ARCHIVO_CACHE])
+        except OSError as e:
+            return f"  ! No se pudo pasar lo guardado a R01P / R01D: {e}"
+        if not cambios:
+            return ""
+        self.cfg.update(cambios)
+        guardar_config(cambios)
+        return ("Los procesos ahora se llaman R01P y R01D: lo guardado como "
+                "Reliquidación Preliminar y Definitiva pasó a esos nombres.")
 
     # ------------------------------------------------------------------ UI --
     def _construir(self):
@@ -2218,7 +2236,7 @@ class Revisor:
 
         # --- el balance del caso: AÑO _ MES _ PROCESO
         # Igual al de la ventana del BESS (usuaria, 2026-11-24): tres casillas
-        # que se leen «2026_Enero_Reliquidación Definitiva», debajo el nombre y
+        # que se leen «2026_Enero_R01D», debajo el nombre y
         # la ruta del balance (clic abre la carpeta) y los botones. Elegir ahi
         # NO cambia el caso abierto: recien lo cambian «Ir a este balance» o
         # «Examinar». var_base / var_aamm / var_proceso son los del caso ABIERTO.
@@ -2402,7 +2420,7 @@ class Revisor:
         guion()
         self.cb_proceso = casilla(
             _balance.procesos_de(self.cfg) + [_balance.OPCION_AGREGAR_PROCESO],
-            self.var_sel_proceso, 26)
+            self.var_sel_proceso, 18)
 
         # Nombre del balance y su ruta (la ruta abre la carpeta).
         fila_ruta = tk.Frame(fp)
@@ -2510,7 +2528,7 @@ class Revisor:
             return
         from tkinter import simpledialog
         texto = simpledialog.askstring(
-            "Agregar proceso", "Nombre del proceso (por ejemplo Definitivo):",
+            "Agregar proceso", "Nombre del proceso (por ejemplo Definitivo o R02P):",
             parent=self.root)
         nuevo, lista = _balance.con_proceso_nuevo(self.cfg, texto)
         if not nuevo:

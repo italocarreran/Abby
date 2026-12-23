@@ -14,7 +14,8 @@ if str(RAIZ) not in sys.path:
 from __comun__ import balance as B
 from __comun__ import salidas as _sal
 
-RPRE, RDEF = "Reliquidación Preliminar", "Reliquidación Definitiva"
+RPRE, RDEF = "R01P", "R01D"
+VIEJO_PRE, VIEJO_DEF = "Reliquidación Preliminar", "Reliquidación Definitiva"
 
 
 class NombresTests(unittest.TestCase):
@@ -42,10 +43,11 @@ class NombresTests(unittest.TestCase):
 
     def test_procesos(self):
         self.assertEqual(B.procesos_de({}), [RPRE, RDEF])
-        cfg = {"procesos": ["R01P", "r01p", " mal   nombre_! ", ""]}
-        self.assertEqual(B.procesos_de(cfg), [RPRE, RDEF, "R01P", "mal nombre"])
+        cfg = {"procesos": ["R02P", "r02p", " mal   nombre_! ", ""]}
+        self.assertEqual(B.procesos_de(cfg), [RPRE, RDEF, "R02P", "mal nombre"])
         self.assertEqual(B.con_proceso_nuevo({}, " Definitivo "),
                          ("Definitivo", ["Definitivo"]))
+        self.assertEqual(B.con_proceso_nuevo(cfg, "r01d"), (RDEF, None))
         self.assertEqual(B.con_proceso_nuevo(cfg, "reliquidación definitiva"),
                          (RDEF, None))
         self.assertEqual(B.con_proceso_nuevo({}, "  "), ("", None))
@@ -57,16 +59,17 @@ class NombresTests(unittest.TestCase):
         self.assertEqual(B.procesos_de(cfg), [RPRE, RDEF, "Definitivo", "Preliminar"])
 
     def test_clave_con_espacios_ida_y_vuelta(self):
-        clave = B.clave_balance("2601", RDEF)
-        self.assertEqual(B.partir_clave(clave), ("2601", RDEF))
-        self.assertEqual(B.limpiar_proceso(RDEF), RDEF)
+        clave = B.clave_balance("2601", "Definitivo 2")
+        self.assertEqual(B.partir_clave(clave), ("2601", "Definitivo 2"))
+        self.assertEqual(B.limpiar_proceso("Definitivo 2"), "Definitivo 2")
 
     def test_proceso_en_el_nombre(self):
         self.assertEqual(
-            B.proceso_en_el_nombre("T:/2601 reliquidacion_definitiva/02 CASO"), RDEF)
+            B.proceso_en_el_nombre("T:/2601_r01d/02 CASO"), RDEF)
         self.assertEqual(B.proceso_en_el_nombre("T:/2601/02 CASO RELIQUIDACION"), "")
         self.assertEqual(
-            B.proceso_en_el_nombre(f"T:/{RPRE}", [RPRE, RDEF, "Preliminar"]), RPRE)
+            B.proceso_en_el_nombre("T:/Definitivo 2", ["Definitivo", "Definitivo 2"]),
+            "Definitivo 2")
         self.assertEqual(B.proceso_en_el_nombre(f"T:/{RPRE} y {RDEF}"), "")
 
 
@@ -158,6 +161,50 @@ class EstadoPorBalanceTests(unittest.TestCase):
         self.assertEqual((destino / "b.json").read_text(encoding="utf-8"), "nuevo")
         self.assertTrue((mes / "a.json").exists())        # no se movio
         self.assertEqual(B.heredar_estado(self.dir_mes, "2601_X", "", ["a.json"]), [])
+
+
+class RenombrarProcesosTests(unittest.TestCase):
+    """Lo guardado con los nombres largos pasa a R01P / R01D sin perderse."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.raiz = Path(self.tmp.name)
+        self.dir_mes = lambda aamm, crear=False: _sal.carpeta_mes(self.raiz, aamm, crear=crear)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _estado(self, clave, texto=None):
+        ruta = B.dir_balance(self.dir_mes, clave, crear=texto is not None) / "a.json"
+        if texto is not None:
+            ruta.write_text(texto, encoding="utf-8")
+        return ruta.read_text(encoding="utf-8") if ruta.exists() else None
+
+    def test_pasa_carpetas_abierto_lista_y_estado(self):
+        self._estado(f"2601_{VIEJO_DEF}", "def")
+        self._estado(f"2512_{VIEJO_PRE}", "pre")
+        cfg = {"proceso": VIEJO_PRE, "ultimo_mes": "2512",
+               "procesos": ["Definitivo", VIEJO_DEF],
+               "carpetas_por_balance": {f"2601_{VIEJO_DEF}": "X", "2601_Definitivo": "Y"}}
+        cambios = B.renombrar_procesos(cfg, self.dir_mes, ["a.json"])
+        self.assertEqual(cambios, {
+            "proceso": RPRE, "procesos": ["Definitivo"],
+            "carpetas_por_balance": {"2601_R01D": "X", "2601_Definitivo": "Y"}})
+        self.assertEqual(self._estado("2601_R01D"), "def")
+        self.assertEqual(self._estado("2512_R01P"), "pre")
+        self.assertEqual(self._estado(f"2601_{VIEJO_DEF}"), "def")   # no se borra
+        cfg.update(cambios)
+        self.assertEqual(B.procesos_de(cfg), [RPRE, RDEF, "Definitivo"])
+        self.assertEqual(B.renombrar_procesos(cfg, self.dir_mes, ["a.json"]), {})
+
+    def test_con_los_dos_nombres_no_pisa(self):
+        cfg = {"proceso": VIEJO_DEF, "ultimo_mes": "2601",
+               "carpetas_por_balance": {f"2601_{VIEJO_DEF}": "X", "2601_R01D": "Y"}}
+        self.assertEqual(B.renombrar_procesos(cfg, self.dir_mes, ["a.json"]), {})
+
+    def test_sin_nada_guardado(self):
+        self.assertEqual(B.renombrar_procesos({}, self.dir_mes, ["a.json"]), {})
+        self.assertEqual(list(self.raiz.iterdir()), [])
 
 
 class BloqueoTests(unittest.TestCase):

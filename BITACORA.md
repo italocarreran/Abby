@@ -70,6 +70,20 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-23 — Claude — Procesos R01P y R01D
+
+Italo pidió que el selector de los dos Revisores diga R01P y R01D en vez de
+Reliquidación Preliminar y Definitiva, y «Agregar más» para el resto
+(Definitivo, R02P...).
+
+- Lo ya guardado no se pierde: al abrir, `renombrar_procesos` pasa la carpeta de
+  cada balance y copia su estado. La carpeta vieja de `__config__/` queda.
+- Para saber el proceso por el nombre de la carpeta ahora se busca «R01P» o
+  «R01D». Si no lo dice, pregunta, como antes.
+- **Pendiente:** probarlo en Windows.
+
+---
+
 ## 2026-12-23 — Claude — `__Horario__/` y `__15min__/`
 
 Italo pidió que las carpetas a las que no entra se distingan de las que sí

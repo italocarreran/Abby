@@ -898,13 +898,14 @@ Vive en `Revisor_Relq/__comun__/`; acá se lo nombra sin la carpeta.
   ventana vive en `Revisor._armar_balance` y sus métodos, que están en los
   dos Revisores; un arreglo ahí va en ambos. El aviso de cambio de hora es
   solo del de 15 min.
-- **Procesos:** `PROCESOS_FIJOS` = Reliquidación Preliminar y Reliquidación
-  Definitiva. **Para sumar «Definitivo» para todos se agrega ahí.** Cada
-  usuario suma los suyos con «+ Agregar otro...» (clave `procesos`), y los que
+- **Procesos:** `PROCESOS_FIJOS` = R01P y R01D. **Para sumar uno para todos se
+  agrega ahí.** Se llamaban Reliquidación Preliminar y Definitiva: al abrir el
+  Revisor, `renombrar_procesos` pasa lo guardado a los nombres nuevos. Cada
+  usuario suma los suyos con «+ Agregar más...» (clave `procesos`), y los que
   ya tienen un balance guardado se siguen mostrando (el «Preliminar» y el
   «Definitivo» que fueron fijos en el de 15 min). El abierto va en `proceso`.
 - **Una carpeta por balance:** `carpetas_por_balance`
-  (`{"2601_Reliquidación Definitiva": ruta}`), en el nivel de arriba para el
+  (`{"2601_R01D": ruta}`), en el nivel de arriba para el
   horario y en `modo_15min` para el de 15. `carpetas_por_mes` y `ultimo_mes`
   se siguen escribiendo. Una carpeta anotada solo por mes se ofrece como
   «guardada sin proceso» (`carpeta_sin_proceso`) y «Ir a este balance»

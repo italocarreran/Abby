@@ -26,7 +26,7 @@ Convenciones de esta página:
 ## Índice
 
 - [`Revisor_Relq/__comun__/archivos.py`](#revisor_relq__comun__archivospy) — 39 líneas — Reglas compartidas para descartar temporales y copias de Windows.
-- [`Revisor_Relq/__comun__/balance.py`](#revisor_relq__comun__balancepy) — 341 líneas — El balance del caso: AÑO_MES_PROCESO.
+- [`Revisor_Relq/__comun__/balance.py`](#revisor_relq__comun__balancepy) — 391 líneas — El balance del caso: AÑO_MES_PROCESO.
 - [`Revisor_Relq/__comun__/comparadores.py`](#revisor_relq__comun__comparadorespy) — 358 líneas — Infraestructura compartida por los dos comparadores.
 - [`Revisor_Relq/__comun__/config.py`](#revisor_relq__comun__configpy) — 136 líneas — Lectura y escritura del config.json, indexado por <equipo>_<usuario>.
 - [`Revisor_Relq/__comun__/csv_columnas.py`](#revisor_relq__comun__csv_columnaspy) — 104 líneas — Lectura de un .csv por letra de columna y fila, como si fuera una hoja.
@@ -40,8 +40,8 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Consolidado_tabulado.py`](#revisor_relqherramientasconsolidado_tabuladopy) — 744 líneas
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
-- [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4070 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3852 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3870 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 609 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -121,14 +121,14 @@ Devuelve la entrada más reciente o ``None`` sin volver a recorrer carpetas.
 > Lo usan los dos Revisores (el horario y el de 15 minutos) para el recuadro
 > «Balance del caso», que es el de la ventana del BESS
 > (``Balance_SSCC/Balance_BESS.py``): tres casillas que se leen
-> «2026_Enero_Reliquidación Definitiva», la ruta del balance al lado y los
+> «2026_Enero_R01D», la ruta del balance al lado y los
 > botones «Ir a este balance», «Examinar» y «Bloquear caso».
 >
 > Lo que cambia por dentro:
 >
 > * **Los procesos** son los de ``PROCESOS_FIJOS``. Para sumar uno para todos
->   (por ejemplo «Definitivo») basta con agregarlo ahi; cada usuario puede
->   sumar los suyos con «+ Agregar otro...».
+>   basta con agregarlo ahi; cada usuario puede sumar los suyos (Definitivo,
+>   R02P...) con «+ Agregar más...».
 > * **Una carpeta por balance**, no por mes: la reliquidacion preliminar y la
 >   definitiva del mismo mes son dos casos. Se recuerdan en
 >
@@ -142,8 +142,9 @@ Devuelve la entrada más reciente o ``None`` sin volver a recorrer carpetas.
 |---|---|---|
 | `ANO_INICIAL` | `2025` |  |
 | `MESES` | `tupla de 12 elementos: 'Enero', 'Febrero', 'Marzo', …` |  |
-| `PROCESOS_FIJOS` | `('Reliquidación Preliminar', 'Reliquidación Definitiva')` | Los que estan siempre, en los dos Revisores (Italo, 2026-12-23). |
-| `OPCION_AGREGAR_PROCESO` | `'+ Agregar otro...'` |  |
+| `PROCESOS_FIJOS` | `('R01P', 'R01D')` | Los que estan siempre, en los dos Revisores (Italo, 2026-12-23). |
+| `PROCESOS_RENOMBRADOS` | `{'Reliquidación Preliminar': 'R01P', 'Reliquidación Definitiva': 'R01D'}` |  |
+| `OPCION_AGREGAR_PROCESO` | `'+ Agregar más...'` |  |
 | `CLAVE_PROCESOS` | `'procesos'` |  |
 | `CLAVE_CARPETAS` | `'carpetas_por_balance'` |  |
 | `ARCHIVO_BLOQUEO` | `'CASO_BLOQUEADO.txt'` |  |
@@ -248,6 +249,15 @@ Solo la primera vez: con el balance ya anotado no se hereda, porque si no
 Copia a la carpeta del balance 'clave' los archivos de estado de
 'origen' (ver origen_del_estado) que todavia no tenga. No borra ni mueve
 nada. Devuelve los nombres copiados.
+
+#### `def renombrar_procesos(cfg, dir_config_mes, archivos)`
+
+Pasa lo guardado con los nombres de antes (PROCESOS_RENOMBRADOS) a los
+de ahora. Devuelve las claves de cfg que cambian, para guardarlas; {} si no
+hay nada que pasar. El estado se copia: la carpeta de antes queda.
+
+Si el balance ya tiene carpeta con los dos nombres no se elige por el
+usuario: el de antes queda en la lista, tal cual.
 
 #### `def ruta_bloqueo(carpeta_base)`
 
