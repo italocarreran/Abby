@@ -48,6 +48,10 @@ Los JSON mensuales, estado, rutas, parquet y vistas también viven bajo
 guarda ningún JSON ni dato intermedio en `00_Salidas/`: esa carpeta es solo para
 resultados. Un script movido tiene que seguir resolviendo la raíz compartida.
 
+**Carpeta de programas nueva:** sumarla a `CARPETAS_ALCANCE` de
+`Herramientas/Actualizar_desde_GitHub.py`, o el usuario no la recibe al
+actualizar. Lo cubre `Herramientas/test_actualizar_github.py`.
+
 **No abrir los archivos vecinos "para tener contexto".** Si de verdad hace falta uno
 más, pedirlo explícitamente y decir por qué. Leer de más es exactamente el problema
 que este repositorio resuelve.

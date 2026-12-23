@@ -70,6 +70,20 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-23 — Claude — Actualizador desde GitHub
+
+El usuario pidió el mismo actualizador de `Balance_SSCC`, apuntando a este
+repositorio y trayendo solo lo que sirve para correr, con opción de elegir.
+
+- Nuevo `Herramientas/Actualizar_desde_GitHub.py` y su prueba. La ventana y el
+  flujo son los de `Balance_SSCC`; cambian el repositorio, el alcance y que
+  `__config__` es siempre el de esta carpeta (allá se busca hacia arriba).
+- `Herramientas/` entra a `generar_interfaces.py`.
+- **Pendiente:** que el usuario revise la lista de lo que viaja, y probarlo en
+  su PC con Windows.
+
+---
+
 ## 2026-11-24 — Claude — 15 min: recuadro «Balance del caso» como el del BESS
 
 La usuaria pidió que el principio de la ventana del Revisor 15 min (donde se

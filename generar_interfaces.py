@@ -37,7 +37,8 @@ from pathlib import Path
 # Carpetas que se recorren, en este orden. Las que no existan se saltan, y un
 # archivo ya visto no se repite: "scripts/comun" va primero solo para que el
 # modulo compartido quede arriba en el indice.
-CARPETAS = ["__comun__", "Revisor_Relq", "Revisor_Relq_15min", "Comparadores"]
+CARPETAS = ["__comun__", "Revisor_Relq", "Revisor_Relq_15min", "Comparadores",
+            "Herramientas"]
 
 # Las dos versiones del Revisor (horaria y 15 minutos) viven lado a lado y
 # comparten __comun__/ y Comparadores/. Que una constante este en las dos es
