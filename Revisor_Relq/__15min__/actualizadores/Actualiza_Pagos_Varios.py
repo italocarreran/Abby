@@ -43,9 +43,11 @@
 #  * Se descartan las filas con pago 0 o vacio y las sin central (o central 0),
 #    igual que hacia el Access.
 #  * Orden: Subastas, CRA, CO_ERNC, REA; dentro de cada una, el de la planilla.
-#  * CSV con coma, punto decimal, UTF-8 sin BOM y fin de linea CRLF, como el de
-#    referencia. Se escribe en un .tmp y se reemplaza: si algo falla, el archivo
+#  * CSV con coma, punto decimal, UTF-8 CON BOM (sin el, Excel muestra
+#    "CABAÃ‘A" en vez de "CABAÑA") y fin de linea CRLF. Se escribe en un .tmp y se reemplaza: si algo falla, el archivo
 #    anterior queda como estaba.
+#  * Si una central ya viene mal en la planilla ("CABAÃ‘A"), en el CSV se
+#    escribe bien ("CABAÑA") y se avisa. La planilla no se toca.
 #  * Solo LEE las planillas: se abren como ZIP, sin Excel. Si eso falla (no es
 #    OOXML, por ejemplo) se cae a xlwings, en solo lectura.
 #
@@ -109,6 +111,7 @@ CARPETA_P9 = "04 Planilla 9"
 ENCABEZADO_CSV = ["Fecha_Hora", "CONFIGURACION", "Central", "Pago",
                   "Tipo_pago", "Bloque_15min"]
 FORMATO_FECHA = "%d/%m/%Y %H:%M"
+ENCODING_CSV = "utf-8-sig"          # con BOM: Excel lo abre bien (Ñ, tildes)
 BLOQUES_POR_DIA = 96
 EPS_CERO = 1e-12
 FILAS_BUSCAR_ENCABEZADO = 20
@@ -330,6 +333,17 @@ def fecha_de_bloque(bloque, anio, mes):
     b = int(bloque) - 1
     dia, resto = divmod(b, BLOQUES_POR_DIA)
     return datetime(anio, mes, dia + 1) + timedelta(minutes=15 * resto)
+
+
+def reparar_texto(v):
+    """Repara un UTF-8 que se leyo como Windows-1252: 'CABAÃ‘A' -> 'CABAÑA'.
+    Un texto que ya esta bien vuelve igual."""
+    if "Ã" in v or "Â" in v:
+        try:
+            return v.encode("cp1252").decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            return v
+    return v
 
 
 def fmt_pago(v):
@@ -664,6 +678,17 @@ def generar(rutas, aamm, salida, log, progreso=lambda *a: None):
         filas += f
         avisos += av
 
+    reparados = {}
+    for r in filas:
+        bueno = reparar_texto(r[2])
+        if bueno != r[2]:
+            reparados[r[2]] = bueno
+            r[2] = bueno
+    for malo, bueno in reparados.items():
+        av = f"Central mal escrita en la planilla: «{malo}»; en el CSV va «{bueno}»"
+        avisos.append(av)
+        log(f"    OJO: {av}")
+
     if not filas:
         raise RuntimeError("Ninguna fuente trajo filas con pago: no se escribe nada.")
 
@@ -680,7 +705,7 @@ def generar(rutas, aamm, salida, log, progreso=lambda *a: None):
         w.writerow([r[0], r[1], r[2], fmt_pago(r[3]), r[4], r[5]])
     salida = Path(salida)
     tmp = salida.with_suffix(salida.suffix + ".tmp")
-    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+    with open(tmp, "w", encoding=ENCODING_CSV, newline="") as fh:
         fh.write(buf.getvalue())
     try:
         os.replace(tmp, salida)
