@@ -27,7 +27,7 @@ Convenciones de esta página:
 
 - [`Revisor_Relq/__comun__/archivos.py`](#revisor_relq__comun__archivospy) — 39 líneas — Reglas compartidas para descartar temporales y copias de Windows.
 - [`Revisor_Relq/__comun__/balance.py`](#revisor_relq__comun__balancepy) — 341 líneas — El balance del caso: AÑO_MES_PROCESO.
-- [`Revisor_Relq/__comun__/comparadores.py`](#revisor_relq__comun__comparadorespy) — 370 líneas — Infraestructura compartida por los dos comparadores.
+- [`Revisor_Relq/__comun__/comparadores.py`](#revisor_relq__comun__comparadorespy) — 358 líneas — Infraestructura compartida por los dos comparadores.
 - [`Revisor_Relq/__comun__/config.py`](#revisor_relq__comun__configpy) — 136 líneas — Lectura y escritura del config.json, indexado por <equipo>_<usuario>.
 - [`Revisor_Relq/__comun__/csv_columnas.py`](#revisor_relq__comun__csv_columnaspy) — 104 líneas — Lectura de un .csv por letra de columna y fila, como si fuera una hoja.
 - [`Revisor_Relq/__comun__/excel_xml.py`](#revisor_relq__comun__excel_xmlpy) — 194 líneas — Lectura rápida de columnas OOXML sin abrir Excel.
@@ -50,6 +50,12 @@ Convenciones de esta página:
 - [`Revisor_Relq/15min/revisor/lanzamiento.py`](#revisor_relq15minrevisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/15min/revisor/lectores.py`](#revisor_relq15minrevisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
 - [`Revisor_Relq/15min/revisor/verificaciones.py`](#revisor_relq15minrevisorverificacionespy) — 1548 líneas — Motor de las comprobaciones V4…V17 del Revisor.
+- [`Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py`](#revisor_relqherramientasactualizar_desde_githubpy) — 514 líneas — Actualizar_desde_GitHub.py
+- [`Revisor_Relq/Herramientas/Comparador_Etapas.py`](#revisor_relqherramientascomparador_etapaspy) — 2473 líneas — Comparador_Etapas.py
+- [`Revisor_Relq/Herramientas/Comparador_Tabulado.py`](#revisor_relqherramientascomparador_tabuladopy) — 1767 líneas — Comparador_Tabulado.py
+- [`Revisor_Relq/Herramientas/Consolidado_tabulado.py`](#revisor_relqherramientasconsolidado_tabuladopy) — 723 líneas
+- [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 514 líneas — Exporta_Retiros.py
+- [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 221 líneas
 - [`Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relqhorarioreemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`](#revisor_relqhorarioactualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
 - [`Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`](#revisor_relqhorarioactualizadoresactualiza_cuadro0py) — 1002 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
@@ -66,9 +72,6 @@ Convenciones de esta página:
 - [`Revisor_Relq/Horario/revisor/verificaciones.py`](#revisor_relqhorariorevisorverificacionespy) — 1663 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4070 líneas — Revisor de entregables - CASO RELIQUIDACION
 - [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3852 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
-- [`Herramientas/Actualizar_desde_GitHub.py`](#herramientasactualizar_desde_githubpy) — 507 líneas — Actualizar_desde_GitHub.py
-- [`Herramientas/Comparador_Etapas.py`](#herramientascomparador_etapaspy) — 2485 líneas — Comparador_Etapas.py
-- [`Herramientas/Comparador_Tabulado.py`](#herramientascomparador_tabuladopy) — 1779 líneas — Comparador_Tabulado.py
 
 
 ---
@@ -321,10 +324,6 @@ Cola de mensajes cuyo ``bombear`` se ejecuta siempre en el hilo de Tk.
 - `def bombear(self)` — Aplica mensajes pendientes y vuelve a programarse con ``after``.
 
 ### Funciones
-
-#### `def hallar_revisor(raiz)`
-
-Encuentra la carpeta hermana por su entry point, no por su nombre.
 
 #### `def abrir_en_explorador(ruta, es_archivo=True)`
 
@@ -2295,6 +2294,877 @@ Inyecta el espacio histórico del Revisor sin importar su ventana.
 #### `def comprobar(self, c, valores, L)`
 
 Corre una comprobacion y devuelve un dict con su resultado.
+
+
+---
+
+## `Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py`
+
+> Actualizar_desde_GitHub.py
+>
+> Trae los cambios del repositorio de GitHub (Abby) a esta carpeta, sin Git y
+> sin copiar a mano desde el zip. Es la misma herramienta de Balance_SSCC,
+> apuntando a este repositorio.
+>
+>     python Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py
+>
+> Actualiza la carpeta que tiene adentro a Revisor_Relq/, y solo lo que hace
+> falta para correr: lo que esta en Revisor_Relq/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
+> (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
+>
+> 1. Se elige la rama en la lista desplegable (se carga sola al abrir; por
+>    defecto "main"; las "claude/..." son las de trabajo). Al elegir la rama se
+>    revisa sola; al abrir no se revisa nada hasta elegirla o apretar
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `io`, `json`, `pathlib`, `queue`, `ssl`, `threading`, `time`, `tkinter`, `urllib`, `zipfile`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DUENO` | `'italocarreran'` |  |
+| `REPO` | `'Abby'` |  |
+| `RAMA_POR_DEFECTO` | `'main'` |  |
+| `AQUI` | `carpeta_proyecto(Path(__file__).resolve().parent)` |  |
+| `CARPETAS_ALCANCE` | `('Revisor_Relq',)` | Lo que se actualiza: las carpetas de los programas. |
+| `EXTENSIONES_FUERA` | `('.md',)` | Lo que viene en esas carpetas y no hace falta para correr. |
+| `PREFIJOS_FUERA` | `('test_',)` |  |
+| `CARPETAS_PROTEGIDAS` | `{'__config__', '00_salidas', '__pycache__', '.git', '.vscode', '.venv', 'venv'}` | Lo que nunca se escribe aunque viniera en el zip: configuracion, resultados y carpetas de herramientas. |
+
+### Clases
+
+#### `class Ventana`
+
+- `def __init__(self, raiz)`
+- `def cargar_ramas(self)` — La lista desplegable de ramas, cargada en segundo plano al abrir.
+- `def revisar(self)`
+- `def alternar(self, ruta)`
+- `def actualizar(self)`
+
+### Funciones
+
+#### `def carpeta_proyecto(esta)`
+
+La que tiene adentro a Revisor_Relq/, segun donde este este archivo:
+en Revisor_Relq/Herramientas/, en la Herramientas/ de antes (al lado) o
+suelto.
+
+#### `def carpeta_config()`
+
+El __config__ de este proyecto, con la misma regla de
+__comun__/config.py: el de adentro de Revisor_Relq/, o el de antes, al
+lado, si todavia no se movio.
+
+#### `def ruta_ajustes()`
+
+#### `def leer_ajustes()`
+
+#### `def guardar_ajustes(datos)`
+
+#### `def listar_ramas()`
+
+Las ramas del repo, con main primero.
+
+#### `def bajar_zip(rama)`
+
+#### `def archivos_del_zip(contenido)`
+
+{ruta relativa con '/': bytes}, sin la carpeta raiz del zip.
+
+#### `def en_alcance(relativa)`
+
+Lo necesario para correr: las carpetas de los programas, sin notas ni pruebas.
+
+#### `def comparar(remotos, aqui=None)`
+
+{ruta: "Nuevo" | "Modificado"} de lo que cambio, dentro del alcance.
+
+#### `def aplicar(remotos, rutas, aqui=None)`
+
+Escribe las rutas encima de lo que hay (sin respaldo).
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Herramientas/Comparador_Etapas.py`
+
+> Comparador_Etapas.py
+>
+> Consolida los sobrecostos horarios de los .mdb de las tres etapas del proceso
+> (Definitivo, Reliquidacion Preliminar, Reliquidacion Definitiva) para los 12
+> meses de un anio, y exporta un Excel de comparacion con el detalle horario por
+> central (una hoja por mes).
+>
+> Por cada mes y etapa hay DOS Access:
+>     slot "sscc" -> 03b ENTRADA_SOB_SSCC_AAMM_*.mdb   (tipos SCCF, CO, CCA)
+>     slot "sob"  -> 03b ENTRADA_SOB_AAMM_*.mdb        (tipos SCMT, SCPC)
+>
+> De cada .mdb se leen:
+>     - tabla Sobrecostos  (Clave Anio_Mes, Tipo_sobrecosto, Central, Hora Mensual, Sobrecosto)
+>     - tabla Central_Empresa_Actualizada, y si no existe, Central_Empresa
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `faulthandler`, `importlib`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`, `warnings`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `REQUISITOS` | `['pyodbc', 'pandas', 'pyarrow', 'duckdb', 'xlsxwriter', 'openpyxl']` | Dependencias externas Se comprueban antes de importarlas: si falta alguna se avisa en una ventana y se sale, en vez de reventar con un ModuleNotFoundError pelado. |
+| `FALTAN` | `[n for n in REQUISITOS if _falta(n)]` |  |
+| **— Constantes —** | | |
+| `APP_TITULO` | `'Comparador de etapas — Def / Rpre / Rdef'` |  |
+| `BASE` | `Path(__file__).resolve().parent` |  |
+| `DIR_REVISOR` | `BASE.parent` |  |
+| `CONFIG_RAIZ` | `_cfg.carpeta_config()` |  |
+| `CONFIG_PATH` | `CONFIG_RAIZ / 'config.json'` |  |
+| `SALIDAS` | `_sal.raiz_salidas()` |  |
+| `LOG_ARCHIVO` | `CONFIG_RAIZ / '_comparador_etapas.log'` | Registro a archivo: lo que la ventana muestra, mas cualquier caida El log de la ventana muere con la ventana. |
+| `TOPE_LOG` | `2 * 1024 * 1024` |  |
+| `CLAVE_JSON_PROPIA` | `'comparador_etapas'` | Clave nueva y propia dentro del JSON de traspaso del revisor. |
+| `NOMBRE_JSON_MES` | `'_traspaso_actualizador.json'` |  |
+| `ETAPAS` | `['def', 'rpre', 'rdef']` |  |
+| `ETIQUETA` | `{'def': 'Def', 'rpre': 'Rpre', 'rdef': 'Rdef'}` |  |
+| `SLOTS` | `['sscc', 'sob']` |  |
+| `ETIQUETA_SLOT` | `{'sscc': 'SOB_SSCC', 'sob': 'SOB'}` |  |
+| `PAT_SSCC` | `re.compile('ENTRADA[\\s_]*SOB[\\s_]*SSCC', re.IGNORECASE)` | Patrones de nombre de archivo Sin anclar al inicio: en el Definitivo los archivos NO empiezan con "03b", asi que lo que identifica a cada uno es el trozo ENTRADA_SOB(_SSCC), donde sea que aparezca en… |
+| `PAT_SOB` | `re.compile('ENTRADA[\\s_]*SOB(?![\\s_]*SSCC)', re.IGNORECASE)` |  |
+| `PAT_COPIA` | `_archivos.PATRON_COPIA` |  |
+| `PAT_REMUN` | `re.compile('^4[\\s_]*REMUNERACI[OÓ]N[\\s_]*SC[\\s_]*CO', re.IGNORECASE)` | Maestro del propietario vigente: T:\Facturacion\<AAAA>\<MM Mes>\{02 Definitivo\|01 Preliminar}\SSCC\ 4_REMUNERACION_SC_CO_AAMM_*.xlsx\|xlsm -> hoja "Configuracion Empresa", A y B |
+| `PAT_ANIO_DIR` | `re.compile('^(20\\d{2})$')` |  |
+| `PAT_MES_DIR` | `re.compile('^(\\d{1,2})\\b')` |  |
+| `RAMAS_FACT` | `['02 Definitivo', '01 Preliminar']` |  |
+| `HOJA_CONFIG_EMPRESA` | `'Configuracion Empresa'` |  |
+| `COLORES` | `dict de 6 claves: 'enlace', 'rojo', 'amarillo', …` | Los colores historicos, fijos. |
+| `MAPA_SOB` | `dict de 7 claves: 'claveaniomes', 'claveanomes', 'clavea_omes', …` | Nombres de columna que se buscan en la tabla Sobrecostos (normalizados) |
+| `MAPA_CEN` | `{'central': 'central', 'empresa': 'empresa'}` |  |
+| `_CACHE_DIRECTORIOS` | `_comp.CacheDirectorios()` | Acceso a disco con cache (clave para que esto no tarde minutos en el NAS) En una carpeta de red cada consulta es un viaje por la red. |
+| `_CACHE_DIR` | `_CACHE_DIRECTORIOS.datos` |  |
+| `TRAMOS_DEF` | `lista de 3 elementos: ('Sobrecostos', ('Sobrecosto',)), ('02 Definitivo', ('Definitivo',)), ('Auxiliares', ('Auxiliar', 'Auxiliares Definitivo')), …` | Tramos de <CMgReales>\AAMM\Sobrecostos\02 Definitivo\Auxiliares. |
+| `SUB_POR_SLOT` | `dict de 2 claves: 'sscc', 'sob', …` | Subcarpetas del arbol de reliquidacion donde vive cada .mdb |
+| `COLUMNAS_VISTA` | `lista de 23 elementos: 'aamm', 'central', 'empresa', …` | Si se agrega una columna a la vista, las vistas ya escritas en disco quedan viejas. |
+| `COLUMNAS_EXCEL` | `lista de 21 elementos: ('central', 'Central'), ('empresa', 'Empresa'), ('tipo', 'Tipo'), …` |  |
+| `COL_DELTAS` | `(7, 8, 9)` |  |
+| `COL_NUM` | `(4, 5, 6, 7, 8, 9)` |  |
+| `COL_HORA` | `3` |  |
+| `LIMITE_FILAS_HOJA` | `1048000` |  |
+| `FAMILIAS` | `[('SSCC', ['CCA', 'CO', 'SCCF']), ('Energia', ['SCMT', 'SCPC'])]` | Tipos de sobrecosto de cada familia, en el orden en que se muestran |
+| `HOJAS_PROPIAS_FIJAS` | `['RESUMEN SSCC', 'RESUMEN ENERGIA', 'PROPIETARIOS']` | Hojas que genera este programa. |
+| `CAB_RESUMEN` | `['', 'Def', 'Rpre', 'Rdef', 'Rpre - Def', 'Rdef - Rpre', 'Rdef - Def']` |  |
+| `CAB_PROP` | `lista de 10 elementos: 'Mes', 'Central', 'Emp Def', …` |  |
+| `SQL_PROP` | `"\n SELECT DISTINCT central, emp_def, emp_rpre, emp_rdef, empresa_actual,\n empresa_cambi…` |  |
+
+### Clases
+
+#### `class _Perezoso`
+
+Carga un modulo la PRIMERA vez que se usa, no al arrancar.
+
+pandas, pyarrow y duckdb tardan varios segundos en importarse cuando el
+antivirus corporativo revisa cada archivo del paquete, y ese costo se
+pagaba antes de dibujar la ventana. Con esto la ventana aparece de
+inmediato y el costo se paga recien al consolidar, donde ademas se ve
+en la barra de progreso.
+
+Se comporta como el modulo: pd.DataFrame, duckdb.connect, etc.
+
+- `def __init__(self, nombre)`
+
+**— Ventana —**
+
+#### `class App`
+
+- `def __init__(self, root)`
+- `def log(self, msg)`
+- `def set_progreso(self, **kw)`
+- `def set_estado(self, txt)`
+- `def tick(self)`
+- `def botones(self, activos)`
+- `def lanzar(self, funcion, **kw)` — Corre en hilo aparte para que la ventana no se congele.
+- `def elegir_cmg(self)`
+- `def elegir_fact(self)`
+- `def actualizar_actual(self, forzar=False)`
+- `def pintar_actual(self)`
+- `def elegir_carpeta(self, aamm, etapa)` — Una sola carpeta y de ahi salen los dos .mdb.
+- `def elegir_mdb(self, aamm, etapa, slot)`
+- `def refrescar(self, solo=None)` — Busca los archivos en segundo plano, para no congelar la ventana.
+- `def construir_filas(self, meses)`
+- `def cambiar_inclusion(self, m)` — Marcar/desmarcar un mes para el consolidado anual.
+- `def alternar(self, m)`
+- `def refrescar_instantaneas(self, meses=None)` — Rehace lo que pintar() va a leer.
+- `def pintar(self)` — Solo mueve widgets: todo lo que sabe del disco sale de instant.
+- `def meses_visibles(self)`
+- `def confirmar_todo(self)`
+- `def consolidar(self, meses=None, forzar=False)`
+- `def rearmar_vista(self, meses=None)`
+- `def exportar(self)` — Excel por mes en 00_Salidas/AAAA/MM Mes + consolidado anual directo en AAAA.
+
+### Funciones
+
+#### `def cdir(anio)`
+
+#### `def dir_parquet(anio)`
+
+#### `def dir_sob_raiz(anio)`
+
+#### `def dir_cen_raiz(anio)`
+
+#### `def dir_vistas(anio)`
+
+#### `def dir_actual(anio)`
+
+#### `def actual_parquet(anio)`
+
+#### `def estado_path(anio)`
+
+#### `def rutas_path(anio)`
+
+#### `def abrir_log_archivo()`
+
+Abre el registro (append) y engancha faulthandler y los excepthook.
+
+#### `def escribir_log_archivo(msg)`
+
+#### `def leer_json(path, defecto=None)`
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def huella(ruta)`
+
+#### `def subcarpeta(padre, nombre_buscado)`
+
+#### `def buscar_mdb(carpeta, patron)`
+
+**— Resolucion de rutas de los .mdb —**
+
+#### `def ruta_json_mes(aamm)`
+
+#### `def rutas_desde_json_mes(aamm)`
+
+Lee el JSON de traspaso del mes. Devuelve (rdef, rpre) como dicts.
+
+#### `def guardar_rpre_en_json_mes(aamm, slot, ruta, log=print)`
+
+Agrega la ruta Rpre al JSON del mes bajo una clave propia.
+
+Solo agrega/actualiza `comparador_etapas`; nunca toca `rutas`, `planilla`
+ni ninguna otra clave, asi que los demas scripts siguen leyendo lo mismo.
+
+#### `def buscar_mdb_arbol(base, patron, profundidad=4)`
+
+Ultimo recurso: baja por el arbol buscando el .mdb que calce.
+
+Se limita la profundidad y se saltan las carpetas de detalles diarios, que
+son las caras en un disco de red.
+
+#### `def carpeta_definitivo(raiz_cmg, aamm)`
+
+Devuelve (carpeta_auxiliares | None, hasta_donde_se_llego).
+
+El segundo valor es para mostrarlo en la ventana: si la estructura cambio,
+conviene ver en que tramo se corto en lugar de un "sin ruta" pelado.
+
+#### `def mdb_presentes(base, tope=6, profundidad=3)`
+
+Nombres de los .mdb que hay bajo una carpeta, para poder diagnosticar.
+
+Cuando el patron no calza con nada, saber que archivos hay ahi es lo unico
+que permite entender por que.
+
+#### `def mdb_en_carpeta(carpeta, log=print)`
+
+Encuentra los dos .mdb a partir de UNA carpeta.
+
+Sirve igual para la carpeta `02 CASO RELIQUIDACION` (busca en
+`01 Sobrecostos` y `01.a Sobrecostos de Energia`) y para una carpeta
+`Auxiliares` donde los dos estan juntos. Si no los ve donde deberian,
+baja por el arbol como ultimo recurso.
+
+Devuelve ({slot: ruta}, diagnostico).
+
+#### `def resolver_rutas(aamm, raiz_cmg, rutas_manuales)`
+
+({etapa: {slot: ruta|None}}, {etapa: diagnostico}) para un mes.
+
+Prioridad, de menor a mayor: autodeteccion > JSON del mes >
+carpeta elegida a mano > archivo elegido a mano.
+
+**— Lectura de los .mdb —**
+
+#### `def driver_access()`
+
+#### `def conectar(ruta_mdb)`
+
+#### `def tablas(con)`
+
+#### `def mapear_columnas(cols, mapa)`
+
+{nombre_real: nombre_canonico} segun el mapa normalizado.
+
+#### `def leer_sobrecostos(ruta_mdb, aamm, log=print)`
+
+DataFrame con clave_aamm, tipo, central, hora_mes, sobrecosto.
+
+#### `def leer_centrales(ruta_mdb, log=print)`
+
+DataFrame con central, empresa, tabla_origen.
+
+Busca Central_Empresa_Actualizada; si no esta, Central_Empresa.
+
+#### `def carpetas_facturacion(raiz)`
+
+[(anio, mes_num, carpeta_mes)] de la mas nueva a la mas vieja.
+
+#### `def buscar_maestro_actual(raiz_fact, log=print)`
+
+El 4_REMUNERACION_SC_CO mas nuevo disponible.
+
+Recorre anio y mes de mas nuevo a mas viejo; dentro de cada mes prueba
+primero `02 Definitivo\SSCC` y despues `01 Preliminar\SSCC`. El primero
+que encuentre gana. Devuelve (ruta, etiqueta) o (None, None).
+
+#### `def buscar_archivo(carpeta, patron, extensiones)`
+
+Mas reciente que calce, descartando copias de Windows.
+
+#### `def leer_config_empresa(ruta, log=print)`
+
+Hoja 'Configuracion Empresa', columnas A y B, datos desde la fila 2.
+
+#### `def consolidar_actual(anio, raiz_fact, est, forzar=False, log=print)`
+
+Deja el propietario vigente en parquet. Idempotente por huella.
+
+#### `def cargar_estado(anio)`
+
+#### `def guardar_estado(anio, est)`
+
+#### `def estado_etapa(est, aamm, etapa, rutas)`
+
+'falta' | 'pendiente' | 'desactualizado' | 'ok'
+
+#### `def color_de(estado)`
+
+#### `def estado_mes(ests)`
+
+Resume las tres etapas ya calculadas. Antes las volvia a calcular:
+pintar() terminaba preguntando dos veces por cada .mdb de la red.
+
+#### `def instantanea_mes(est, aamm, rutas)`
+
+Todo lo que pintar() necesita saber del disco, resuelto de una vez.
+
+pintar() se llama en cada click —marcar un mes, terminar una etapa— y
+antes preguntaba al disco en cada vuelta: un is_file() por .mdb sobre la
+carpeta de red, y dos veces, porque estado_mes repetia la vuelta entera.
+Eran mas de cien viajes por repintado y en el NAS marcar una casilla
+tardaba lo mismo que la busqueda completa. Ahora el disco se lee aca,
+SIEMPRE desde el hilo de fondo, y la ventana pinta con lo que quedo
+guardado en memoria.
+
+**— Consolidacion -> parquet —**
+
+#### `def dir_sob(aamm, etapa)`
+
+#### `def dir_cen(aamm, etapa)`
+
+#### `def path_vista(aamm)`
+
+#### `def dir_resultados_anuales(anio)`
+
+00_Salidas/AAAA, directo bajo el anio: 00_Salidas solo tiene resultados,
+el estado y los datos intermedios del comparador viven en __config__.
+
+#### `def path_excel_mes(aamm)`
+
+El Excel propio del mes, en su carpeta 00_Salidas/AAAA/MM Mes.
+
+#### `def path_excel_anual(anio_aa)`
+
+El consolidado con todos los meses disponibles, directo bajo el anio.
+
+#### `def firma_vistas(meses)`
+
+#### `def consolidar_etapa(aamm, etapa, rutas, est, log=print)`
+
+Lee los 2 .mdb de una etapa y reescribe SOLO su particion.
+
+#### `def etapas_consolidadas(aamm)`
+
+#### `def construir_vista(aamm, log=print)`
+
+Pivotea las etapas del mes en una tabla ancha y la deja en cache.
+
+#### `def vista_completa(aamm)`
+
+True si la vista existe y trae todas las columnas que se esperan hoy.
+
+#### `def asegurar_vista(aamm, log=print)`
+
+Rearma la vista del mes si falta o si quedo con el formato viejo.
+
+#### `def es_hoja_propia(nombre, meses=None)`
+
+#### `def datos_resumen(con, pvs_por_mes, familia_tipos)`
+
+Bloques del resumen: por cada mes, una fila por tipo mas el total.
+
+Devuelve [(aamm, [(etiqueta, def, rpre, rdef, d1, d2, d3), ...]), ...]
+
+#### `def datos_hoja_mes(con, pvs, claves, filtro, orden=True)`
+
+Cursor con las filas del detalle de un mes.
+
+#### `def exportar_excel(destino, meses, solo_dif, tolerancia, log=print, preservar=True)`
+
+Escribe el libro de comparacion.
+
+Si el archivo ya existe y alguien agrego hojas propias, se conservan: se
+reescriben unicamente las hojas que genera este programa.
+
+#### `def hojas_ajenas(destino, log=print)`
+
+#### `def escribir_desde_cero(destino, vistas, solo_dif, tolerancia, log)`
+
+Camino rapido: el archivo no existe o no tiene hojas de nadie mas.
+
+#### `def escribir_preservando(destino, vistas, solo_dif, tolerancia, ajenas, log)`
+
+Reescribe solo las hojas propias, dejando intactas las de los demas.
+
+Es mas lento que escribir de cero porque hay que cargar el libro entero en
+memoria, pero es la unica forma de no borrar el trabajo de otra persona.
+
+#### `def respaldar(destino, anio, log=print)`
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Herramientas/Comparador_Tabulado.py`
+
+> Comparador_Tabulado.py
+>
+> Compara, por central y hora, el SOBRECOSTO junto con las tres variables que lo
+> explican -- Generacion, CV y CMg -- entre las tres etapas del proceso
+> (Definitivo, Reliquidacion preliminar, Reliquidacion definitiva), leyendo el
+> archivo "02 Consolidado_Tabulado" de cada etapa.
+>
+> Es un programa INDEPENDIENTE de Comparador_Etapas.py (el de los .mdb). Comparte
+> la misma carpeta base y el mismo estilo de ventana, pero su almacenamiento y
+> sus Excel son propios, asi que se pueden correr por separado sin pisarse.
+>
+> De la hoja "Sobrecostos" se leen las columnas A:E, G, I:J y W. La fila 2 es el
+> encabezado, los datos parten en la 3.
+>
+> Cada fila del Excel se identifica con FECHA, HORA DEL DIA y HORA MENSUAL. La
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `datetime`, `importlib`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `REQUISITOS` | `['pandas', 'pyarrow', 'duckdb', 'xlsxwriter', 'openpyxl']` | Dependencias externas Se comprueban antes de importarlas: si falta alguna se avisa en una ventana y se sale, en vez de reventar con un ModuleNotFoundError pelado. |
+| `FALTAN` | `[n for n in REQUISITOS if _falta(n)]` |  |
+| `TIENE_CALAMINE` | `not _falta('python_calamine')` | python_calamine es OPCIONAL: acelera varias veces la lectura de los .xlsm. |
+| **— Constantes —** | | |
+| `APP_TITULO` | `'Comparador de consolidados tabulados — Def / Rpre / Rdef'` |  |
+| `BASE` | `Path(__file__).resolve().parent` |  |
+| `DIR_REVISOR` | `BASE.parent` |  |
+| `CONFIG_RAIZ` | `_cfg.carpeta_config()` |  |
+| `CONFIG_PATH` | `CONFIG_RAIZ / 'config.json'` |  |
+| `SALIDAS` | `_sal.raiz_salidas()` |  |
+| `NOMBRE_JSON_MES` | `'_traspaso_actualizador.json'` |  |
+| `CLAVE_JSON_PROPIA` | `'comparador_etapas'` |  |
+| `ETAPAS` | `['def', 'rpre', 'rdef']` |  |
+| `ETIQUETA` | `{'def': 'Def', 'rpre': 'Rpre', 'rdef': 'Rdef'}` |  |
+| `SLOTS` | `['sscc', 'sob']` |  |
+| `ETIQUETA_SLOT` | `{'sscc': 'SOB_SSCC', 'sob': 'SOB'}` |  |
+| `PAT_SSCC` | `re.compile('ENTRADA[\\s_]*SOB[\\s_]*SSCC', re.IGNORECASE)` |  |
+| `PAT_SOB` | `re.compile('ENTRADA[\\s_]*SOB(?![\\s_]*SSCC)', re.IGNORECASE)` |  |
+| `PAT_COPIA` | `_archivos.PATRON_COPIA` |  |
+| `COLORES` | `dict de 6 claves: 'enlace', 'rojo', 'amarillo', …` | Los colores historicos, fijos. |
+| `LIMITE_FILAS_HOJA` | `1048000` |  |
+| **— lectura del Consolidado_Tabulado —** | | |
+| `NOMBRE_CARPETA_DETALLES` | `'Detalles diarios'` |  |
+| `EXT_CONSOL` | `('.xlsm', '.xlsx', '.xlsb')` |  |
+| `COLS_CONSOL` | `dict de 9 claves: 'A', 'B', 'C', …` | Columnas de la hoja "Sobrecostos", por letra. |
+| `FILA_ENCABEZADO_CONSOL` | `2` |  |
+| `_CACHE_DIRECTORIOS` | `_comp.CacheDirectorios()` | Acceso a disco con cache (clave para que esto no tarde minutos en el NAS) En una carpeta de red cada consulta es un viaje por la red. |
+| `_CACHE_DIR` | `_CACHE_DIRECTORIOS.datos` |  |
+| `HOJAS_PROPIAS_FIJAS` | `['RESUMEN']` | Hojas que genera este programa; cualquier otra es de alguien mas. |
+| `TRAMOS_DEF` | `lista de 3 elementos: ('Sobrecostos', ('Sobrecosto',)), ('02 Definitivo', ('Definitivo',)), ('Auxiliares', ('Auxiliar', 'Auxiliares Definitivo')), …` | Tramos de <CMgReales>\AAMM\Sobrecostos\02 Definitivo\Auxiliares. |
+| `IDX_CONSOL` | `{_col_a_indice(l): nom for l, nom in COLS_CONSOL.items()}` |  |
+| `COLUMNAS_DATOS` | `lista de 11 elementos: 'central', 'tipo', 'fecha', …` | Columnas del parquet por etapa. |
+| `COLUMNAS_VISTA` | `lista de 27 elementos: 'aamm', 'central', 'tipo', …` |  |
+| `CAB` | `lista de 26 elementos: 'Central', 'Tipo', 'Fecha', …` |  |
+| `_ORDEN` | `COLUMNAS_VISTA[1:]` | Posiciones dentro de la fila que se escribe (COLUMNAS_VISTA sin "aamm", que es el nombre de la hoja). |
+| `I_FECHA` | `_ORDEN.index('fecha')` |  |
+| `I_HORA_DIA` | `_ORDEN.index('hora_dia')` |  |
+| `I_HORA_MES` | `_ORDEN.index('hora_mes')` |  |
+| `I_NUM_INI` | `_ORDEN.index('sc_def')` |  |
+| `I_NUM_FIN` | `_ORDEN.index('usd')` |  |
+| `I_DETALLE` | `_ORDEN.index('detalle')` |  |
+| `I_DIFERENCIAS` | `tuple((_ORDEN.index(c) for c in ('d_rpre_def', 'd_rdef_rpre', 'd_rdef_def')))` |  |
+| `I_BANDERAS` | `tuple((_ORDEN.index(c) for c in ('cambia_gen', 'cambia_cv', 'cambia_cmg', 'formula_mismat…` |  |
+
+### Clases
+
+#### `class _Perezoso`
+
+Carga un modulo la PRIMERA vez que se usa, no al arrancar.
+
+pandas, pyarrow y duckdb tardan varios segundos en importarse cuando el
+antivirus corporativo revisa cada archivo del paquete, y ese costo se
+pagaba antes de dibujar la ventana. Con esto la ventana aparece de
+inmediato y el costo se paga recien al consolidar, donde ademas se ve
+en la barra de progreso.
+
+Se comporta como el modulo: pd.DataFrame, duckdb.connect, etc.
+
+- `def __init__(self, nombre)`
+
+**— Ventana —**
+
+#### `class App`
+
+- `def __init__(self, root)`
+- `def log(self, msg)`
+- `def set_progreso(self, **kw)`
+- `def set_estado(self, txt)`
+- `def tick(self)`
+- `def botones(self, activos)`
+- `def lanzar(self, funcion, **kw)`
+- `def elegir_cmg(self)`
+- `def elegir_archivo(self, aamm, etapa)`
+- `def elegir_carpeta(self, aamm, etapa)` — Apuntar directo a una carpeta 'Detalles diarios'.
+- `def olvidar_manual(self, aamm, etapa)`
+- `def refrescar(self, solo=None)` — Busca los archivos en segundo plano, para no congelar la ventana.
+- `def construir_filas(self, meses)`
+- `def cambiar_inclusion(self, m)`
+- `def alternar(self, m)`
+- `def refrescar_instantaneas(self, meses=None)` — Rehace lo que pintar() va a leer.
+- `def pintar(self)` — Solo mueve widgets: todo lo que sabe del disco sale de instant.
+- `def meses_visibles(self)`
+- `def tolerancia(self)`
+- `def confirmar_todo(self)`
+- `def consolidar(self, meses=None, forzar=False)`
+- `def rearmar_vista(self, meses=None)`
+- `def exportar(self)`
+
+### Funciones
+
+#### `def cdir(anio)`
+
+#### `def dir_parquet(anio)`
+
+#### `def dir_vistas(anio)`
+
+#### `def estado_path(anio)`
+
+#### `def rutas_path(anio)`
+
+#### `def cdir_mdb(anio)`
+
+Carpeta del comparador de .mdb: se consulta en modo solo lectura.
+
+#### `def rutas_mdb_path(anio)`
+
+#### `def leer_json(path, defecto=None)`
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def huella(ruta)`
+
+#### `def subcarpeta(padre, nombre_buscado)`
+
+#### `def buscar_mdb(carpeta, patron)`
+
+#### `def es_hoja_propia(nombre, meses=None)`
+
+#### `def hojas_ajenas(destino, log=print)`
+
+#### `def respaldar(destino, anio, log=print)`
+
+#### `def cargar_estado(anio)`
+
+#### `def guardar_estado(anio, est)`
+
+#### `def firma_vistas(meses)`
+
+#### `def color_de(estado)`
+
+#### `def carpeta_definitivo(raiz_cmg, aamm)`
+
+Devuelve (carpeta_auxiliares | None, hasta_donde_se_llego).
+
+El segundo valor es para mostrarlo en la ventana: si la estructura cambio,
+conviene ver en que tramo se corto en lugar de un "sin ruta" pelado.
+
+**— Resolucion de rutas del Consolidado_Tabulado —**
+
+#### `def ruta_json_mes(aamm)`
+
+#### `def rutas_desde_json_mes(aamm)`
+
+(rdef, rpre) con las rutas de los .mdb que dejo el otro programa.
+
+#### `def rutas_manuales_mdb(anio)`
+
+Las carpetas que el usuario ya eligio en el comparador de .mdb.
+
+Se leen en modo solo lectura: este programa nunca escribe ese archivo.
+
+#### `def excel_en_detalles(carpeta, log=print)`
+
+El Consolidado_Tabulado de una carpeta 'Detalles diarios'.
+
+NO se exige un nombre exacto: se toma el unico Excel que haya. Si hay
+varios, se descartan las copias ("- copia", "- Copy", "(2)") y los
+temporales de Excel, y se prefiere el que mencione "Consolidado" o
+"Tabulado"; a igualdad, el mas reciente.
+
+#### `def detalles_junto_al_mdb(ruta_mdb)`
+
+La carpeta 'Detalles diarios' que corresponde a un .mdb de SSCC.
+
+Se busca primero DENTRO de la carpeta del .mdb (caso Rpre/Rdef, donde
+cuelga de '01 Sobrecostos') y despues como HERMANA (caso Definitivo,
+donde el .mdb esta en 'Auxiliares' y 'Detalles diarios' esta al lado).
+Asi la misma funcion sirve para las tres etapas sin ramificar.
+
+#### `def mdb_sscc_de_etapa(aamm, etapa, raiz_cmg, manual_mdb)`
+
+Ubica el .mdb de SSCC de una etapa, que es el ancla de la busqueda.
+
+#### `def resolver_rutas(aamm, raiz_cmg, manuales, manual_mdb)`
+
+({etapa: ruta|None}, {etapa: diagnostico}) del Consolidado_Tabulado.
+
+#### `def leer_consolidado_tabulado(ruta, log=print)`
+
+DataFrame: central, tipo, dia, hora_dia, sobrecosto, gen, cv, cmg, usd.
+
+Usa python_calamine si esta disponible (varias veces mas rapido que
+openpyxl en archivos grandes, que es el "truquito" para que esto no se
+demore como los .mdb por red); si no esta instalado, cae a openpyxl.
+
+#### `def hora_mensual(dia, hora_dia, acumulado_por_dia_dict)`
+
+hora_mes = horas de los dias 1..dia-1 + hora_dia.
+
+acumulado_por_dia_dict: {dia: horas_acumuladas_antes_de_ese_dia}, calculado
+sobre las horas que realmente trae el archivo (asi un dia de 23 o 25
+horas por cambio de hora no desalinea los dias siguientes: el archivo
+manda, no el calendario).
+
+#### `def acumulado_por_dia(df, archivo='archivo', mes='mes desconocido', log=print)`
+
+Calcula acumulados y avisa si la secuencia horaria puede desalinearse.
+
+#### `def dir_datos(aamm, etapa)`
+
+#### `def path_vista(aamm)`
+
+#### `def dir_resultados_anuales(anio)`
+
+00_Salidas/AAAA, directo bajo el anio: 00_Salidas solo tiene resultados,
+el estado y los datos intermedios del comparador viven en __config__.
+
+#### `def path_excel_mes(aamm)`
+
+#### `def path_excel_anual(aa)`
+
+#### `def datos_completos(aamm, etapa)`
+
+El parquet de esa etapa, ¿trae todas las columnas de hoy?
+
+Los parquet escritos por una version anterior no tienen fecha ni
+hora_dia; se tratan como desactualizados para que se vuelvan a
+consolidar en vez de reventar al armar la vista.
+
+#### `def estado_etapa(est, aamm, etapa, rutas)`
+
+#### `def instantanea_mes(est, aamm, rutas)`
+
+Todo lo que pintar() necesita saber del disco, resuelto de una vez.
+
+pintar() se llama en cada click —marcar un mes, terminar una etapa— y
+antes preguntaba al disco en cada vuelta: un is_file() por etapa sobre la
+carpeta de red, mas el esquema del parquet. Eran decenas de viajes por
+repintado y en el NAS marcar una casilla tardaba lo mismo que la busqueda
+completa. Ahora el disco se lee aca, SIEMPRE desde el hilo de fondo, y la
+ventana pinta con lo que quedo guardado en memoria.
+
+#### `def consolidar_etapa(aamm, etapa, ruta, est, log=print)`
+
+#### `def etapas_consolidadas(aamm)`
+
+#### `def vista_completa(aamm)`
+
+#### `def construir_vista(aamm, tol=0.01, log=print)`
+
+Pivotea SC/Gen/CV/CMg de las etapas disponibles y arma las banderas.
+
+'cambia_X' es cierto si esa variable difiere en mas de `tol` (proporcion,
+ej. 0.01 = 1%) entre alguna pareja de etapas que si estan consolidadas.
+'formula_mismatch' es cierto si en alguna etapa Sobrecosto no calza con
+(CV-CMg)*Gen*USD mas alla de la tolerancia.
+
+#### `def asegurar_vista(aamm, tol=0.01, log=print)`
+
+#### `def exportar_excel(destino, meses, solo_dif, tolerancia, log=print, preservar=True)`
+
+Igual espiritu que exportar_excel: solo pisa sus propias hojas.
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Herramientas/Consolidado_tabulado.py`
+
+**Importa:** `__comun__`, `pandas`, `pathlib`, `subprocess`, `sys`, `tkinter`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` |  |
+| `INSTRUCCIONES` | `''` | ── Instrucciones/comentario para mostrar en la UI (opcional) ────────────── Deja vacío ("") para ocultar el recuadro. |
+| **— Versiones por defecto —** | | |
+| `VERSION_V1_DEFAULT` | `'v1'` |  |
+| `VERSION_V2_DEFAULT` | `'v2'` |  |
+
+### Funciones
+
+#### `def leer_config() -> dict`
+
+#### `def guardar_config(data: dict)`
+
+#### `def abrir_en_explorador(ruta: str, es_archivo: bool=False)`
+
+#### `def extraer_aamm(ruta: str) -> str | None`
+
+#### `def carpeta_salida_default(ruta_v1: str) -> Path | None`
+
+#### `def Consolidado_Tabulado(ruta_v1, ruta_v2, carpeta_salida=None, nombre_v1=VERSION_V1_DEFAULT, nombre_v2=VERSION_V2_DEFAULT)`
+
+#### `def generar_html(df_sscc, df_baen, nombre_v1, nombre_v2, ruta_salida: Path)`
+
+#### `def abrir_ventana()`
+
+
+---
+
+## `Revisor_Relq/Herramientas/Exporta_Retiros.py`
+
+> Exporta_Retiros.py
+> Lee Retiros_h.parquet (12M+ filas) y exporta a Excel SOLO lo que se filtra,
+> usando DuckDB para no cargar el parquet completo a memoria.
+>
+> Filtros: Suministrador, Tipo, Barra, rango de Hora Mensual.
+> Salidas: hoja de resumen agregado (+ perfil horario y detalle opcionales).
+>
+> Requisitos: pip install duckdb pandas openpyxl
+
+**Importa:** `__comun__`, `duckdb`, `pandas`, `pathlib`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `MAX_FILAS_EXCEL` | `1048575` |  |
+| `UMBRAL_CSV` | `200000` |  |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` |  |
+| `SECCION` | `'Exporta_Retiros'` |  |
+| **— motor —** | | |
+| `AGRUPACIONES` | `dict de 11 claves: 'Suministrador', 'Suministrador + Tipo', 'Suministrador + Barra', …` |  |
+
+### Funciones
+
+#### `def leer_config()`
+
+#### `def guardar_config(data)`
+
+#### `def abrir_en_explorador(ruta, es_archivo=False)`
+
+#### `def actualizar_color_label(lbl, valor, es_archivo=False)`
+
+#### `def fmt_tiempo(seg)`
+
+#### `def q(col)`
+
+Cita un nombre de columna para SQL.
+
+#### `def sql_in(col, vals)`
+
+#### `def construir_where(sums, tipos, barras, h_ini, h_fin)`
+
+#### `def abrir_con(ruta)`
+
+#### `def valores_unicos(con, col)`
+
+#### `def consulta_resumen(con, where, dims, unidad)`
+
+#### `def consulta_perfil(con, where, unidad)`
+
+#### `def consulta_detalle(con, where, limite)`
+
+#### `def contar(con, where)`
+
+#### `def autoajustar(ws, df)`
+
+**— GUI —**
+
+#### `def main()`
+
+
+---
+
+## `Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`
+
+**Importa:** `__comun__`, `pandas`, `pathlib`, `sys`, `tkinter`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` |  |
+| `INSTRUCCIONES` | `"Selecciona los archivos del Caso base y el publicado.\nOJO: el orden es importante y afe…` | ── Instrucciones/comentario para mostrar en la UI (opcional) ────────────── Deja vacío ("") para ocultar el recuadro. |
+| **— Versiones por defecto —** | | |
+| `VERSION_PUBLI_DEFAULT` | `'Publicado'` |  |
+| `VERSION_BASE_DEFAULT` | `'Caso base'` |  |
+
+### Funciones
+
+#### `def leer_config() -> dict`
+
+#### `def guardar_config(data: dict)`
+
+#### `def extraer_aamm(ruta_publi: str) -> str | None`
+
+Espera nombre tipo: 1_CUADROS_PAGO_SSCC_AAMM_def
+Extrae la parte AAMM (4 dígitos numéricos en posición 4 del split por '_').
+
+#### `def carpeta_salida_default(ruta_publi: str) -> Path | None`
+
+#### `def Paga_Caso_base(ruta_base, ruta_publi, carpeta_salida=None, version_publi=VERSION_PUBLI_DEFAULT, version_base=VERSION_BASE_DEFAULT)`
+
+#### `def abrir_ventana()`
 
 
 ---
@@ -4359,788 +5229,57 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 
 ---
 
-## `Herramientas/Actualizar_desde_GitHub.py`
-
-> Actualizar_desde_GitHub.py
->
-> Trae los cambios del repositorio de GitHub (Abby) a esta carpeta, sin Git y
-> sin copiar a mano desde el zip. Es la misma herramienta de Balance_SSCC,
-> apuntando a este repositorio.
->
->     python Herramientas/Actualizar_desde_GitHub.py
->
-> Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/),
-> y solo lo que hace falta para correr: Revisor_Relq/ y
-> Herramientas/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
-> (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
->
-> 1. Se elige la rama en la lista desplegable (se carga sola al abrir; por
->    defecto "main"; las "claude/..." son las de trabajo). Al elegir la rama se
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `io`, `json`, `pathlib`, `queue`, `ssl`, `threading`, `time`, `tkinter`, `urllib`, `zipfile`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DUENO` | `'italocarreran'` |  |
-| `REPO` | `'Abby'` |  |
-| `RAMA_POR_DEFECTO` | `'main'` |  |
-| `_ESTA` | `Path(__file__).resolve().parent` | La carpeta del proyecto: la de arriba si este archivo esta en Herramientas/. |
-| `AQUI` | `_ESTA.parent if _ESTA.name.lower() == 'herramientas' else _ESTA` |  |
-| `CARPETAS_ALCANCE` | `('Revisor_Relq', 'Herramientas')` | Lo que se actualiza: las carpetas de los programas. |
-| `EXTENSIONES_FUERA` | `('.md',)` | Lo que viene en esas carpetas y no hace falta para correr. |
-| `PREFIJOS_FUERA` | `('test_',)` |  |
-| `CARPETAS_PROTEGIDAS` | `{'__config__', '00_salidas', '__pycache__', '.git', '.vscode', '.venv', 'venv'}` | Lo que nunca se escribe aunque viniera en el zip: configuracion, resultados y carpetas de herramientas. |
-
-### Clases
-
-#### `class Ventana`
-
-- `def __init__(self, raiz)`
-- `def cargar_ramas(self)` — La lista desplegable de ramas, cargada en segundo plano al abrir.
-- `def revisar(self)`
-- `def alternar(self, ruta)`
-- `def actualizar(self)`
-
-### Funciones
-
-#### `def carpeta_config()`
-
-El __config__ de este proyecto, con la misma regla de
-__comun__/config.py: el de adentro de Revisor_Relq/, o el de antes, al
-lado, si todavia no se movio.
-
-#### `def ruta_ajustes()`
-
-#### `def leer_ajustes()`
-
-#### `def guardar_ajustes(datos)`
-
-#### `def listar_ramas()`
-
-Las ramas del repo, con main primero.
-
-#### `def bajar_zip(rama)`
-
-#### `def archivos_del_zip(contenido)`
-
-{ruta relativa con '/': bytes}, sin la carpeta raiz del zip.
-
-#### `def en_alcance(relativa)`
-
-Lo necesario para correr: las carpetas de los programas, sin notas ni pruebas.
-
-#### `def comparar(remotos, aqui=None)`
-
-{ruta: "Nuevo" | "Modificado"} de lo que cambio, dentro del alcance.
-
-#### `def aplicar(remotos, rutas, aqui=None)`
-
-Escribe las rutas encima de lo que hay (sin respaldo).
-
-#### `def main()`
-
-
----
-
-## `Herramientas/Comparador_Etapas.py`
-
-> Comparador_Etapas.py
->
-> Consolida los sobrecostos horarios de los .mdb de las tres etapas del proceso
-> (Definitivo, Reliquidacion Preliminar, Reliquidacion Definitiva) para los 12
-> meses de un anio, y exporta un Excel de comparacion con el detalle horario por
-> central (una hoja por mes).
->
-> Por cada mes y etapa hay DOS Access:
->     slot "sscc" -> 03b ENTRADA_SOB_SSCC_AAMM_*.mdb   (tipos SCCF, CO, CCA)
->     slot "sob"  -> 03b ENTRADA_SOB_AAMM_*.mdb        (tipos SCMT, SCPC)
->
-> De cada .mdb se leen:
->     - tabla Sobrecostos  (Clave Anio_Mes, Tipo_sobrecosto, Central, Hora Mensual, Sobrecosto)
->     - tabla Central_Empresa_Actualizada, y si no existe, Central_Empresa
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `faulthandler`, `importlib`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`, `warnings`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `REQUISITOS` | `['pyodbc', 'pandas', 'pyarrow', 'duckdb', 'xlsxwriter', 'openpyxl']` | Dependencias externas Se comprueban antes de importarlas: si falta alguna se avisa en una ventana y se sale, en vez de reventar con un ModuleNotFoundError pelado. |
-| `FALTAN` | `[n for n in REQUISITOS if _falta(n)]` |  |
-| **— Constantes —** | | |
-| `APP_TITULO` | `'Comparador de etapas — Def / Rpre / Rdef'` |  |
-| `BASE` | `Path(__file__).resolve().parent` |  |
-| `DIR_REVISOR` | `_hallar_revisor(BASE.parent)` |  |
-| `CONFIG_RAIZ` | `_cfg.carpeta_config()` |  |
-| `CONFIG_PATH` | `CONFIG_RAIZ / 'config.json'` |  |
-| `SALIDAS` | `_sal.raiz_salidas()` |  |
-| `LOG_ARCHIVO` | `CONFIG_RAIZ / '_comparador_etapas.log'` | Registro a archivo: lo que la ventana muestra, mas cualquier caida El log de la ventana muere con la ventana. |
-| `TOPE_LOG` | `2 * 1024 * 1024` |  |
-| `CLAVE_JSON_PROPIA` | `'comparador_etapas'` | Clave nueva y propia dentro del JSON de traspaso del revisor. |
-| `NOMBRE_JSON_MES` | `'_traspaso_actualizador.json'` |  |
-| `ETAPAS` | `['def', 'rpre', 'rdef']` |  |
-| `ETIQUETA` | `{'def': 'Def', 'rpre': 'Rpre', 'rdef': 'Rdef'}` |  |
-| `SLOTS` | `['sscc', 'sob']` |  |
-| `ETIQUETA_SLOT` | `{'sscc': 'SOB_SSCC', 'sob': 'SOB'}` |  |
-| `PAT_SSCC` | `re.compile('ENTRADA[\\s_]*SOB[\\s_]*SSCC', re.IGNORECASE)` | Patrones de nombre de archivo Sin anclar al inicio: en el Definitivo los archivos NO empiezan con "03b", asi que lo que identifica a cada uno es el trozo ENTRADA_SOB(_SSCC), donde sea que aparezca en… |
-| `PAT_SOB` | `re.compile('ENTRADA[\\s_]*SOB(?![\\s_]*SSCC)', re.IGNORECASE)` |  |
-| `PAT_COPIA` | `_archivos.PATRON_COPIA` |  |
-| `PAT_REMUN` | `re.compile('^4[\\s_]*REMUNERACI[OÓ]N[\\s_]*SC[\\s_]*CO', re.IGNORECASE)` | Maestro del propietario vigente: T:\Facturacion\<AAAA>\<MM Mes>\{02 Definitivo\|01 Preliminar}\SSCC\ 4_REMUNERACION_SC_CO_AAMM_*.xlsx\|xlsm -> hoja "Configuracion Empresa", A y B |
-| `PAT_ANIO_DIR` | `re.compile('^(20\\d{2})$')` |  |
-| `PAT_MES_DIR` | `re.compile('^(\\d{1,2})\\b')` |  |
-| `RAMAS_FACT` | `['02 Definitivo', '01 Preliminar']` |  |
-| `HOJA_CONFIG_EMPRESA` | `'Configuracion Empresa'` |  |
-| `COLORES` | `dict de 6 claves: 'enlace', 'rojo', 'amarillo', …` | Los colores historicos, fijos. |
-| `MAPA_SOB` | `dict de 7 claves: 'claveaniomes', 'claveanomes', 'clavea_omes', …` | Nombres de columna que se buscan en la tabla Sobrecostos (normalizados) |
-| `MAPA_CEN` | `{'central': 'central', 'empresa': 'empresa'}` |  |
-| `_CACHE_DIRECTORIOS` | `_comp.CacheDirectorios()` | Acceso a disco con cache (clave para que esto no tarde minutos en el NAS) En una carpeta de red cada consulta es un viaje por la red. |
-| `_CACHE_DIR` | `_CACHE_DIRECTORIOS.datos` |  |
-| `TRAMOS_DEF` | `lista de 3 elementos: ('Sobrecostos', ('Sobrecosto',)), ('02 Definitivo', ('Definitivo',)), ('Auxiliares', ('Auxiliar', 'Auxiliares Definitivo')), …` | Tramos de <CMgReales>\AAMM\Sobrecostos\02 Definitivo\Auxiliares. |
-| `SUB_POR_SLOT` | `dict de 2 claves: 'sscc', 'sob', …` | Subcarpetas del arbol de reliquidacion donde vive cada .mdb |
-| `COLUMNAS_VISTA` | `lista de 23 elementos: 'aamm', 'central', 'empresa', …` | Si se agrega una columna a la vista, las vistas ya escritas en disco quedan viejas. |
-| `COLUMNAS_EXCEL` | `lista de 21 elementos: ('central', 'Central'), ('empresa', 'Empresa'), ('tipo', 'Tipo'), …` |  |
-| `COL_DELTAS` | `(7, 8, 9)` |  |
-| `COL_NUM` | `(4, 5, 6, 7, 8, 9)` |  |
-| `COL_HORA` | `3` |  |
-| `LIMITE_FILAS_HOJA` | `1048000` |  |
-| `FAMILIAS` | `[('SSCC', ['CCA', 'CO', 'SCCF']), ('Energia', ['SCMT', 'SCPC'])]` | Tipos de sobrecosto de cada familia, en el orden en que se muestran |
-| `HOJAS_PROPIAS_FIJAS` | `['RESUMEN SSCC', 'RESUMEN ENERGIA', 'PROPIETARIOS']` | Hojas que genera este programa. |
-| `CAB_RESUMEN` | `['', 'Def', 'Rpre', 'Rdef', 'Rpre - Def', 'Rdef - Rpre', 'Rdef - Def']` |  |
-| `CAB_PROP` | `lista de 10 elementos: 'Mes', 'Central', 'Emp Def', …` |  |
-| `SQL_PROP` | `"\n SELECT DISTINCT central, emp_def, emp_rpre, emp_rdef, empresa_actual,\n empresa_cambi…` |  |
-
-### Clases
-
-#### `class _Perezoso`
-
-Carga un modulo la PRIMERA vez que se usa, no al arrancar.
-
-pandas, pyarrow y duckdb tardan varios segundos en importarse cuando el
-antivirus corporativo revisa cada archivo del paquete, y ese costo se
-pagaba antes de dibujar la ventana. Con esto la ventana aparece de
-inmediato y el costo se paga recien al consolidar, donde ademas se ve
-en la barra de progreso.
-
-Se comporta como el modulo: pd.DataFrame, duckdb.connect, etc.
-
-- `def __init__(self, nombre)`
-
-**— Ventana —**
-
-#### `class App`
-
-- `def __init__(self, root)`
-- `def log(self, msg)`
-- `def set_progreso(self, **kw)`
-- `def set_estado(self, txt)`
-- `def tick(self)`
-- `def botones(self, activos)`
-- `def lanzar(self, funcion, **kw)` — Corre en hilo aparte para que la ventana no se congele.
-- `def elegir_cmg(self)`
-- `def elegir_fact(self)`
-- `def actualizar_actual(self, forzar=False)`
-- `def pintar_actual(self)`
-- `def elegir_carpeta(self, aamm, etapa)` — Una sola carpeta y de ahi salen los dos .mdb.
-- `def elegir_mdb(self, aamm, etapa, slot)`
-- `def refrescar(self, solo=None)` — Busca los archivos en segundo plano, para no congelar la ventana.
-- `def construir_filas(self, meses)`
-- `def cambiar_inclusion(self, m)` — Marcar/desmarcar un mes para el consolidado anual.
-- `def alternar(self, m)`
-- `def refrescar_instantaneas(self, meses=None)` — Rehace lo que pintar() va a leer.
-- `def pintar(self)` — Solo mueve widgets: todo lo que sabe del disco sale de instant.
-- `def meses_visibles(self)`
-- `def confirmar_todo(self)`
-- `def consolidar(self, meses=None, forzar=False)`
-- `def rearmar_vista(self, meses=None)`
-- `def exportar(self)` — Excel por mes en 00_Salidas/AAAA/MM Mes + consolidado anual directo en AAAA.
-
-### Funciones
-
-#### `def cdir(anio)`
-
-#### `def dir_parquet(anio)`
-
-#### `def dir_sob_raiz(anio)`
-
-#### `def dir_cen_raiz(anio)`
-
-#### `def dir_vistas(anio)`
-
-#### `def dir_actual(anio)`
-
-#### `def actual_parquet(anio)`
-
-#### `def estado_path(anio)`
-
-#### `def rutas_path(anio)`
-
-#### `def abrir_log_archivo()`
-
-Abre el registro (append) y engancha faulthandler y los excepthook.
-
-#### `def escribir_log_archivo(msg)`
-
-#### `def leer_json(path, defecto=None)`
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def huella(ruta)`
-
-#### `def subcarpeta(padre, nombre_buscado)`
-
-#### `def buscar_mdb(carpeta, patron)`
-
-**— Resolucion de rutas de los .mdb —**
-
-#### `def ruta_json_mes(aamm)`
-
-#### `def rutas_desde_json_mes(aamm)`
-
-Lee el JSON de traspaso del mes. Devuelve (rdef, rpre) como dicts.
-
-#### `def guardar_rpre_en_json_mes(aamm, slot, ruta, log=print)`
-
-Agrega la ruta Rpre al JSON del mes bajo una clave propia.
-
-Solo agrega/actualiza `comparador_etapas`; nunca toca `rutas`, `planilla`
-ni ninguna otra clave, asi que los demas scripts siguen leyendo lo mismo.
-
-#### `def buscar_mdb_arbol(base, patron, profundidad=4)`
-
-Ultimo recurso: baja por el arbol buscando el .mdb que calce.
-
-Se limita la profundidad y se saltan las carpetas de detalles diarios, que
-son las caras en un disco de red.
-
-#### `def carpeta_definitivo(raiz_cmg, aamm)`
-
-Devuelve (carpeta_auxiliares | None, hasta_donde_se_llego).
-
-El segundo valor es para mostrarlo en la ventana: si la estructura cambio,
-conviene ver en que tramo se corto en lugar de un "sin ruta" pelado.
-
-#### `def mdb_presentes(base, tope=6, profundidad=3)`
-
-Nombres de los .mdb que hay bajo una carpeta, para poder diagnosticar.
-
-Cuando el patron no calza con nada, saber que archivos hay ahi es lo unico
-que permite entender por que.
-
-#### `def mdb_en_carpeta(carpeta, log=print)`
-
-Encuentra los dos .mdb a partir de UNA carpeta.
-
-Sirve igual para la carpeta `02 CASO RELIQUIDACION` (busca en
-`01 Sobrecostos` y `01.a Sobrecostos de Energia`) y para una carpeta
-`Auxiliares` donde los dos estan juntos. Si no los ve donde deberian,
-baja por el arbol como ultimo recurso.
-
-Devuelve ({slot: ruta}, diagnostico).
-
-#### `def resolver_rutas(aamm, raiz_cmg, rutas_manuales)`
-
-({etapa: {slot: ruta|None}}, {etapa: diagnostico}) para un mes.
-
-Prioridad, de menor a mayor: autodeteccion > JSON del mes >
-carpeta elegida a mano > archivo elegido a mano.
-
-**— Lectura de los .mdb —**
-
-#### `def driver_access()`
-
-#### `def conectar(ruta_mdb)`
-
-#### `def tablas(con)`
-
-#### `def mapear_columnas(cols, mapa)`
-
-{nombre_real: nombre_canonico} segun el mapa normalizado.
-
-#### `def leer_sobrecostos(ruta_mdb, aamm, log=print)`
-
-DataFrame con clave_aamm, tipo, central, hora_mes, sobrecosto.
-
-#### `def leer_centrales(ruta_mdb, log=print)`
-
-DataFrame con central, empresa, tabla_origen.
-
-Busca Central_Empresa_Actualizada; si no esta, Central_Empresa.
-
-#### `def carpetas_facturacion(raiz)`
-
-[(anio, mes_num, carpeta_mes)] de la mas nueva a la mas vieja.
-
-#### `def buscar_maestro_actual(raiz_fact, log=print)`
-
-El 4_REMUNERACION_SC_CO mas nuevo disponible.
-
-Recorre anio y mes de mas nuevo a mas viejo; dentro de cada mes prueba
-primero `02 Definitivo\SSCC` y despues `01 Preliminar\SSCC`. El primero
-que encuentre gana. Devuelve (ruta, etiqueta) o (None, None).
-
-#### `def buscar_archivo(carpeta, patron, extensiones)`
-
-Mas reciente que calce, descartando copias de Windows.
-
-#### `def leer_config_empresa(ruta, log=print)`
-
-Hoja 'Configuracion Empresa', columnas A y B, datos desde la fila 2.
-
-#### `def consolidar_actual(anio, raiz_fact, est, forzar=False, log=print)`
-
-Deja el propietario vigente en parquet. Idempotente por huella.
-
-#### `def cargar_estado(anio)`
-
-#### `def guardar_estado(anio, est)`
-
-#### `def estado_etapa(est, aamm, etapa, rutas)`
-
-'falta' | 'pendiente' | 'desactualizado' | 'ok'
-
-#### `def color_de(estado)`
-
-#### `def estado_mes(ests)`
-
-Resume las tres etapas ya calculadas. Antes las volvia a calcular:
-pintar() terminaba preguntando dos veces por cada .mdb de la red.
-
-#### `def instantanea_mes(est, aamm, rutas)`
-
-Todo lo que pintar() necesita saber del disco, resuelto de una vez.
-
-pintar() se llama en cada click —marcar un mes, terminar una etapa— y
-antes preguntaba al disco en cada vuelta: un is_file() por .mdb sobre la
-carpeta de red, y dos veces, porque estado_mes repetia la vuelta entera.
-Eran mas de cien viajes por repintado y en el NAS marcar una casilla
-tardaba lo mismo que la busqueda completa. Ahora el disco se lee aca,
-SIEMPRE desde el hilo de fondo, y la ventana pinta con lo que quedo
-guardado en memoria.
-
-**— Consolidacion -> parquet —**
-
-#### `def dir_sob(aamm, etapa)`
-
-#### `def dir_cen(aamm, etapa)`
-
-#### `def path_vista(aamm)`
-
-#### `def dir_resultados_anuales(anio)`
-
-00_Salidas/AAAA, directo bajo el anio: 00_Salidas solo tiene resultados,
-el estado y los datos intermedios del comparador viven en __config__.
-
-#### `def path_excel_mes(aamm)`
-
-El Excel propio del mes, en su carpeta 00_Salidas/AAAA/MM Mes.
-
-#### `def path_excel_anual(anio_aa)`
-
-El consolidado con todos los meses disponibles, directo bajo el anio.
-
-#### `def firma_vistas(meses)`
-
-#### `def consolidar_etapa(aamm, etapa, rutas, est, log=print)`
-
-Lee los 2 .mdb de una etapa y reescribe SOLO su particion.
-
-#### `def etapas_consolidadas(aamm)`
-
-#### `def construir_vista(aamm, log=print)`
-
-Pivotea las etapas del mes en una tabla ancha y la deja en cache.
-
-#### `def vista_completa(aamm)`
-
-True si la vista existe y trae todas las columnas que se esperan hoy.
-
-#### `def asegurar_vista(aamm, log=print)`
-
-Rearma la vista del mes si falta o si quedo con el formato viejo.
-
-#### `def es_hoja_propia(nombre, meses=None)`
-
-#### `def datos_resumen(con, pvs_por_mes, familia_tipos)`
-
-Bloques del resumen: por cada mes, una fila por tipo mas el total.
-
-Devuelve [(aamm, [(etiqueta, def, rpre, rdef, d1, d2, d3), ...]), ...]
-
-#### `def datos_hoja_mes(con, pvs, claves, filtro, orden=True)`
-
-Cursor con las filas del detalle de un mes.
-
-#### `def exportar_excel(destino, meses, solo_dif, tolerancia, log=print, preservar=True)`
-
-Escribe el libro de comparacion.
-
-Si el archivo ya existe y alguien agrego hojas propias, se conservan: se
-reescriben unicamente las hojas que genera este programa.
-
-#### `def hojas_ajenas(destino, log=print)`
-
-#### `def escribir_desde_cero(destino, vistas, solo_dif, tolerancia, log)`
-
-Camino rapido: el archivo no existe o no tiene hojas de nadie mas.
-
-#### `def escribir_preservando(destino, vistas, solo_dif, tolerancia, ajenas, log)`
-
-Reescribe solo las hojas propias, dejando intactas las de los demas.
-
-Es mas lento que escribir de cero porque hay que cargar el libro entero en
-memoria, pero es la unica forma de no borrar el trabajo de otra persona.
-
-#### `def respaldar(destino, anio, log=print)`
-
-#### `def main()`
-
-
----
-
-## `Herramientas/Comparador_Tabulado.py`
-
-> Comparador_Tabulado.py
->
-> Compara, por central y hora, el SOBRECOSTO junto con las tres variables que lo
-> explican -- Generacion, CV y CMg -- entre las tres etapas del proceso
-> (Definitivo, Reliquidacion preliminar, Reliquidacion definitiva), leyendo el
-> archivo "02 Consolidado_Tabulado" de cada etapa.
->
-> Es un programa INDEPENDIENTE de Comparador_Etapas.py (el de los .mdb). Comparte
-> la misma carpeta base y el mismo estilo de ventana, pero su almacenamiento y
-> sus Excel son propios, asi que se pueden correr por separado sin pisarse.
->
-> De la hoja "Sobrecostos" se leen las columnas A:E, G, I:J y W. La fila 2 es el
-> encabezado, los datos parten en la 3.
->
-> Cada fila del Excel se identifica con FECHA, HORA DEL DIA y HORA MENSUAL. La
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `datetime`, `importlib`, `json`, `os`, `pathlib`, `queue`, `re`, `socket`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`, `unicodedata`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `REQUISITOS` | `['pandas', 'pyarrow', 'duckdb', 'xlsxwriter', 'openpyxl']` | Dependencias externas Se comprueban antes de importarlas: si falta alguna se avisa en una ventana y se sale, en vez de reventar con un ModuleNotFoundError pelado. |
-| `FALTAN` | `[n for n in REQUISITOS if _falta(n)]` |  |
-| `TIENE_CALAMINE` | `not _falta('python_calamine')` | python_calamine es OPCIONAL: acelera varias veces la lectura de los .xlsm. |
-| **— Constantes —** | | |
-| `APP_TITULO` | `'Comparador de consolidados tabulados — Def / Rpre / Rdef'` |  |
-| `BASE` | `Path(__file__).resolve().parent` |  |
-| `DIR_REVISOR` | `_hallar_revisor(BASE.parent)` |  |
-| `CONFIG_RAIZ` | `_cfg.carpeta_config()` |  |
-| `CONFIG_PATH` | `CONFIG_RAIZ / 'config.json'` |  |
-| `SALIDAS` | `_sal.raiz_salidas()` |  |
-| `NOMBRE_JSON_MES` | `'_traspaso_actualizador.json'` |  |
-| `CLAVE_JSON_PROPIA` | `'comparador_etapas'` |  |
-| `ETAPAS` | `['def', 'rpre', 'rdef']` |  |
-| `ETIQUETA` | `{'def': 'Def', 'rpre': 'Rpre', 'rdef': 'Rdef'}` |  |
-| `SLOTS` | `['sscc', 'sob']` |  |
-| `ETIQUETA_SLOT` | `{'sscc': 'SOB_SSCC', 'sob': 'SOB'}` |  |
-| `PAT_SSCC` | `re.compile('ENTRADA[\\s_]*SOB[\\s_]*SSCC', re.IGNORECASE)` |  |
-| `PAT_SOB` | `re.compile('ENTRADA[\\s_]*SOB(?![\\s_]*SSCC)', re.IGNORECASE)` |  |
-| `PAT_COPIA` | `_archivos.PATRON_COPIA` |  |
-| `COLORES` | `dict de 6 claves: 'enlace', 'rojo', 'amarillo', …` | Los colores historicos, fijos. |
-| `LIMITE_FILAS_HOJA` | `1048000` |  |
-| **— lectura del Consolidado_Tabulado —** | | |
-| `NOMBRE_CARPETA_DETALLES` | `'Detalles diarios'` |  |
-| `EXT_CONSOL` | `('.xlsm', '.xlsx', '.xlsb')` |  |
-| `COLS_CONSOL` | `dict de 9 claves: 'A', 'B', 'C', …` | Columnas de la hoja "Sobrecostos", por letra. |
-| `FILA_ENCABEZADO_CONSOL` | `2` |  |
-| `_CACHE_DIRECTORIOS` | `_comp.CacheDirectorios()` | Acceso a disco con cache (clave para que esto no tarde minutos en el NAS) En una carpeta de red cada consulta es un viaje por la red. |
-| `_CACHE_DIR` | `_CACHE_DIRECTORIOS.datos` |  |
-| `HOJAS_PROPIAS_FIJAS` | `['RESUMEN']` | Hojas que genera este programa; cualquier otra es de alguien mas. |
-| `TRAMOS_DEF` | `lista de 3 elementos: ('Sobrecostos', ('Sobrecosto',)), ('02 Definitivo', ('Definitivo',)), ('Auxiliares', ('Auxiliar', 'Auxiliares Definitivo')), …` | Tramos de <CMgReales>\AAMM\Sobrecostos\02 Definitivo\Auxiliares. |
-| `IDX_CONSOL` | `{_col_a_indice(l): nom for l, nom in COLS_CONSOL.items()}` |  |
-| `COLUMNAS_DATOS` | `lista de 11 elementos: 'central', 'tipo', 'fecha', …` | Columnas del parquet por etapa. |
-| `COLUMNAS_VISTA` | `lista de 27 elementos: 'aamm', 'central', 'tipo', …` |  |
-| `CAB` | `lista de 26 elementos: 'Central', 'Tipo', 'Fecha', …` |  |
-| `_ORDEN` | `COLUMNAS_VISTA[1:]` | Posiciones dentro de la fila que se escribe (COLUMNAS_VISTA sin "aamm", que es el nombre de la hoja). |
-| `I_FECHA` | `_ORDEN.index('fecha')` |  |
-| `I_HORA_DIA` | `_ORDEN.index('hora_dia')` |  |
-| `I_HORA_MES` | `_ORDEN.index('hora_mes')` |  |
-| `I_NUM_INI` | `_ORDEN.index('sc_def')` |  |
-| `I_NUM_FIN` | `_ORDEN.index('usd')` |  |
-| `I_DETALLE` | `_ORDEN.index('detalle')` |  |
-| `I_DIFERENCIAS` | `tuple((_ORDEN.index(c) for c in ('d_rpre_def', 'd_rdef_rpre', 'd_rdef_def')))` |  |
-| `I_BANDERAS` | `tuple((_ORDEN.index(c) for c in ('cambia_gen', 'cambia_cv', 'cambia_cmg', 'formula_mismat…` |  |
-
-### Clases
-
-#### `class _Perezoso`
-
-Carga un modulo la PRIMERA vez que se usa, no al arrancar.
-
-pandas, pyarrow y duckdb tardan varios segundos en importarse cuando el
-antivirus corporativo revisa cada archivo del paquete, y ese costo se
-pagaba antes de dibujar la ventana. Con esto la ventana aparece de
-inmediato y el costo se paga recien al consolidar, donde ademas se ve
-en la barra de progreso.
-
-Se comporta como el modulo: pd.DataFrame, duckdb.connect, etc.
-
-- `def __init__(self, nombre)`
-
-**— Ventana —**
-
-#### `class App`
-
-- `def __init__(self, root)`
-- `def log(self, msg)`
-- `def set_progreso(self, **kw)`
-- `def set_estado(self, txt)`
-- `def tick(self)`
-- `def botones(self, activos)`
-- `def lanzar(self, funcion, **kw)`
-- `def elegir_cmg(self)`
-- `def elegir_archivo(self, aamm, etapa)`
-- `def elegir_carpeta(self, aamm, etapa)` — Apuntar directo a una carpeta 'Detalles diarios'.
-- `def olvidar_manual(self, aamm, etapa)`
-- `def refrescar(self, solo=None)` — Busca los archivos en segundo plano, para no congelar la ventana.
-- `def construir_filas(self, meses)`
-- `def cambiar_inclusion(self, m)`
-- `def alternar(self, m)`
-- `def refrescar_instantaneas(self, meses=None)` — Rehace lo que pintar() va a leer.
-- `def pintar(self)` — Solo mueve widgets: todo lo que sabe del disco sale de instant.
-- `def meses_visibles(self)`
-- `def tolerancia(self)`
-- `def confirmar_todo(self)`
-- `def consolidar(self, meses=None, forzar=False)`
-- `def rearmar_vista(self, meses=None)`
-- `def exportar(self)`
-
-### Funciones
-
-#### `def cdir(anio)`
-
-#### `def dir_parquet(anio)`
-
-#### `def dir_vistas(anio)`
-
-#### `def estado_path(anio)`
-
-#### `def rutas_path(anio)`
-
-#### `def cdir_mdb(anio)`
-
-Carpeta del comparador de .mdb: se consulta en modo solo lectura.
-
-#### `def rutas_mdb_path(anio)`
-
-#### `def leer_json(path, defecto=None)`
-
-#### `def leer_config()`
-
-#### `def guardar_config(data)`
-
-#### `def huella(ruta)`
-
-#### `def subcarpeta(padre, nombre_buscado)`
-
-#### `def buscar_mdb(carpeta, patron)`
-
-#### `def es_hoja_propia(nombre, meses=None)`
-
-#### `def hojas_ajenas(destino, log=print)`
-
-#### `def respaldar(destino, anio, log=print)`
-
-#### `def cargar_estado(anio)`
-
-#### `def guardar_estado(anio, est)`
-
-#### `def firma_vistas(meses)`
-
-#### `def color_de(estado)`
-
-#### `def carpeta_definitivo(raiz_cmg, aamm)`
-
-Devuelve (carpeta_auxiliares | None, hasta_donde_se_llego).
-
-El segundo valor es para mostrarlo en la ventana: si la estructura cambio,
-conviene ver en que tramo se corto en lugar de un "sin ruta" pelado.
-
-**— Resolucion de rutas del Consolidado_Tabulado —**
-
-#### `def ruta_json_mes(aamm)`
-
-#### `def rutas_desde_json_mes(aamm)`
-
-(rdef, rpre) con las rutas de los .mdb que dejo el otro programa.
-
-#### `def rutas_manuales_mdb(anio)`
-
-Las carpetas que el usuario ya eligio en el comparador de .mdb.
-
-Se leen en modo solo lectura: este programa nunca escribe ese archivo.
-
-#### `def excel_en_detalles(carpeta, log=print)`
-
-El Consolidado_Tabulado de una carpeta 'Detalles diarios'.
-
-NO se exige un nombre exacto: se toma el unico Excel que haya. Si hay
-varios, se descartan las copias ("- copia", "- Copy", "(2)") y los
-temporales de Excel, y se prefiere el que mencione "Consolidado" o
-"Tabulado"; a igualdad, el mas reciente.
-
-#### `def detalles_junto_al_mdb(ruta_mdb)`
-
-La carpeta 'Detalles diarios' que corresponde a un .mdb de SSCC.
-
-Se busca primero DENTRO de la carpeta del .mdb (caso Rpre/Rdef, donde
-cuelga de '01 Sobrecostos') y despues como HERMANA (caso Definitivo,
-donde el .mdb esta en 'Auxiliares' y 'Detalles diarios' esta al lado).
-Asi la misma funcion sirve para las tres etapas sin ramificar.
-
-#### `def mdb_sscc_de_etapa(aamm, etapa, raiz_cmg, manual_mdb)`
-
-Ubica el .mdb de SSCC de una etapa, que es el ancla de la busqueda.
-
-#### `def resolver_rutas(aamm, raiz_cmg, manuales, manual_mdb)`
-
-({etapa: ruta|None}, {etapa: diagnostico}) del Consolidado_Tabulado.
-
-#### `def leer_consolidado_tabulado(ruta, log=print)`
-
-DataFrame: central, tipo, dia, hora_dia, sobrecosto, gen, cv, cmg, usd.
-
-Usa python_calamine si esta disponible (varias veces mas rapido que
-openpyxl en archivos grandes, que es el "truquito" para que esto no se
-demore como los .mdb por red); si no esta instalado, cae a openpyxl.
-
-#### `def hora_mensual(dia, hora_dia, acumulado_por_dia_dict)`
-
-hora_mes = horas de los dias 1..dia-1 + hora_dia.
-
-acumulado_por_dia_dict: {dia: horas_acumuladas_antes_de_ese_dia}, calculado
-sobre las horas que realmente trae el archivo (asi un dia de 23 o 25
-horas por cambio de hora no desalinea los dias siguientes: el archivo
-manda, no el calendario).
-
-#### `def acumulado_por_dia(df, archivo='archivo', mes='mes desconocido', log=print)`
-
-Calcula acumulados y avisa si la secuencia horaria puede desalinearse.
-
-#### `def dir_datos(aamm, etapa)`
-
-#### `def path_vista(aamm)`
-
-#### `def dir_resultados_anuales(anio)`
-
-00_Salidas/AAAA, directo bajo el anio: 00_Salidas solo tiene resultados,
-el estado y los datos intermedios del comparador viven en __config__.
-
-#### `def path_excel_mes(aamm)`
-
-#### `def path_excel_anual(aa)`
-
-#### `def datos_completos(aamm, etapa)`
-
-El parquet de esa etapa, ¿trae todas las columnas de hoy?
-
-Los parquet escritos por una version anterior no tienen fecha ni
-hora_dia; se tratan como desactualizados para que se vuelvan a
-consolidar en vez de reventar al armar la vista.
-
-#### `def estado_etapa(est, aamm, etapa, rutas)`
-
-#### `def instantanea_mes(est, aamm, rutas)`
-
-Todo lo que pintar() necesita saber del disco, resuelto de una vez.
-
-pintar() se llama en cada click —marcar un mes, terminar una etapa— y
-antes preguntaba al disco en cada vuelta: un is_file() por etapa sobre la
-carpeta de red, mas el esquema del parquet. Eran decenas de viajes por
-repintado y en el NAS marcar una casilla tardaba lo mismo que la busqueda
-completa. Ahora el disco se lee aca, SIEMPRE desde el hilo de fondo, y la
-ventana pinta con lo que quedo guardado en memoria.
-
-#### `def consolidar_etapa(aamm, etapa, ruta, est, log=print)`
-
-#### `def etapas_consolidadas(aamm)`
-
-#### `def vista_completa(aamm)`
-
-#### `def construir_vista(aamm, tol=0.01, log=print)`
-
-Pivotea SC/Gen/CV/CMg de las etapas disponibles y arma las banderas.
-
-'cambia_X' es cierto si esa variable difiere en mas de `tol` (proporcion,
-ej. 0.01 = 1%) entre alguna pareja de etapas que si estan consolidadas.
-'formula_mismatch' es cierto si en alguna etapa Sobrecosto no calza con
-(CV-CMg)*Gen*USD mas alla de la tolerancia.
-
-#### `def asegurar_vista(aamm, tol=0.01, log=print)`
-
-#### `def exportar_excel(destino, meses, solo_dif, tolerancia, log=print, preservar=True)`
-
-Igual espiritu que exportar_excel: solo pisa sus propias hojas.
-
-#### `def main()`
-
-
----
-
 ## Constantes definidas en más de un archivo
 
 Cada una es un punto donde un cambio hay que hacerlo en varios lados a la vez. Candidatas a mudarse a `__comun__/`.
 
 | Constante | Archivos |
 |---|---|
-| `APP_TITULO` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `BASE` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `APP_TITULO` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `BASE` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `BLOQUES_POR_DIA` | `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` |
 | `CARPETA` | `Revisor_Relq/__comun__/config.py`, `Revisor_Relq/__comun__/salidas.py` |
 | `CARPETA_ANTERIOR` | `Revisor_Relq/__comun__/config.py`, `Revisor_Relq/__comun__/salidas.py` |
 | `CENTRALES_EMBALSE` | `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
 | `CHUNK` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
-| `CLAVE_JSON_PROPIA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `COLORES` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `COLUMNAS_VISTA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `COL_HORA` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Herramientas/Comparador_Etapas.py` |
-| `CONFIG_PATH` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py`, `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `CONFIG_RAIZ` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `CLAVE_JSON_PROPIA` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `COLORES` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `COLUMNAS_VISTA` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `COL_HORA` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py` |
+| `CONFIG_PATH` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py`, `Revisor_Relq/Herramientas/Consolidado_tabulado.py`, `Revisor_Relq/Herramientas/Exporta_Retiros.py`, `Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
+| `CONFIG_RAIZ` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `DIR_CONFIG` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
-| `DIR_REVISOR` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `DIR_REVISOR` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `DIR_SCRIPT` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Sobrecostos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
 | `EPS_CERO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py` |
-| `ETAPAS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `ETIQUETA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `ETIQUETA_SLOT` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `FALTAN` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `ETAPAS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `ETIQUETA` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `ETIQUETA_SLOT` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `FALTAN` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `FILA_DESTINO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` |
 | `FUENTES` | `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py` |
-| `HOJAS_PROPIAS_FIJAS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `HOJAS_PROPIAS_FIJAS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `HOJA_DESTINO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` |
+| `INSTRUCCIONES` | `Revisor_Relq/Herramientas/Consolidado_tabulado.py`, `Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py` |
 | `LARGO_TEXTO` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
-| `LIMITE_FILAS_HOJA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `LIMITE_FILAS_HOJA` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `MESES` | `Revisor_Relq/__comun__/balance.py`, `Revisor_Relq/__comun__/salidas.py` |
-| `NOMBRE_JSON_MES` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `NOMBRE_JSON_MES` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `NS_REL` | `Revisor_Relq/__comun__/excel_xml.py`, `Revisor_Relq/15min/revisor/lectores.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/revisor/lectores.py` |
 | `NS_XL` | `Revisor_Relq/__comun__/excel_xml.py`, `Revisor_Relq/15min/revisor/lectores.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/revisor/lectores.py` |
-| `PAT_COPIA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `PAT_SOB` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `PAT_SSCC` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `REQUISITOS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `SALIDAS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `PAT_COPIA` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `PAT_SOB` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `PAT_SSCC` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `REQUISITOS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `SALIDAS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `SECCION_CONFIG` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
 | `SERVER` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
-| `SLOTS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `TRAMOS_DEF` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `SLOTS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `TRAMOS_DEF` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `TRASPASO_ORIGEN` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
 | `TRASPASO_VERSION_MAX` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
-| `_CACHE_DIR` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
-| `_CACHE_DIRECTORIOS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `_CACHE_DIR` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `_CACHE_DIRECTORIOS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `_NECESITA` | `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py` |
 | `_RAIZ_COMUN` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
 | `_TIENE` | `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py` |

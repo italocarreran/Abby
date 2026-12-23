@@ -74,12 +74,12 @@ Junto a los `.py`, fuera del árbol del mes:
 
 ```
 <carpeta de los scripts>/
-├── Herramientas/                     ← actualizador y comparadores
 └── Revisor_Relq/
     ├── Revisor_Reliquidacion.py
     ├── Revisor_Reliquidacion_15min.py
     ├── Horario/                      ← actualizadores/, Reemplazos REUC/, revisor/
     ├── 15min/                        ← lo mismo, para 15 minutos
+    ├── Herramientas/                 ← actualizador y comparadores
     ├── __comun__/                    ← código compartido
     ├── 00_Salidas/AAAA/MM Mes/       ← únicamente resultados
     └── __config__/

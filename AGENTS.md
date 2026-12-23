@@ -50,8 +50,8 @@ guarda ningún JSON ni dato intermedio en `00_Salidas/`: esa carpeta es solo par
 resultados. Un script movido tiene que seguir resolviendo la raíz compartida.
 
 **Carpeta de programas nueva:** sumarla a `CARPETAS_ALCANCE` de
-`Herramientas/Actualizar_desde_GitHub.py`, o el usuario no la recibe al
-actualizar. Lo cubre `Herramientas/test_actualizar_github.py`.
+`Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py`, o el usuario no la recibe
+al actualizar. Lo cubre `test_actualizar_github.py`, al lado.
 
 **No abrir los archivos vecinos "para tener contexto".** Si de verdad hace falta uno
 más, pedirlo explícitamente y decir por qué. Leer de más es exactamente el problema
@@ -165,9 +165,10 @@ Estas ya están establecidas en el código existente. **Todo script nuevo las re
 - **Limpiar antes de escribir.** Reliquidar es reciclar el cuadro de un mes pasado:
   los archivos llegan dimensionados para el mes anterior. Si el mes nuevo trae menos
   filas y no se limpia, quedan las viejas abajo y los totales salen inflados.
-- **Los scripts hermanos localizan al Revisor por su archivo.** Un script fuera de
-  `Revisor_Relq/` busca entre sus carpetas hermanas la que contiene
-  `Revisor_Reliquidacion.py`; no depende del nombre `Revisor_Relq`, que ya cambió.
+- **Los scripts de `Herramientas/` toman como Revisor la carpeta de arriba**, y
+  comprueban que tenga `Revisor_Reliquidacion.py`; no dependen del nombre
+  `Revisor_Relq`, que ya cambió. Excepción: el actualizador, porque las rutas de
+  GitHub sí lo llevan.
 - **El JSON de traspaso es opcional.** El revisor puede pasar
   `__config__/AAAA/MM Mes/_traspaso_actualizador.json` como único argumento; **sin argumento
   cada script tiene que seguir funcionando solo**, buscando los archivos por su
@@ -192,7 +193,7 @@ xlwings ya escrito. Usarla al crear un script nuevo en vez de reinventarlo.
 | Sufijo de revisión distinto entre archivos | Un `.mdb` en `R01P` con el resto en `R01D` no es error del árbol, pero suele explicar descuadres de monto. |
 | Copiar un maestro a su copia | `shutil.copy2`, que conserva la fecha. Con `copy()` a secas el revisor la sigue marcando en amarillo, porque compara por fecha. |
 | El `~$` de Excel | No sirve para saber si un libro está abierto: Excel lo deja huérfano cuando se cae. Comprobar que se pueda escribir abriéndolo en `r+b`. |
-| "Arreglar" el subrayado de `from __comun__ import ...` tocando el código | Ese subrayado (`reportMissingImports`) es **solo del analizador**: Pylance no ejecuta el `sys.path.insert`, así que no ve la carpeta hermana. El programa corre perfecto. Se arregla con `python.analysis.extraPaths` en el `.vscode/settings.json` de cada carpeta — que ya está puesto. Copiar `__comun__/` adentro de cada programa, o volver a duplicar el código para que "no moleste", rompe la única regla que sostiene todo esto: lo compartido vive en **un solo** lugar. |
+| "Arreglar" el subrayado de `from __comun__ import ...` tocando el código | Ese subrayado (`reportMissingImports`) es **solo del analizador**: Pylance no ejecuta el `sys.path.insert`, así que no ve la carpeta. El programa corre perfecto. Se arregla con `python.analysis.extraPaths` en el `.vscode/settings.json` de cada carpeta — que ya está puesto. Copiar `__comun__/` adentro de cada programa, o volver a duplicar el código para que "no moleste", rompe la única regla que sostiene todo esto: lo compartido vive en **un solo** lugar. |
 | Un `from __comun__ ...` o `from revisor ...` sin `try/except ImportError` | Va **siempre** adentro de la guarda que llama a `_morir()`/`_morir_import()`, y esa función tiene que estar definida antes. Lanzado con `pythonw` no hay consola: un `ImportError` suelto mata el script en silencio y solo se ve que la ventana no aparece. Por eso `_morir()` no puede mudarse a `__comun__/`: es lo que avisa cuando `__comun__/` es lo que falta. **Ya se rompió tres veces.** |
 | Sacar una función a `__comun__/` y "simplificarla" de paso | La versión extraída tiene que dar **exactamente** lo mismo que la vieja para toda entrada, incluidos los casos que parecen muertos. `color_de` perdió el estado `desactualizado` y el gris por omisión; `mes_incluido` cambió la clave en la que se guarda la marca y dejó de leer los `estado.json` que ya existían. Ninguna de las dos falla: mienten en silencio. Comparar vieja contra nueva con una batería de entradas antes de dar por buena la extracción. |
 | Un ayudante que se muda y su llamador que se queda | Al sacar código a `revisor/*.py`, comprobar que el punto de entrada siga **resolviendo todos los nombres que usa**. `_suma_rango_openpyxl` se fue a `lectores.py` y `leer_valor_excel` se quedó usándolo: como el uso estaba dentro de un `try/except`, no reventaba — caía al camino de Excel por COM. El número salía **bien**, así que no se notaba, pero cada rango abría Excel en la T:, que es justo lo que el camino rápido existe para evitar. Lo cubre `revisor/test_modulos_fase4.py`. |
@@ -277,7 +278,7 @@ tienen bloque en `MAPA.md`.
   `00_Salidas/` de `_sal.raiz_salidas()`, nunca armadas a mano.** Si quien
   actualizó todavía tiene la carpeta afuera, usan esa; un script que la arme por
   su cuenta leería otra, sin ningún error. La única copia de la regla de
-  `__config__/` está en `Herramientas/Actualizar_desde_GitHub.py`, que no puede importar
+  `__config__/` está en `Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py`, que no puede importar
   `__comun__/`.
 - **Al migrar una pieza, la versión que queda en `__comun__/` es la más defensiva de
   las que había**, y las diferencias se anotan en el docstring del módulo. No

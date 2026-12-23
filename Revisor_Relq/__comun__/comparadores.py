@@ -113,18 +113,6 @@ class CachePorArchivo:
         return valor
 
 
-def hallar_revisor(raiz):
-    """Encuentra la carpeta hermana por su entry point, no por su nombre."""
-    raiz = Path(raiz)
-    preferida = raiz / "Revisor_Relq"
-    if (preferida / "Revisor_Reliquidacion.py").is_file():
-        return preferida
-    for carpeta in sorted(p for p in raiz.iterdir() if p.is_dir()):
-        if (carpeta / "Revisor_Reliquidacion.py").is_file():
-            return carpeta
-    return None
-
-
 def abrir_en_explorador(ruta, es_archivo=True):
     """Abre la carpeta existente más cercana sin ejecutar el archivo."""
     if not ruta:
