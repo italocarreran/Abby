@@ -68,7 +68,7 @@ Convenciones de esta página:
 - [`Revisor_Relq_15min/revisor/verificaciones.py`](#revisor_relq_15minrevisorverificacionespy) — 1548 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Comparadores/Comparador_Etapas.py`](#comparadorescomparador_etapaspy) — 2485 líneas — Comparador_Etapas.py
 - [`Comparadores/Comparador_Tabulado.py`](#comparadorescomparador_tabuladopy) — 1779 líneas — Comparador_Tabulado.py
-- [`Herramientas/Actualizar_desde_GitHub.py`](#herramientasactualizar_desde_githubpy) — 503 líneas — Actualizar_desde_GitHub.py
+- [`Herramientas/Actualizar_desde_GitHub.py`](#herramientasactualizar_desde_githubpy) — 506 líneas — Actualizar_desde_GitHub.py
 
 
 ---

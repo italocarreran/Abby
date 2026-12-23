@@ -372,8 +372,11 @@ class Ventana:
         rama = self.rama.get().strip()
         if not rama or self.ocupado:
             return
+        # Se olvida la revision anterior: si esta falla, no puede quedar
+        # habilitado un boton que escriba los archivos de la otra rama.
+        self.remotos, self.cambios, self.marcados = {}, {}, set()
+        self._armar_arbol()
         self._ocupar(True, f"Revisando la rama '{rama}'...")
-        self.arbol.delete(*self.arbol.get_children())
 
         def trabajo():
             remotos = archivos_del_zip(bajar_zip(rama))
