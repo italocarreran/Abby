@@ -28,5 +28,5 @@ leían o en los que escribían.
 vive en `../../../__config__/config.json`. Si algún día se mueve un script, su
 `CONFIG_PATH` tiene que seguir resolviendo exactamente ese archivo.
 
-Todos usan el módulo común (`../../../__comun__/config.py`) para el manejo del
+Todos usan el módulo común (`../../__comun__/config.py`) para el manejo del
 config — ver `MAPA.md` → "El módulo común".

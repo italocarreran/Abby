@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import unittest
 
-RAIZ = Path(__file__).resolve().parents[3]
+RAIZ = Path(__file__).resolve().parents[2]
 DIR_REVISOR = Path(__file__).resolve().parents[1]
 for carpeta in (RAIZ, DIR_REVISOR):
     if str(carpeta) not in sys.path:

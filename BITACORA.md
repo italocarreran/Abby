@@ -78,9 +78,12 @@ carpetas con lo que ocupan, ordenado.
 - `Revisor_Relq/` tiene los dos Revisores sueltos y `Horario/` y `15min/`, cada
   una con `actualizadores/`, `Reemplazos REUC/` y `revisor/`. Desaparece
   `Revisor_Relq_15min/`. Las entradas de abajo usan las rutas viejas.
-- `__config__/`, `00_Salidas/`, `__comun__/`, `Comparadores/` y `Herramientas/`
-  no se movieron: los ajustes y resultados guardados siguen sirviendo.
-- Los scripts movidos quedan un nivel más abajo (`parents[3]` llega a la raíz).
+- `__comun__/` pasó adentro de `Revisor_Relq/` (también lo pidió). Los
+  comparadores lo leen desde ahí.
+- `__config__/`, `00_Salidas/`, `Comparadores/` y `Herramientas/` no se
+  movieron: los ajustes y resultados guardados siguen sirviendo.
+- Los scripts movidos quedan un nivel más abajo: `parents[3]` llega a la raíz y
+  `parents[2]` a `Revisor_Relq/`.
   Cada Revisor pone su `DIR_VERSION` primera en `sys.path`: las dos versiones
   tienen un paquete `revisor`, y en un PC actualizado puede quedar el viejo.
 - **Ojo:** el actualizador no borra; las carpetas viejas se borran a mano

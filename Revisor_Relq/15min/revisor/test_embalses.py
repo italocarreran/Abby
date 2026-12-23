@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[3]
+RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
-sys.path.insert(0, str(RAIZ / "Revisor_Relq" / "15min"))
+sys.path.insert(0, str(RAIZ / "15min"))
 from revisor import embalses  # noqa: E402
 
 
@@ -19,7 +19,7 @@ class Embalses(unittest.TestCase):
         self.ruta = Path(self.tmp.name) / "__config__" / "centrales_embalse_15min.json"
 
     def test_vive_en_config(self):
-        self.assertEqual(embalses.RUTA, RAIZ / "__config__" / "centrales_embalse_15min.json")
+        self.assertEqual(embalses.RUTA, RAIZ.parent / "__config__" / "centrales_embalse_15min.json")
 
     def test_sin_archivo(self):
         self.assertEqual(embalses.leer(self.ruta), ([], []))

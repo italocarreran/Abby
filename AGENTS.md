@@ -31,8 +31,9 @@ pero comparte su raíz con otras carpetas necesarias:
 - `Revisor_Reliquidacion.py` (horario) y `Revisor_Reliquidacion_15min.py` son
   los **únicos `.py` sueltos** en la raíz de `Revisor_Relq/`. Lo que ocupa cada
   uno está en `Horario/` y en `15min/`, con la misma forma adentro.
-- `__comun__/` es el módulo compartido y vive **afuera**, junto a `Revisor_Relq/`.
-- `__config__/` vive también afuera y contiene todos los JSON y datos intermedios.
+- `Revisor_Relq/__comun__/` es el módulo compartido. Los comparadores también lo
+  usan, desde ahí.
+- `__config__/` vive afuera, junto a `Revisor_Relq/`, y contiene todos los JSON y datos intermedios.
 - `actualizadores/` tiene los 8 que el Revisor lanza por botón.
 - `Reemplazos REUC/` — con ese nombre exacto, espacio y mayúsculas, porque el
   Revisor lo busca literal — tiene el noveno.
@@ -208,7 +209,7 @@ xlwings ya escrito. Usarla al crear un script nuevo en vez de reinventarlo.
 python generar_interfaces.py            # regenera INTERFACES.md
 python generar_interfaces.py --check    # sale con 1 si quedó desactualizado
 python generar_interfaces.py --esqueleto-mapa   # bloques para los .py que faltan en MAPA.md
-python __comun__/test_config.py   # pruebas del módulo común
+python Revisor_Relq/__comun__/test_config.py   # pruebas del módulo común
 python Revisor_Relq/Horario/revisor/test_estado.py   # pruebas internas del Revisor
 ```
 
@@ -267,12 +268,13 @@ tienen bloque en `MAPA.md`.
 - **Los comparadores comparten solo infraestructura en
   `__comun__/comparadores.py`.** Se usa composición (`ColaTk`, caché, estado,
   respaldo); sus motores Access/Tabulado y reglas de Excel permanecen separados.
-- **Un script de `actualizadores/` está una carpeta más lejos de `__comun__/` que el
-  Revisor.** `__comun__/` vive junto a `Revisor_Relq/`, no dentro de él. Python
-  solo agrega al `sys.path` la carpeta del propio script, así que al ejecutarlo
-  suelto se agrega la raíz común antes:
-  `sys.path.insert(0, str(DIR_SCRIPT.parent.parent))`. Ver cómo lo hace
-  `actualizadores/Actualiza_SC_CO.py`.
+- **`__comun__/` y `__config__/` están a distinta altura.** `__comun__/` vive
+  adentro de `Revisor_Relq/` (pedido de Italo, 2026-12-23) y `__config__/`
+  afuera, al lado. Desde un script de `actualizadores/` son `parents[2]` y
+  `parents[3]`. Python solo agrega al `sys.path` la carpeta del propio script,
+  así que antes de importar se agrega `Revisor_Relq/`:
+  `sys.path.insert(0, str(DIR_SCRIPT.parents[1]))`. Ver cómo lo hace
+  `Horario/actualizadores/Actualiza_SC_CO.py`.
 - **Al migrar una pieza, la versión que queda en `__comun__/` es la más defensiva de
   las que había**, y las diferencias se anotan en el docstring del módulo. No
   "elegir la del archivo más nuevo": hay que mirarlas todas.

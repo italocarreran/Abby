@@ -14,6 +14,6 @@ que los tres tienen que quedar siempre en esta misma carpeta.
 vive en `../../../__config__/config.json`. Si algún día se mueve un script, su
 `CONFIG_PATH` tiene que seguir resolviendo exactamente ese archivo.
 
-`Actualiza_SC_CO.py` ya usa el módulo común (`../../../__comun__/config.py`) en vez de
+`Actualiza_SC_CO.py` ya usa el módulo común (`../../__comun__/config.py`) en vez de
 tener su propia copia del manejo del config. Los otros 7 todavía tienen la copia
 propia — ver `MAPA.md` → "El módulo común".

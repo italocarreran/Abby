@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-RAIZ = Path(__file__).resolve().parents[3]
+RAIZ = Path(__file__).resolve().parents[2]
 REVISOR = Path(__file__).resolve().parents[1]
 for carpeta in (RAIZ, REVISOR):
     if str(carpeta) not in sys.path:

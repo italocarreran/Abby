@@ -46,7 +46,7 @@ REMOTOS = {
     REVISOR_15: b"nuevo\n",
     LECTORES: b"nuevo\n",
     REUC: b"nuevo\n",
-    "__comun__/config.py": b"igual\n",
+    "Revisor_Relq/__comun__/config.py": b"igual\n",
     "README.md": b"no va",
     "generar_interfaces.py": b"no va",
     "Revisor_Relq/README.md": b"no va",
@@ -58,7 +58,7 @@ REMOTOS = {
 LOCALES = {
     REVISOR_15: b"viejo\n",
     REUC: b"viejo\n",
-    "__comun__/config.py": b"igual\r\n",
+    "Revisor_Relq/__comun__/config.py": b"igual\r\n",
     "__config__/config.json": b"mio",
 }
 
@@ -80,13 +80,13 @@ class TestComparar(unittest.TestCase):
 
     def test_solo_lo_que_se_ocupa_para_correr(self):
         m = _modulo()
-        for dentro in (REVISOR_15, LECTORES, REUC, "__comun__/config.py",
+        for dentro in (REVISOR_15, LECTORES, REUC, "Revisor_Relq/__comun__/config.py",
                        "Comparadores/Comparador_Etapas.py",
                        "Herramientas/Actualizar_desde_GitHub.py"):
             self.assertTrue(m.en_alcance(dentro), dentro)
         for fuera in ("README.md", "BITACORA.md", "generar_interfaces.py",
                       "docs/a.md", "scripts/verificar.sh",
-                      "Comparadores/README.md", "__comun__/test_config.py",
+                      "Comparadores/README.md", "Revisor_Relq/__comun__/test_config.py",
                       "Revisor_Relq/.vscode/settings.json",
                       "Revisor_Relq/__pycache__/a.pyc",
                       "__config__/config.json", "00_Salidas/a.xlsx"):

@@ -70,14 +70,14 @@ def _morir(titulo, mensaje):
 # Va detras de _morir a proposito: lanzado por el Revisor con pythonw no hay
 # consola, asi que un ImportError suelto moriria callado.
 try:
-    sys.path.insert(0, str(DIR_SCRIPT.parents[2]))
+    sys.path.insert(0, str(DIR_SCRIPT.parents[1]))
     from __comun__ import config as _cfg
     from __comun__ import traspaso as _traspaso
     from __comun__ import texto as _texto
 except ImportError as e:
     _morir("Falta la carpeta __comun__/",
            "No se pudo cargar __comun__/.\n\n"
-           "Tiene que estar la carpeta '__comun__' hermana de Revisor_Relq.\n"
+           "Tiene que estar la carpeta '__comun__' adentro de Revisor_Relq.\n"
            "Baja el repositorio completo, no los .py sueltos.\n\n"
            f"Carpeta actual: {DIR_SCRIPT}\n\nDetalle: {e}")
 

@@ -7,9 +7,10 @@ prorrateador y los cargadores de datos.
 
 **`Revisor_Relq/` y `Comparadores/` son las dos carpetas de programas.**
 Descargás el repositorio (`Code` → `Download ZIP`), lo descomprimís y conservás
-ambas como hermanas. `00_Salidas/`, `__config__/` y `__comun__/` viven al lado. `00_Salidas/`
+ambas como hermanas. `00_Salidas/` y `__config__/` viven al lado. `00_Salidas/`
 contiene solamente Excel/resultados; `__config__/` concentra todos los JSON,
-estados y datos intermedios; `__comun__/` contiene el código compartido.
+estados y datos intermedios. El código compartido está en `Revisor_Relq/__comun__/`,
+que también usan los comparadores.
 
 Lo que no se sube y aparece solo al usarlo: `00_Salidas/` y `__config__/`.
 Ambas usan la estructura `AAAA/MM Mes` cuando corresponde. La segunda guarda
@@ -28,12 +29,12 @@ carpeta y marcar una carpeta marca lo que cambió adentro. *Actualizar lo
 marcado* copia solo eso, encima de lo que hay (sin respaldo: lo anterior queda
 en GitHub).
 
-- **Trae:** `Revisor_Relq/`, `Comparadores/`, `__comun__/` y `Herramientas/`.
+- **Trae:** `Revisor_Relq/`, `Comparadores/` y `Herramientas/`.
 - **No trae:** notas (`.md`), `docs/`, `scripts/`, pruebas (`test_*.py`),
   `.vscode/` ni lo suelto en la raíz.
 - **Nunca toca** `__config__/` ni `00_Salidas/`, y nunca borra nada: si un
   archivo se movió, el viejo queda. Quien actualice desde antes del 2026-12-23
-  puede borrar a mano `Revisor_Relq_15min/` y, dentro de `Revisor_Relq/`, las
+  puede borrar a mano `Revisor_Relq_15min/`, el `__comun__/` de la raíz y, dentro de `Revisor_Relq/`, las
   carpetas sueltas `actualizadores/`, `revisor/` y `Reemplazos REUC/` (ahora
   están en `Horario/` y `15min/`).
 
@@ -67,7 +68,6 @@ INTERFACES.md                   generado — firmas, constantes y dependencias
 generar_interfaces.py           el generador de INTERFACES.md
 docs/                           referencia de dominio y flujo de trabajo
 scripts/                        sincronizar.sh, verificar.sh, codex_setup.sh
-__comun__/                     código común y sus pruebas
 __config__/                     configuración/estado/caché local (ignorada por Git)
 Comparadores/                   comparadores anuales (hermana del Revisor)
 ├── Comparador_Etapas.py
@@ -82,10 +82,11 @@ Revisor_Relq/                   ← CARPETA DEL REVISOR (se entra acá)
 │   ├── actualizadores/              los 8 que se lanzan por botón
 │   ├── Reemplazos REUC/             el noveno (ActualizaRemplazos.py)
 │   └── revisor/                     componentes internos (no se ejecutan)
-└── 15min/                           lo que ocupa el de 15 minutos
-    ├── actualizadores/
-    ├── Reemplazos REUC/
-    └── revisor/
+├── 15min/                           lo que ocupa el de 15 minutos
+│   ├── actualizadores/
+│   ├── Reemplazos REUC/
+│   └── revisor/
+└── __comun__/                       código común (también lo usan los comparadores)
 ```
 
 **Horario o 15 minutos:** cada mes es de un solo modo. Para un mes horario se
@@ -113,7 +114,7 @@ hace falta: los scripts agregan `__comun__/` al `sys.path` al arrancar, pero
 Pylance no ejecuta nada, solo mira esas rutas. Si el subrayado aparece igual,
 es una de estas tres:
 
-1. `__comun__/` no está todavía al lado de `Revisor_Relq/` — bajá el
+1. `__comun__/` no está todavía adentro de `Revisor_Relq/` — bajá el
    repositorio de nuevo, esa carpeta es código y viaja con los programas.
 2. Abriste una carpeta que no trae el `.vscode/` (por ejemplo una subcarpeta
    suelta). Abrí la carpeta de trabajo, `Revisor_Relq/` o `Comparadores/`.
@@ -124,7 +125,7 @@ es una de estas tres:
 
 ```
 python generar_interfaces.py          # regenera INTERFACES.md
-python __comun__/test_config.py   # pruebas del módulo común
+python Revisor_Relq/__comun__/test_config.py   # pruebas del módulo común
 ```
 
 Solo biblioteca estándar, Python 3.9 o superior. Subí el `INTERFACES.md` resultante

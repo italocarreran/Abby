@@ -74,7 +74,6 @@ Junto a los `.py`, fuera del árbol del mes:
 
 ```
 <carpeta de los scripts>/
-├── __comun__/                        ← código compartido
 ├── __config__/
 │   ├── config.json                   ← compartido por Revisor/actualizadores/comparadores
 │   ├── reemplazos_reuc.json          ← propio del actualizador REUC
@@ -85,7 +84,8 @@ Junto a los `.py`, fuera del árbol del mes:
     ├── Revisor_Reliquidacion.py
     ├── Revisor_Reliquidacion_15min.py
     ├── Horario/                      ← actualizadores/, Reemplazos REUC/, revisor/
-    └── 15min/                        ← lo mismo, para 15 minutos
+    ├── 15min/                        ← lo mismo, para 15 minutos
+    └── __comun__/                    ← código compartido
 ```
 
 ### Notas del árbol

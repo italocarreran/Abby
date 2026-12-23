@@ -22,7 +22,7 @@ import unittest
 from pathlib import Path
 
 REVISOR = Path(__file__).resolve().parents[1]
-RAIZ = REVISOR.parents[1]
+RAIZ = REVISOR.parent
 sys.path.insert(0, str(RAIZ))
 
 from __comun__ import config as _cfg  # noqa: E402

@@ -41,7 +41,7 @@ def _morir_import(mensaje, titulo="Falta la carpeta __comun__/"):
     raise SystemExit(1)
 
 
-DIR_RAIZ_CODIGO = Path(__file__).resolve().parent.parent
+DIR_RAIZ_CODIGO = Path(__file__).resolve().parent
 if str(DIR_RAIZ_CODIGO) not in sys.path:
     sys.path.insert(0, str(DIR_RAIZ_CODIGO))
 # Lo propio de esta version (revisor/, actualizadores/, Reemplazos REUC/) vive
@@ -60,7 +60,7 @@ try:
 except ImportError as e:
     _morir_import(
         "No se pudo cargar __comun__/salidas.py.\n\n"
-        "Tiene que estar la carpeta '__comun__' hermana de Revisor_Relq.\n"
+        "Tiene que estar la carpeta '__comun__' adentro de Revisor_Relq.\n"
         "Baja el repositorio completo, no los .py sueltos.\n\n"
         f"Carpeta actual: {DIR_RAIZ_CODIGO}\n\nDetalle: {e}")
 

@@ -8,7 +8,7 @@ mensual del Revisor:
   `rutas.json` del primer comparador.
 
 Los dos localizan la carpeta hermana que contiene `Revisor_Reliquidacion.py`,
-usan `../__config__/config.json` e importan el paquete hermano `../__comun__/`.
+usan `../__config__/config.json` e importan el paquete `../Revisor_Relq/__comun__/`.
 Estado, rutas, parquet y vistas quedan en `__config__/AAAA/_comparador*`; los JSON
 mensuales, en `__config__/AAAA/MM Mes/`. Solo los Excel mensuales y anuales se
 guardan en `00_Salidas/`.

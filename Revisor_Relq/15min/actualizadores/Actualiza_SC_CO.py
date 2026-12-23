@@ -190,7 +190,7 @@ RE_UNIDAD = re.compile(r"-\d+\s*$")
 # si. Los nombres de siempre se conservan como envoltorios, asi que ningun
 # punto de llamada cambia. Ver MAPA.md, "El modulo comun".
 try:
-    sys.path.insert(0, str(DIR_SCRIPT.parents[2]))
+    sys.path.insert(0, str(DIR_SCRIPT.parents[1]))
     from __comun__ import config as _cfg
     from __comun__ import traspaso as _traspaso
     from __comun__ import texto as _texto
@@ -198,7 +198,7 @@ try:
 except ImportError as e:
     _morir("Falta la carpeta __comun__/",
            "No se pudo cargar __comun__/config.py.\n\n"
-           "Tiene que estar la carpeta '__comun__' hermana de Revisor_Relq,\n"
+           "Tiene que estar la carpeta '__comun__' adentro de Revisor_Relq,\n"
            "con config.py adentro. Baja el repositorio completo, no los .py sueltos.\n\n"
            f"Carpeta actual: {DIR_SCRIPT}\n\nDetalle: {e}")
 

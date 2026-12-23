@@ -15,7 +15,6 @@ Convención de cada bloque: **qué hace · consume · produce · expone · depen
 
 ```
 scripts/                           utilidades de sesión (sincronizar, verificar)
-__comun__/                        código compartido y sus pruebas
 __config__/                        JSON, estados y datos intermedios locales
 Comparadores/                      herramientas anuales, hermanas del Revisor
 ├── Comparador_Etapas.py
@@ -39,10 +38,11 @@ Revisor_Relq/                      ← la carpeta a la que se entra
 │   │   └── Prorratear.py
 │   └── Reemplazos REUC/           usa __config__/reemplazos_reuc.json
 │       └── ActualizaRemplazos.py  y __config__/Auxiliares REUC/
-└── 15min/                         misma forma (ver su sección, al final)
-    ├── revisor/
-    ├── actualizadores/
-    └── Reemplazos REUC/
+├── 15min/                         misma forma (ver su sección, al final)
+│   ├── revisor/
+│   ├── actualizadores/
+│   └── Reemplazos REUC/
+└── __comun__/                     código compartido y sus pruebas
 ```
 
 **Dos versiones, una raíz.** `Revisor_Relq/Horario/` es de la reliquidación
@@ -841,6 +841,8 @@ código.** Corregir el documento cuando haya oportunidad:
 ---
 
 ## El módulo común
+
+Vive en `Revisor_Relq/__comun__/`; acá se lo nombra sin la carpeta.
 
 ### `__comun__/salidas.py` — **hecho**
 

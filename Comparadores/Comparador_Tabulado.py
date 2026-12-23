@@ -196,8 +196,8 @@ if DIR_REVISOR is None:
     )
 assert DIR_REVISOR is not None
 
-DIR_RAIZ = DIR_REVISOR.parent
-sys.path.insert(0, str(DIR_RAIZ))
+# __comun__/ vive adentro de la carpeta del Revisor.
+sys.path.insert(0, str(DIR_REVISOR))
 try:
     from __comun__ import salidas as _sal
     from __comun__ import config as _cfg
@@ -207,9 +207,9 @@ try:
 except ImportError as e:
     _morir(
         "Falta la carpeta __comun__/",
-        "Tiene que estar la carpeta '__comun__' hermana de Revisor_Relq y de\n"
-        "Comparadores. Baja el repositorio completo, no los .py sueltos.\n\n"
-        f"Carpeta actual: {DIR_RAIZ}\n\nDetalle: {e}",
+        "Tiene que estar la carpeta '__comun__' adentro de Revisor_Relq.\n"
+        "Baja el repositorio completo, no los .py sueltos.\n\n"
+        f"Carpeta del Revisor: {DIR_REVISOR}\n\nDetalle: {e}",
     )
 
 

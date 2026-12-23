@@ -71,7 +71,7 @@ def _morir(titulo, mensaje):
 # Implementaciones compartidas; los envoltorios conservan la interfaz historica.
 # Va detras de _morir a proposito: lanzado por el Revisor con pythonw no hay
 # consola, asi que un ImportError suelto moriria callado.
-_RAIZ_COMUN = Path(__file__).resolve().parents[3]
+_RAIZ_COMUN = Path(__file__).resolve().parents[2]
 if str(_RAIZ_COMUN) not in sys.path:
     sys.path.insert(0, str(_RAIZ_COMUN))
 try:
@@ -81,7 +81,7 @@ try:
 except ImportError as e:
     _morir("Falta la carpeta __comun__/",
            "No se pudieron cargar los modulos de __comun__/.\n\n"
-           "Tiene que estar la carpeta '__comun__' hermana de Revisor_Relq.\n"
+           "Tiene que estar la carpeta '__comun__' adentro de Revisor_Relq.\n"
            "Baja el repositorio completo, no los .py sueltos.\n\n"
            f"Carpeta actual: {_RAIZ_COMUN}\n\nDetalle: {e}")
 
