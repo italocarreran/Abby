@@ -2,7 +2,7 @@
 
 Arma a mano tres .xlsx minimos con las columnas que dio la usuaria y comprueba
 el CSV: encabezado, orden de las fuentes, fecha DD/MM/AAAA HH:MM, filtro de
-pagos en 0 y de centrales vacias, bloque de la planilla 3 -> fecha, CRLF y sin
+pagos en 0 y de centrales vacias, bloque de la planilla 3 -> fecha, CRLF y con
 BOM. tkinter se reemplaza por un modulo falso: el script lo importa arriba,
 pero estas pruebas no abren ventanas.
 
@@ -163,9 +163,9 @@ class PagosVarios(unittest.TestCase):
         log = []
         filas, resumen, avisos = pv.generar(self.rutas, "2609", salida, log.append)
         crudo = salida.read_bytes()
-        self.assertFalse(crudo.startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(crudo.startswith(b"\xef\xbb\xbf"))
         self.assertEqual(crudo.count(b"\r\n"), 9)
-        leido = list(csv.reader(crudo.decode("utf-8").splitlines()))
+        leido = list(csv.reader(crudo.decode("utf-8-sig").splitlines()))
         self.assertEqual(leido[0], pv.ENCABEZADO_CSV)
         self.assertEqual(leido[1:], [
             ["01/09/2026 09:00", "", "HE RALCO U2", "1794.478875", "CPF(+)", "37"],
@@ -183,6 +183,22 @@ class PagosVarios(unittest.TestCase):
         self.assertFalse(any("no se encontraron" in a for a in avisos))
         self.assertTrue(any("calzaron 2 tablas" in l for l in log))
         self.assertTrue(any("2 central(es) en D11:E11" in l for l in log))
+
+    def test_enie_bien_y_mal_escrita(self):
+        """Sale CABAÑA, venga bien o ya dañada (CABAÃ‘A) en la planilla."""
+        escribir_xlsx(self.rutas["p6"], {
+            "ENERGIA_Y_CALCULO_CO_ERNC": bloque(
+                {"fecha": "BB", "central": "BE", "pago": "BF", "tipo": "BG",
+                 "bloque": "BD"}, 8,
+                [{"fecha": SERIE_0109_1800, "central": "BESS PE LA CABAÃ‘A",
+                  "pago": 7.0, "tipo": "CO_ERNC", "bloque": 73}]),
+            "CALCULO_REA_CENTRAL": matriz_rea(("BESS PE LA CABAÑA", "PE SAN GABRIEL"))})
+        salida = self.tmp / "pagos_varios_2609.csv"
+        _, _, avisos = pv.generar(self.rutas, "2609", salida, lambda *_: None)
+        texto = salida.read_text(encoding="utf-8-sig")
+        self.assertEqual(texto.count("BESS PE LA CABAÑA"), 3)
+        self.assertNotIn("Ã", texto)
+        self.assertEqual(sum("mal escrita" in a for a in avisos), 1)
 
     def test_sin_encabezados_usa_las_columnas_fijas(self):
         co = bloque({"fecha": "BB", "periodo": "BD", "central": "BE", "pago": "BF",

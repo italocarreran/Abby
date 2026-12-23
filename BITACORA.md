@@ -70,6 +70,20 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-23 — Claude — pagos_varios: CABAÑA salía «CABAÃ‘A»
+
+Italo vio «BESS PE LA CABAÃ‘A». El csv estaba en UTF-8 sin BOM, y Excel lo abría
+como Windows-1252.
+
+- `Actualiza_Pagos_Varios.py` escribe ahora UTF-8 con BOM, como el csv para
+  Coyailen. El prorrateador (v11 y v12, en Balance_SSCC) y V12 ya lo leen así.
+- Si la central viene dañada desde la planilla, el csv la lleva reparada y se
+  avisa. La planilla no se toca.
+- **Pendiente:** Italo no dijo en qué archivo lo vio; confirmar que era este csv
+  y probarlo en Windows.
+
+---
+
 ## 2026-12-23 — Claude — Procesos R01P y R01D
 
 Italo pidió que el selector de los dos Revisores diga R01P y R01D en vez de

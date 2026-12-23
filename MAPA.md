@@ -570,7 +570,8 @@ y el paquete `revisor/`, salvo lo indicado).
   Tipo_pago fijo `REA`. Las filas sin bloque numérico (totales) se ignoran.
 - **Reglas:** Fecha_Hora siempre `DD/MM/AAAA HH:MM`; CONFIGURACION vacía; fuera
   los pagos 0 y las centrales vacías; orden Subastas, CRA, CO_ERNC, REA; coma,
-  punto decimal, UTF-8 sin BOM, CRLF; escritura `.tmp` + `os.replace`. Avisa si
+  punto decimal, UTF-8 con BOM (si no, Excel daña la Ñ), CRLF; repara y avisa
+  las centrales que vienen como «CABAÃ‘A»; escritura `.tmp` + `os.replace`. Avisa si
   un bloque no calza con su fecha (`(día−1)×96 + hora×4 + min/15 + 1`: cambio
   de hora) o si una fecha no es del mes. Solo lee: ZIP/XML, con xlwings de
   respaldo.
