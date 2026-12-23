@@ -6,7 +6,7 @@ pagos en 0 y de centrales vacias, bloque de la planilla 3 -> fecha, CRLF y sin
 BOM. tkinter se reemplaza por un modulo falso: el script lo importa arriba,
 pero estas pruebas no abren ventanas.
 
-    python Revisor_Relq/15min/actualizadores/test_pagos_varios.py
+    python Revisor_Relq/__15min__/actualizadores/test_pagos_varios.py
 """
 
 import csv

@@ -70,6 +70,18 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-23 — Claude — `__Horario__/` y `__15min__/`
+
+Italo pidió que las carpetas a las que no entra se distingan de las que sí
+(`Herramientas/`, `00_Salidas/`): `Horario/` pasa a `__Horario__/` y `15min/` a
+`__15min__/`. Solo cambian los nombres. Las entradas de abajo usan los viejos.
+
+- **Convención:** en `Revisor_Relq/`, `__nombre__/` es lo que usan los scripts;
+  sin guiones, lo que abre la persona.
+- **Pendiente:** probarlo en Windows.
+
+---
+
 ## 2026-12-23 — Claude — `Herramientas/` adentro de `Revisor_Relq/`
 
 Lo pidió Italo: ahora toda la herramienta cabe en `Revisor_Relq/`.

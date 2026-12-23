@@ -16,7 +16,7 @@
 #      [ ACCION ]  [Carpeta…]  [Salir]
 #
 #  Se muestra solo el NOMBRE del archivo, no la ruta; la ruta completa queda en
-#  el log al correr. Vive en Revisor_Relq/15min/ (no en __comun__/) porque
+#  el log al correr. Vive en Revisor_Relq/__15min__/ (no en __comun__/) porque
 #  usa tkinter y es solo de esta version.
 # =============================================================================
 

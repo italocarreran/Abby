@@ -1,7 +1,7 @@
 """Pruebas de ventana_chica.py. Las de texto corren siempre que haya tkinter;
 las de la ventana, solo si hay pantalla (en el PC, o con xvfb-run).
 
-    python Revisor_Relq/15min/actualizadores/test_ventana_chica.py
+    python Revisor_Relq/__15min__/actualizadores/test_ventana_chica.py
 """
 
 import sys

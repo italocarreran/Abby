@@ -1,7 +1,7 @@
 """Pruebas del pegado de SOBRECOSTOS desde SC_CfrecSinFD_*_para_coyailen.csv
 (Actualiza_datos.py), con una hoja falsa: sin Excel.
 
-    python Revisor_Relq/15min/actualizadores/test_sobrecostos_coyailen.py
+    python Revisor_Relq/__15min__/actualizadores/test_sobrecostos_coyailen.py
 """
 
 import importlib.util

@@ -42,8 +42,8 @@ en GitHub).
 2. Borrar `Herramientas/`, `Comparadores/`, `Revisor_Relq_15min/` y `__comun__/`
    de la raíz (el actualizador se abre ahora desde `Revisor_Relq/Herramientas/`) y,
    dentro de `Revisor_Relq/`, las carpetas sueltas `actualizadores/`,
-   `revisor/` y `Reemplazos REUC/` (ahora están en `Horario/` y `15min/`). Si
-   alguna `Reemplazos REUC/` tiene `Auxiliares/` con archivos, pasarlos antes a
+   `revisor/`, `Reemplazos REUC/`, `Horario/` y `15min/` (ahora es todo
+   `__Horario__/` y `__15min__/`). Si alguna `Reemplazos REUC/` tiene `Auxiliares/` con archivos, pasarlos antes a
    `__config__/Auxiliares REUC/`.
 
 ## Si sos un asistente y entrás — Claude, ChatGPT, el que sea
@@ -79,11 +79,11 @@ scripts/                        sincronizar.sh, verificar.sh, codex_setup.sh
 Revisor_Relq/                   ← CARPETA DEL REVISOR (se entra acá)
 ├── Revisor_Reliquidacion.py         el que se abre para un mes horario
 ├── Revisor_Reliquidacion_15min.py   el que se abre para un mes de 15 minutos
-├── Horario/                         lo que ocupa el horario
+├── __Horario__/                     lo que ocupa el horario
 │   ├── actualizadores/              los 8 que se lanzan por botón
 │   ├── Reemplazos REUC/             el noveno (ActualizaRemplazos.py)
 │   └── revisor/                     componentes internos (no se ejecutan)
-├── 15min/                           lo que ocupa el de 15 minutos
+├── __15min__/                       lo que ocupa el de 15 minutos
 │   ├── actualizadores/
 │   ├── Reemplazos REUC/
 │   └── revisor/

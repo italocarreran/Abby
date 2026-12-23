@@ -38,9 +38,9 @@ def _zip(archivos):
     return datos.getvalue()
 
 
-REUC = "Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py"
+REUC = "Revisor_Relq/__Horario__/Reemplazos REUC/ActualizaRemplazos.py"
 REVISOR_15 = "Revisor_Relq/Revisor_Reliquidacion_15min.py"
-LECTORES = "Revisor_Relq/15min/revisor/lectores.py"
+LECTORES = "Revisor_Relq/__15min__/revisor/lectores.py"
 
 REMOTOS = {
     REVISOR_15: b"nuevo\n",
@@ -50,7 +50,7 @@ REMOTOS = {
     "README.md": b"no va",
     "generar_interfaces.py": b"no va",
     "Revisor_Relq/README.md": b"no va",
-    "Revisor_Relq/Horario/revisor/test_estado.py": b"no va",
+    "Revisor_Relq/__Horario__/revisor/test_estado.py": b"no va",
     "docs/a.md": b"no va",
     "__config__/config.json": b"nunca",
 }
@@ -177,11 +177,11 @@ class TestVentana(unittest.TestCase):
 
     def test_todo_marcado_y_las_carpetas_marcan_lo_de_adentro(self):
         v, m = self.v, self.m
-        carpeta = v.item_de["Revisor_Relq/15min"]
+        carpeta = v.item_de["Revisor_Relq/__15min__"]
         self.assertEqual(v.marcados, {REVISOR_15, LECTORES, REUC})
         self.assertFalse(v.arbol.item(carpeta, "open"))
         # Una carpeta marca solo lo suyo, no lo de la otra version.
-        v.alternar("Revisor_Relq/Horario/")
+        v.alternar("Revisor_Relq/__Horario__/")
         self.assertEqual(v.marcados, {REVISOR_15, LECTORES})
         v.alternar(LECTORES)
         self.assertTrue(v.arbol.item(carpeta, "text").startswith(m.VACIO))

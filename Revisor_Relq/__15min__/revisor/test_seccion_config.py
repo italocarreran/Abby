@@ -11,7 +11,7 @@ Las funciones se sacan de cada .py con ast y se ejecutan contra un archivo
 temporal con el __comun__/config.py real: importar los scripts exige tkinter,
 xlwings y pandas, que no estan en los contenedores.
 
-    python Revisor_Relq/Horario/revisor/test_seccion_config.py
+    python Revisor_Relq/__Horario__/revisor/test_seccion_config.py
 """
 
 import ast

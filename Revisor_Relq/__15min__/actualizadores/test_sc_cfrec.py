@@ -5,7 +5,7 @@ de los bloques con generacion en J, la busqueda en 01 Sobrecostos y que una
 entrada mala no pisa la salida anterior. tkinter se falsea como en
 test_pagos_varios.py.
 
-    python Revisor_Relq/15min/actualizadores/test_sc_cfrec.py
+    python Revisor_Relq/__15min__/actualizadores/test_sc_cfrec.py
 """
 
 import csv
