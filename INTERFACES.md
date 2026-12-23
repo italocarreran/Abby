@@ -53,9 +53,9 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Actualizar_desde_GitHub.py`](#revisor_relqherramientasactualizar_desde_githubpy) — 514 líneas — Actualizar_desde_GitHub.py
 - [`Revisor_Relq/Herramientas/Comparador_Etapas.py`](#revisor_relqherramientascomparador_etapaspy) — 2473 líneas — Comparador_Etapas.py
 - [`Revisor_Relq/Herramientas/Comparador_Tabulado.py`](#revisor_relqherramientascomparador_tabuladopy) — 1767 líneas — Comparador_Tabulado.py
-- [`Revisor_Relq/Herramientas/Consolidado_tabulado.py`](#revisor_relqherramientasconsolidado_tabuladopy) — 723 líneas
-- [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 514 líneas — Exporta_Retiros.py
-- [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 221 líneas
+- [`Revisor_Relq/Herramientas/Consolidado_tabulado.py`](#revisor_relqherramientasconsolidado_tabuladopy) — 744 líneas
+- [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
+- [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relqhorarioreemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`](#revisor_relqhorarioactualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
 - [`Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`](#revisor_relqhorarioactualizadoresactualiza_cuadro0py) — 1002 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
@@ -3037,12 +3037,13 @@ Igual espiritu que exportar_excel: solo pisa sus propias hojas.
 
 ## `Revisor_Relq/Herramientas/Consolidado_tabulado.py`
 
-**Importa:** `__comun__`, `pandas`, `pathlib`, `subprocess`, `sys`, `tkinter`
+**Importa:** `pandas`, `pathlib`, `subprocess`, `sys`, `tkinter`
 
 ### Constantes
 
 | Nombre | Valor | |
 |---|---|---|
+| `DIR_REVISOR` | `Path(__file__).resolve().parents[1]` | __comun__/ vive en la carpeta de arriba (Revisor_Relq/). |
 | `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` |  |
 | `INSTRUCCIONES` | `''` | ── Instrucciones/comentario para mostrar en la UI (opcional) ────────────── Deja vacío ("") para ocultar el recuadro. |
 | **— Versiones por defecto —** | | |
@@ -3081,7 +3082,7 @@ Igual espiritu que exportar_excel: solo pisa sus propias hojas.
 >
 > Requisitos: pip install duckdb pandas openpyxl
 
-**Importa:** `__comun__`, `duckdb`, `pandas`, `pathlib`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`
+**Importa:** `duckdb`, `pandas`, `pathlib`, `subprocess`, `sys`, `threading`, `time`, `tkinter`, `traceback`
 
 ### Constantes
 
@@ -3089,6 +3090,7 @@ Igual espiritu que exportar_excel: solo pisa sus propias hojas.
 |---|---|---|
 | `MAX_FILAS_EXCEL` | `1048575` |  |
 | `UMBRAL_CSV` | `200000` |  |
+| `DIR_REVISOR` | `Path(__file__).resolve().parents[1]` | __comun__/ vive en la carpeta de arriba (Revisor_Relq/). |
 | `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` |  |
 | `SECCION` | `'Exporta_Retiros'` |  |
 | **— motor —** | | |
@@ -3137,12 +3139,13 @@ Cita un nombre de columna para SQL.
 
 ## `Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`
 
-**Importa:** `__comun__`, `pandas`, `pathlib`, `sys`, `tkinter`
+**Importa:** `pandas`, `pathlib`, `sys`, `tkinter`
 
 ### Constantes
 
 | Nombre | Valor | |
 |---|---|---|
+| `DIR_REVISOR` | `Path(__file__).resolve().parents[1]` | __comun__/ vive en la carpeta de arriba (Revisor_Relq/). |
 | `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` |  |
 | `INSTRUCCIONES` | `"Selecciona los archivos del Caso base y el publicado.\nOJO: el orden es importante y afe…` | ── Instrucciones/comentario para mostrar en la UI (opcional) ────────────── Deja vacío ("") para ocultar el recuadro. |
 | **— Versiones por defecto —** | | |
@@ -5249,7 +5252,7 @@ Cada una es un punto donde un cambio hay que hacerlo en varios lados a la vez. C
 | `CONFIG_PATH` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py`, `Revisor_Relq/Herramientas/Consolidado_tabulado.py`, `Revisor_Relq/Herramientas/Exporta_Retiros.py`, `Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
 | `CONFIG_RAIZ` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `DIR_CONFIG` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
-| `DIR_REVISOR` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `DIR_REVISOR` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py`, `Revisor_Relq/Herramientas/Consolidado_tabulado.py`, `Revisor_Relq/Herramientas/Exporta_Retiros.py`, `Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py` |
 | `DIR_SCRIPT` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Sobrecostos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
 | `EPS_CERO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py` |
 | `ETAPAS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |

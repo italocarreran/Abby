@@ -23,9 +23,30 @@ MAX_FILAS_EXCEL = 1_048_575   # tope de una hoja, menos el encabezado
 UMBRAL_CSV = 200_000          # sobre esto, el detalle va a CSV aparte (openpyxl es muy lento)
 
 # ---------------------------------------------------------------- config
+def _morir(titulo, mensaje):
+    """Muestra un error util incluso cuando el script corre con pythonw."""
+    try:
+        raiz = tk.Tk()
+        raiz.withdraw()
+        messagebox.showerror(titulo, mensaje)
+        raiz.destroy()
+    except Exception:
+        print(f"{titulo}: {mensaje}")
+    raise SystemExit(1)
+
+
 # __comun__/ vive en la carpeta de arriba (Revisor_Relq/).
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from __comun__ import config as _cfg
+DIR_REVISOR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(DIR_REVISOR))
+try:
+    from __comun__ import config as _cfg
+except ImportError as e:
+    _morir(
+        "Falta la carpeta __comun__/",
+        "Tiene que estar la carpeta '__comun__' adentro de Revisor_Relq.\n"
+        "Baja el repositorio completo, no los .py sueltos.\n\n"
+        f"Carpeta del Revisor: {DIR_REVISOR}\n\nDetalle: {e}",
+    )
 
 CONFIG_PATH = _cfg.carpeta_config() / "config.json"
 SECCION = "Exporta_Retiros"   # el config.json es compartido con el Revisor
