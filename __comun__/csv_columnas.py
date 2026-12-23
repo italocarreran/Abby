@@ -2,7 +2,7 @@
 
 Nace con la versión 15 minutos: el CO de la hoja "SC y CO" de la planilla 5
 sale de ``Reporte_CRA_15min_AAMM.csv`` y no de un Excel. Lo usan
-``Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py`` (para pegarlo) y el
+``Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`` (para pegarlo) y el
 Revisor 15 min (V10, para compararlo), así que vive acá y no copiado en los dos.
 
 Devuelve lo mismo que ``excel_xml.leer_columnas_rapido``: ``{COL: {fila: valor}}``,

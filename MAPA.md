@@ -23,33 +23,32 @@ Comparadores/                      herramientas anuales, hermanas del Revisor
 Herramientas/                      utilidades sueltas
 └── Actualizar_desde_GitHub.py   trae los cambios de GitHub
 00_Salidas/                        salidas compartidas por año y mes
-Revisor_Relq/
-├── Revisor_Reliquidacion.py     ← el único que va suelto en la raíz
-├── revisor/                       componentes internos (no son ejecutables)
-│   ├── archivos.py              búsqueda y caché temporal de directorios
-│   └── estado.py                estado mensual y caché persistente de valores
-├── actualizadores/                los 8 que el Revisor lanza por botón
-│   ├── Actualiza_datos.py
-│   ├── Actualiza_Data_Access.py
-│   ├── Actualiza_Energia.py
-│   ├── Actualiza_Cuadro0.py
-│   ├── Actualiza_SC_CO.py
-│   ├── Actualiza_Access_P9.py
-│   ├── Carga_Retiros.py
-│   └── Prorratear.py
-└── Reemplazos REUC/               usa __config__/reemplazos_reuc.json
-                                   y __config__/Auxiliares REUC/
-    └── ActualizaRemplazos.py
-Revisor_Relq_15min/                la versión 15 minutos (ver su sección, al final)
-├── Revisor_Reliquidacion_15min.py
-├── revisor/
-├── actualizadores/                Actualiza_datos, Actualiza_Cuadro0,
-│                                  Actualiza_SC_CO
-└── Reemplazos REUC/
+Revisor_Relq/                      ← la carpeta a la que se entra
+├── Revisor_Reliquidacion.py       ← se abre para un mes horario
+├── Revisor_Reliquidacion_15min.py ← se abre para un mes de 15 minutos
+├── Horario/
+│   ├── revisor/                   componentes internos (no son ejecutables)
+│   ├── actualizadores/            los 8 que el Revisor lanza por botón
+│   │   ├── Actualiza_datos.py
+│   │   ├── Actualiza_Data_Access.py
+│   │   ├── Actualiza_Energia.py
+│   │   ├── Actualiza_Cuadro0.py
+│   │   ├── Actualiza_SC_CO.py
+│   │   ├── Actualiza_Access_P9.py
+│   │   ├── Carga_Retiros.py
+│   │   └── Prorratear.py
+│   └── Reemplazos REUC/           usa __config__/reemplazos_reuc.json
+│       └── ActualizaRemplazos.py  y __config__/Auxiliares REUC/
+└── 15min/                         misma forma (ver su sección, al final)
+    ├── revisor/
+    ├── actualizadores/
+    └── Reemplazos REUC/
 ```
 
-**Dos versiones, una raíz.** `Revisor_Relq/` es la reliquidación **horaria** y
-`Revisor_Relq_15min/` la de **bloques de 15 minutos**. Comparten `__comun__/`,
+**Dos versiones, una raíz.** `Revisor_Relq/Horario/` es de la reliquidación
+**horaria** y `Revisor_Relq/15min/` de la de **bloques de 15 minutos**. Cada
+Revisor pone su carpeta (`DIR_VERSION`) primera en `sys.path`, porque las dos
+tienen un paquete `revisor`. Comparten `__comun__/`,
 `__config__/`, `00_Salidas/` y `Comparadores/`. Todo lo que sigue hasta "El
 módulo común" describe la horaria; la de 15 minutos tiene su propia sección al
 final de este archivo, con lo que cambia respecto de la horaria.
@@ -123,7 +122,7 @@ para Excel y demás resultados entregables.
   árbol tiene 36 nodos). `cache_directorios` es una clase, no una función: al salir
   deja `self.stats = (scans, hits)` para poder decir en la bitácora cuánto se ahorró.
 
-## `Revisor_Relq/actualizadores/Actualiza_datos.py`
+## `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`
 
 - **Qué hace:** trae las hojas FD desde `SSCC_Desempeno*`, el consolidado tabulado y
   la prorrata de retiros, a `Cálculo_SobrecostosSSCC` y a las planillas 3, 5 y 6.
@@ -144,7 +143,7 @@ para Excel y demás resultados entregables.
   alfabéticamente, faltantes en 0. El "Traer Consolidado" filtra solo las filas con
   columna `C = C.Frec`. Los `.xlsm` destino tienen que estar cerrados.
 
-## `Revisor_Relq/actualizadores/Actualiza_Data_Access.py`
+## `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`
 
 - **Qué hace:** consolida tres Excel (SSCC, CO, CCA) en la tabla `Sobrecostos` del
   `.mdb` de `01 Sobrecostos`. Es además **el motor** que reutilizan
@@ -173,7 +172,7 @@ para Excel y demás resultados entregables.
   sentidos — y declarar de más es lo peor, porque el que importa el motor cree que
   puede usarla.
 
-## `Revisor_Relq/actualizadores/Actualiza_Energia.py`
+## `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`
 
 - **Qué hace:** los dos entregables de `01.a Sobrecostos de Energia`, los dos desde
   el `02 Consolidado_Tabulado`, tomando **solo SCMT y SCPC** (columna `AB`).
@@ -191,7 +190,7 @@ para Excel y demás resultados entregables.
   SCPC del tabulado, las filas viejas de SCPC quedan; V5 lo caza pero se ve como
   descuadre de monto.
 
-## `Revisor_Relq/actualizadores/Actualiza_Cuadro0.py`
+## `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`
 
 - **Qué hace:** deja datos y fórmulas del cuadro cero al día. **No** llama macros ni
   refresca la tabla dinámica: eso se hace a mano.
@@ -211,7 +210,7 @@ para Excel y demás resultados entregables.
   COM; la `D` se ajusta contra la tabla `A:C`, no contra `K`; la `Q` queda vacía a
   propósito; la tasa se guarda por mes, no suelta.
 
-## `Revisor_Relq/actualizadores/Actualiza_SC_CO.py`
+## `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`
 
 - **Qué hace:** reescribe la hoja **"SC y CO"** de la planilla 5, con los SC y los CO
   de los embalses y su prorrata de instrucción directa. SC arriba, CO abajo.
@@ -232,7 +231,7 @@ para Excel y demás resultados entregables.
   los SC (no viene en el origen); si no hay SC, la que ya tenía el destino; si
   tampoco, el mes de la ventana.
 
-## `Revisor_Relq/actualizadores/Actualiza_Access_P9.py`
+## `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`
 
 - **Qué hace:** carga el `.mdb` de la planilla 9 desde las planillas 3, 5 y 6.
   Reemplaza a `para ricardo.py` + `archivo_de_configuracion.yaml`. Una casilla por
@@ -261,7 +260,7 @@ para Excel y demás resultados entregables.
   central **con monto** sin dueño, y eso lo caza V12. El bloque BESS del script viejo
   no se incluye.
 
-## `Revisor_Relq/actualizadores/Prorratear.py`
+## `Revisor_Relq/Horario/actualizadores/Prorratear.py`
 
 - **Qué hace:** automatiza en SQL Server lo que se hacía a mano en Management
   Studio. Está como botón en los **tres** `.mdb`.
@@ -283,7 +282,7 @@ para Excel y demás resultados entregables.
   tablas existan **antes de borrar nada**. Modo SOLO MIRAR por defecto. Si falla
   después del borrado la base queda incompleta: hay que volver a correrlo.
 
-## `Revisor_Relq/actualizadores/Carga_Retiros.py`
+## `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`
 
 - **Qué hace:** carga `Retiros_h.parquet` a SQL Server. Es el único script que
   escribe en una base y no en un Excel.
@@ -370,7 +369,7 @@ para Excel y demás resultados entregables.
 
 ---
 
-## `Revisor_Relq/Reemplazos REUC/ActualizaRemplazos.py`
+## `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`
 
 - **Qué hace:** arma la tabla de empresas con RUT y la de reemplazos, y las escribe
   en la hoja `EMPRESAS` del cuadro cero. Hace bastante más de lo que dice el
@@ -419,9 +418,9 @@ para Excel y demás resultados entregables.
 
 ---
 
-## Versión 15 minutos — `Revisor_Relq_15min/`
+## Versión 15 minutos — `Revisor_Relq/15min/`
 
-Nació como copia de `Revisor_Relq/` (2026-10-22) y se adapta de a poco, a
+Nació como copia de la horaria (2026-10-22) y se adapta de a poco, a
 medida que la usuaria necesita cada actualizador. **Lo que no se describe acá
 es igual que en la horaria** (Cuadro0, ActualizaRemplazos
 y el paquete `revisor/`, salvo lo indicado).
@@ -435,7 +434,7 @@ y el paquete `revisor/`, salvo lo indicado).
   `config.json` y `reemplazos_reuc.json` **solo dentro de la clave
   `"modo_15min"`**, con la misma forma que el archivo entero. Lo de afuera es
   de la horaria. Está en los envoltorios de cada script (`SECCION_CONFIG`), no
-  en `__comun__/`. Lo comprueba `Revisor_Relq_15min/revisor/test_seccion_config.py`.
+  en `__comun__/`. Lo comprueba `Revisor_Relq/15min/revisor/test_seccion_config.py`.
 - **Carpetas por mes compartidas:** `__config__/AAAA/MM Mes` y
   `00_Salidas/AAAA/MM Mes` son las mismas para las dos versiones; no chocan
   porque un mes es de un solo modo.
@@ -448,7 +447,7 @@ y el paquete `revisor/`, salvo lo indicado).
 - **Pendiente** (ver `BITACORA.md`): qué reemplaza el "Traer Consolidado", el
   `Prorratear` y las comprobaciones contra los `.mdb`.
 
-### `Revisor_Relq_15min/actualizadores/Actualiza_SC_CO.py` — hoja "SC y CO" en 15 min
+### `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` — hoja "SC y CO" en 15 min
 
 - **Cómo se usa (2026-10-28):** ya **no es un botón aparte** del Revisor. Es
   una casilla más de la planilla 5 en la ventana de `Actualiza_datos.py`
@@ -485,7 +484,7 @@ y el paquete `revisor/`, salvo lo indicado).
   `revisor/lectores.leer_columnas_rapido` despacha los `.csv` a
   `__comun__/csv_columnas.py`.
 
-### `Revisor_Relq_15min/actualizadores/Reorganiza_SC_Cfrec.py` — SC C.Frec para Coyailen (2026-10-29)
+### `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py` — SC C.Frec para Coyailen (2026-10-29)
 
 - **Qué hace:** integra el `reorganizar_sc_cfrec.py` de la usuaria, con la
   misma lógica (la salida es idéntica byte a byte a la del original). Reordena
@@ -509,7 +508,7 @@ y el paquete `revisor/`, salvo lo indicado).
   `crea_salida`, botón «Generar para Coyailen») en `01 Sobrecostos`.
 - **Pruebas:** `actualizadores/test_sc_cfrec.py`.
 
-### `Revisor_Relq_15min/actualizadores/Actualiza_Pagos_Varios.py` — pagos_varios (2026-10-28)
+### `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py` — pagos_varios (2026-10-28)
 
 - **Qué hace:** reemplaza, en 15 minutos, a `Actualiza_Access_P9.py`: los mismos
   cuatro bloques de las planillas 3, 5 y 6 ya no van al Access
@@ -562,7 +561,7 @@ y el paquete `revisor/`, salvo lo indicado).
   sintéticas con esos datos): mismas 40.248 filas, orden, centrales, tipos,
   bloques y totales por tipo. Pruebas: `actualizadores/test_pagos_varios.py`.
 
-### `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro1.py` — planilla 1 (2026-10-29)
+### `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py` — planilla 1 (2026-10-29)
 
 - **Qué hace:** arma la hoja `01.SSCC_Recurso_Técnico` del `1_CUADROS_PAGO`
   apilando los pagos por empresa de la **planilla 4** (todas las hojas
@@ -593,7 +592,7 @@ y el paquete `revisor/`, salvo lo indicado).
   archivos reales de 2601 que mandó la usuaria (no versionados), con la
   escritura simulada.
 
-### `Revisor_Relq_15min/Reemplazos REUC/ActualizaRemplazos.py` — sin correo ni Playwright (2026-10-30)
+### `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py` — sin correo ni Playwright (2026-10-30)
 
 - Igual que el horario, **sin el correo del REUC**: no hay campo en la ventana,
   no se escribe solo en el login ni se recuerda en `reemplazos_reuc.json`
@@ -619,7 +618,7 @@ y el paquete `revisor/`, salvo lo indicado).
   Empresa, Reemplazada Por, Fin de Reemplazo); si ninguna, el error lista hojas
   y columnas del archivo.
 
-### `Revisor_Relq_15min/actualizadores/Actualiza_Cuadro0.py` — sin tasa (2026-10-29)
+### `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py` — sin tasa (2026-10-29)
 
 - Igual que el horario, salvo que **la tasa (O2) no se pide ni se escribe**:
   queda la del Excel y el log anota su valor. Fuera `leer_tasa_guardada`,
@@ -657,7 +656,7 @@ y el paquete `revisor/`, salvo lo indicado).
   pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
   reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).
 
-### `Revisor_Relq_15min/actualizadores/ventana_chica.py` — ventana común (2026-10-30)
+### `Revisor_Relq/15min/actualizadores/ventana_chica.py` — ventana común (2026-10-30)
 
 - **Qué hace:** la ventana chica de todos los actualizadores 15 min:
   Actualiza_datos, Pagos_Varios, Cuadro0, Cuadro1, SC_CO, Reorganiza_SC_Cfrec
@@ -674,13 +673,13 @@ y el paquete `revisor/`, salvo lo indicado).
   por la cola al hilo de la ventana. `hilo=False` es para Actualiza_datos,
   que maneja Excel desde el hilo principal como siempre. Si el trabajo levanta
   una excepción, la traza va al log y sale una ventana de error.
-- **Se importa** con `sys.path` a `Revisor_Relq_15min/actualizadores`; si
+- **Se importa** con `sys.path` a `Revisor_Relq/15min/actualizadores`; si
   falta, `_morir` lo dice. Vive en esta versión y no en `__comun__/` porque
   usa tkinter.
 - **Pruebas:** `actualizadores/test_ventana_chica.py`. Las de la ventana
   necesitan pantalla (`xvfb-run`); sin tkinter, `verificar.sh` las omite.
 
-### `Revisor_Relq_15min/Revisor_Reliquidacion_15min.py`
+### `Revisor_Relq/Revisor_Reliquidacion_15min.py`
 
 - **Qué hace:** es la consola del proceso. Arma el árbol de archivos del mes,
   verifica por fecha de modificación (copias contra sus maestros) y por valores
@@ -733,7 +732,7 @@ y el paquete `revisor/`, salvo lo indicado).
   `cache_directorios` es una clase, no una función: al salir deja
   `self.stats = (scans, hits)` para poder decir en la bitácora cuánto se ahorró.
 
-### `Revisor_Relq_15min/revisor/cambio_hora.py` — cambio de hora del mes (2026-11-24)
+### `Revisor_Relq/15min/revisor/cambio_hora.py` — cambio de hora del mes (2026-11-24)
 
 - Copia de `Balance_SSCC/Script/nucleo/cambio_hora.py`, sin
   `hora_mes_correlativa` (pandas). Detecta los cambios con la zona
@@ -742,7 +741,7 @@ y el paquete `revisor/`, salvo lo indicado).
   `bloques_del_mes(aamm)`: 96 por día, ±4 por hora saltada o repetida (2976
   en un mes de 31 días; 2884 en abril de 2026; 2876 en septiembre).
 
-### `Revisor_Relq_15min/actualizadores/Actualiza_Sobrecostos.py` — Cálculo_SobrecostosSSCC aparte (2026-10-30)
+### `Revisor_Relq/15min/actualizadores/Actualiza_Sobrecostos.py` — Cálculo_SobrecostosSSCC aparte (2026-10-30)
 
 - **Qué hace:** la ventana propia del maestro `01 Sobrecostos/Cálculo_
   SobrecostosSSCC_AAMM_*.xlsm`, separada de la de las planillas 3, 5 y 6 a
@@ -756,7 +755,7 @@ y el paquete `revisor/`, salvo lo indicado).
   script. Recibe del traspaso `calculo_sscc_maestro`, `sscc_desempeno` y
   `sc_cfrec_coyailen`.
 
-### `Revisor_Relq_15min/actualizadores/Actualiza_datos.py`
+### `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`
 
 - **Desde 2026-10-30** la ventana es solo para las planillas 3, 5 y 6;
   Cálculo_SobrecostosSSCC tiene la suya (`Actualiza_Sobrecostos.py`).
@@ -971,7 +970,7 @@ puede centralizar: es justamente lo que avisa cuando lo que falta es
 `ImportError` suelto mata el script en silencio y solo se ve que la ventana
 nunca apareció.
 
-### `Revisor_Relq/revisor/` — Fase 4, **implementada**
+### `Revisor_Relq/Horario/revisor/` — Fase 4, **implementada**
 
 Paquete interno del Revisor. `Revisor_Reliquidacion.py` sigue siendo el único
 punto de entrada y el archivo literal que localizan los hermanos; reexporta
@@ -994,7 +993,7 @@ todos los nombres históricos, así que nada de afuera cambió.
   traspaso y lanzamiento de actualizadores, sin importar el punto de entrada.
 - **Pruebas:** `revisor/test_archivos.py`, `revisor/test_estado.py` y
   `revisor/test_lectores.py` y `revisor/test_modulos_fase4.py`, que se
-  corren igual que las de `__comun__`: `python Revisor_Relq/revisor/test_*.py`.
+  corren igual que las de `__comun__`: `python Revisor_Relq/Horario/revisor/test_*.py`.
 
 La extracción de la Fase 4 está completa. Falta probar el Revisor de punta a
 punta en Windows con un mes real, Excel y Access. Ver

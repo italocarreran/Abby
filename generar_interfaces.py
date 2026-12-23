@@ -37,15 +37,13 @@ from pathlib import Path
 # Carpetas que se recorren, en este orden. Las que no existan se saltan, y un
 # archivo ya visto no se repite: "scripts/comun" va primero solo para que el
 # modulo compartido quede arriba en el indice.
-CARPETAS = ["__comun__", "Revisor_Relq", "Revisor_Relq_15min", "Comparadores",
-            "Herramientas"]
+CARPETAS = ["__comun__", "Revisor_Relq", "Comparadores", "Herramientas"]
 
 # Las dos versiones del Revisor (horaria y 15 minutos) viven lado a lado y
 # comparten __comun__/ y Comparadores/. Que una constante este en las dos es
 # esperable: la de 15 minutos nacio como copia. Las duplicadas se buscan DENTRO
 # de cada version (cada una con lo compartido), no entre ellas.
-VERSIONES = {"Revisor_Relq": "Revisor_Relq_15min",
-             "Revisor_Relq_15min": "Revisor_Relq"}
+VERSIONES = {"Horario": "15min", "15min": "Horario"}
 
 # Archivos que nunca entran a INTERFACES.md. __init__.py de un paquete
 # es solo el "que es esta carpeta"; su contenido ya esta en MAPA.md.
@@ -594,7 +592,13 @@ def constantes_duplicadas(modulos: list[dict]) -> list[tuple[str, list[str]]]:
     Un archivo que define dos veces la misma constante aparece dos veces, como
     siempre: es justamente la trampa de la definicion que queda muerta."""
     def carpeta(ruta: str) -> str:
-        return ruta.split("/", 1)[0]
+        """La version de un archivo de Revisor_Relq/, o su carpeta si es comun."""
+        partes = ruta.split("/")
+        if partes[0] != "Revisor_Relq":
+            return partes[0]
+        if len(partes) == 2:      # los dos Revisores, sueltos en la raiz
+            return "15min" if partes[1].endswith("_15min.py") else "Horario"
+        return partes[1]
 
     donde: dict[str, list[str]] = {}
     for m in modulos:

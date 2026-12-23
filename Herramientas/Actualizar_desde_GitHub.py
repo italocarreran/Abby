@@ -9,7 +9,7 @@ apuntando a este repositorio.
     python Herramientas/Actualizar_desde_GitHub.py
 
 Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/,
-Revisor_Relq_15min/, __comun__/...), y solo lo que hace falta para correr:
+__comun__/...), y solo lo que hace falta para correr:
 los dos Revisores con sus actualizadores, Comparadores/, __comun__/ y
 Herramientas/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
 (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
@@ -52,8 +52,7 @@ _ESTA = Path(__file__).resolve().parent
 AQUI = _ESTA.parent if _ESTA.name.lower() == "herramientas" else _ESTA
 
 # Lo que se actualiza: las carpetas de los programas.
-CARPETAS_ALCANCE = ("Revisor_Relq", "Revisor_Relq_15min", "Comparadores",
-                    "__comun__", "Herramientas")
+CARPETAS_ALCANCE = ("Revisor_Relq", "Comparadores", "__comun__", "Herramientas")
 
 # Lo que viene en esas carpetas y no hace falta para correr. Se descarta por
 # nombre, en vez de aceptar solo los .py, para que un archivo de otro tipo que

@@ -83,8 +83,9 @@ Junto a los `.py`, fuera del árbol del mes:
 ├── Comparadores/
 └── Revisor_Relq/
     ├── Revisor_Reliquidacion.py
-    ├── actualizadores/
-    └── Reemplazos REUC/ActualizaRemplazos.py
+    ├── Revisor_Reliquidacion_15min.py
+    ├── Horario/                      ← actualizadores/, Reemplazos REUC/, revisor/
+    └── 15min/                        ← lo mismo, para 15 minutos
 ```
 
 ### Notas del árbol

@@ -5,14 +5,14 @@
   // Sin esto marca 'Import "__comun__" could not be resolved' aunque el
   // programa corra perfecto.
   //
-  // Se listan las tres rutas a proposito, para que ande abras la carpeta que
+  // Se listan las cuatro rutas a proposito, para que ande abras la carpeta que
   // abras: "." cuando abris la carpeta de trabajo, ".." cuando abris
-  // directamente Revisor_Relq/ o Comparadores/, y "../.." cuando abris una
-  // subcarpeta como actualizadores/ o "Reemplazos REUC"/.
+  // directamente Revisor_Relq/ o Comparadores/, "../.." cuando abris Horario/ o
+  // 15min/, y "../../.." cuando abris una subcarpeta como actualizadores/.
   //
   // Este mismo archivo esta repetido en Revisor_Relq/.vscode/ y en
   // Comparadores/.vscode/ por la misma razon: VS Code solo lee el de la
   // carpeta que abriste.
-  "python.analysis.extraPaths": [".", "..", "../.."],
-  "python.autoComplete.extraPaths": [".", "..", "../.."]
+  "python.analysis.extraPaths": [".", "..", "../..", "../../.."],
+  "python.autoComplete.extraPaths": [".", "..", "../..", "../../.."]
 }
