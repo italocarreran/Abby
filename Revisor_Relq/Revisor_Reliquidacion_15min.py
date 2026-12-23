@@ -45,9 +45,9 @@ DIR_RAIZ_CODIGO = Path(__file__).resolve().parent
 if str(DIR_RAIZ_CODIGO) not in sys.path:
     sys.path.insert(0, str(DIR_RAIZ_CODIGO))
 # Lo propio de esta version (revisor/, actualizadores/, Reemplazos REUC/) vive
-# en 15min/. Va PRIMERO en sys.path: las dos versiones tienen un paquete
+# en __15min__/. Va PRIMERO en sys.path: las dos versiones tienen un paquete
 # "revisor", y en un PC actualizado puede quedar ademas el viejo al lado.
-DIR_VERSION = Path(__file__).resolve().parent / "15min"
+DIR_VERSION = Path(__file__).resolve().parent / "__15min__"
 sys.path.insert(0, str(DIR_VERSION))
 try:
     from __comun__ import salidas as _sal
@@ -1074,7 +1074,7 @@ try:
 except ImportError as e:
     _morir_import(
         "No se pudo cargar la carpeta 'revisor/', que va adentro de\n"
-        "Revisor_Relq/15min, al lado de Revisor_Reliquidacion_15min.py.\n"
+        "Revisor_Relq/__15min__, al lado de Revisor_Reliquidacion_15min.py.\n"
         "Baja el repositorio completo, no los .py sueltos.\n\n"
         f"Carpeta actual: {DIR_VERSION}\n\nDetalle: {e}",
         titulo="Falta la carpeta revisor/")
@@ -1137,7 +1137,7 @@ try:
 except ImportError as e:
     _morir_import(
         "No se pudo cargar la carpeta 'revisor/', que va adentro de\n"
-        "Revisor_Relq/15min, al lado de Revisor_Reliquidacion_15min.py.\n"
+        "Revisor_Relq/__15min__, al lado de Revisor_Reliquidacion_15min.py.\n"
         "Baja el repositorio completo, no los .py sueltos.\n\n"
         f"Carpeta actual: {DIR_VERSION}\n\nDetalle: {e}",
         titulo="Falta la carpeta revisor/")

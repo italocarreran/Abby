@@ -4,7 +4,7 @@ Lectura de las hojas PAGO_EMPRESAS_* (tipo en B1, sin la fila TOTAL) y del
 RESUMEN de la planilla 8, la combinacion que conserva la planilla que no se
 actualiza, y las formulas de I:K con el largo justo.
 
-    python Revisor_Relq/15min/actualizadores/test_cuadro1.py
+    python Revisor_Relq/__15min__/actualizadores/test_cuadro1.py
 """
 
 import importlib.util

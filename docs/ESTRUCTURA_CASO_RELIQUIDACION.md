@@ -77,8 +77,8 @@ Junto a los `.py`, fuera del árbol del mes:
 └── Revisor_Relq/
     ├── Revisor_Reliquidacion.py
     ├── Revisor_Reliquidacion_15min.py
-    ├── Horario/                      ← actualizadores/, Reemplazos REUC/, revisor/
-    ├── 15min/                        ← lo mismo, para 15 minutos
+    ├── __Horario__/                  ← actualizadores/, Reemplazos REUC/, revisor/
+    ├── __15min__/                    ← lo mismo, para 15 minutos
     ├── Herramientas/                 ← actualizador y comparadores
     ├── __comun__/                    ← código compartido
     ├── 00_Salidas/AAAA/MM Mes/       ← únicamente resultados

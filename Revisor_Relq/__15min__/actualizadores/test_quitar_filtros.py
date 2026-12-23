@@ -1,6 +1,6 @@
 """Pruebas de quitar_filtros (Actualiza_SC_CO.py) con hojas falsas, sin Excel.
 
-    python Revisor_Relq/15min/actualizadores/test_quitar_filtros.py
+    python Revisor_Relq/__15min__/actualizadores/test_quitar_filtros.py
 """
 
 import importlib.util

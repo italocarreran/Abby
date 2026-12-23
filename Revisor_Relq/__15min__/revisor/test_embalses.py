@@ -8,7 +8,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
-sys.path.insert(0, str(RAIZ / "15min"))
+sys.path.insert(0, str(RAIZ / "__15min__"))
 from revisor import embalses  # noqa: E402
 
 

@@ -43,7 +43,7 @@ CARPETAS = ["Revisor_Relq/__comun__", "Revisor_Relq"]
 # comparten __comun__/ y Herramientas/. Que una constante este en las dos es
 # esperable: la de 15 minutos nacio como copia. Las duplicadas se buscan DENTRO
 # de cada version (cada una con lo compartido), no entre ellas.
-VERSIONES = {"Horario": "15min", "15min": "Horario"}
+VERSIONES = {"__Horario__": "__15min__", "__15min__": "__Horario__"}
 
 # Archivos que nunca entran a INTERFACES.md. __init__.py de un paquete
 # es solo el "que es esta carpeta"; su contenido ya esta en MAPA.md.
@@ -597,7 +597,7 @@ def constantes_duplicadas(modulos: list[dict]) -> list[tuple[str, list[str]]]:
         if partes[0] != "Revisor_Relq":
             return partes[0]
         if len(partes) == 2:      # los dos Revisores, sueltos en la raiz
-            return "15min" if partes[1].endswith("_15min.py") else "Horario"
+            return "__15min__" if partes[1].endswith("_15min.py") else "__Horario__"
         return partes[1]
 
     donde: dict[str, list[str]] = {}
