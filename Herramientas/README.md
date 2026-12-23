@@ -1,4 +1,7 @@
-# `Comparadores/` — carpeta hermana de `Revisor_Relq/`
+# `Herramientas/` — carpeta hermana de `Revisor_Relq/`
+
+`Actualizar_desde_GitHub.py` trae los cambios del repositorio (ver el `README.md`
+de la raíz).
 
 Dos herramientas anuales, parte de la reliquidación pero fuera del circuito
 mensual del Revisor:
@@ -8,7 +11,7 @@ mensual del Revisor:
   `rutas.json` del primer comparador.
 
 Los dos localizan la carpeta hermana que contiene `Revisor_Reliquidacion.py`,
-usan `../__config__/config.json` e importan el paquete `../Revisor_Relq/__comun__/`.
+usan `../Revisor_Relq/__config__/config.json` e importan el paquete `../Revisor_Relq/__comun__/`.
 Estado, rutas, parquet y vistas quedan en `__config__/AAAA/_comparador*`; los JSON
 mensuales, en `__config__/AAAA/MM Mes/`. Solo los Excel mensuales y anuales se
 guardan en `00_Salidas/`.

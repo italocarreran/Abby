@@ -47,7 +47,7 @@ Almacenamiento incremental
 Al abrir la ventana NO se lee ningun archivo: solo se listan carpetas y se
 compara la fecha de modificacion. El contenido se lee unicamente al consolidar.
 
-Ubicacion: este .py va en ``Comparadores/``, carpeta hermana de la carpeta
+Ubicacion: este .py va en ``Herramientas/``, carpeta hermana de la carpeta
 del Revisor.
 
 Requiere: pandas, pyarrow, duckdb, xlsxwriter, openpyxl
@@ -213,7 +213,7 @@ except ImportError as e:
     )
 
 
-CONFIG_RAIZ = _sal.raiz_config(BASE)
+CONFIG_RAIZ = _cfg.carpeta_config()
 CONFIG_PATH = CONFIG_RAIZ / "config.json"
 SALIDAS = _sal.raiz_salidas(BASE)
 

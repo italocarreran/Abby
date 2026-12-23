@@ -45,23 +45,6 @@ import xlwings as xw
 # =========================================================
 # CONFIG POR PC/USUARIO
 # =========================================================
-# La carpeta de auxiliares vive en __config__/, junto al resto de los datos
-# intermedios del sistema, y es compartida por todos los usuarios. Ahi van los
-# datos_reuc_* descargados y el archivo "Reemplazos forzados". Como el .py
-# suele estar en un disco compartido, el config guarda las rutas SEPARADAS POR
-# PC+USUARIO (ver get_usuario), asi que cada persona conserva las suyas sin
-# pisar las de los demas.
-DIR_CONFIG = Path(__file__).resolve().parents[3] / "__config__"
-NOMBRE_AUXILIARES = "Auxiliares REUC"
-CARPETA_AUXILIARES = DIR_CONFIG / NOMBRE_AUXILIARES
-# Donde estaba antes: al lado del .py. Ya no se lee ni se escribe ahi; solo se
-# mira para avisar que quedaron archivos por mover (el codigo no los mueve
-# solo, igual que con el resto de __config__).
-# (la ubicacion de antes de juntar las dos versiones, 2026-12-23)
-CARPETA_AUXILIARES_LEGADO = (Path(__file__).resolve().parents[3] / "Revisor_Relq"
-                             / "Reemplazos REUC" / "Auxiliares")
-CONFIG_PATH = DIR_CONFIG / "reemplazos_reuc.json"
-
 def _morir(titulo, mensaje):
     """Aborta mostrando el motivo en una ventana. Sin esto, lanzado desde el
     Revisor con pythonw (sin consola) el script moriria callado y solo se veria
@@ -94,6 +77,23 @@ except ImportError as e:
            "Baja el repositorio completo, no los .py sueltos.\n\n"
            f"Carpeta actual: {_RAIZ_COMUN}\n\nDetalle: {e}")
 
+
+# La carpeta de auxiliares vive en __config__/, junto al resto de los datos
+# intermedios del sistema, y es compartida por todos los usuarios. Ahi van los
+# datos_reuc_* descargados y el archivo "Reemplazos forzados". Como el .py
+# suele estar en un disco compartido, el config guarda las rutas SEPARADAS POR
+# PC+USUARIO (ver get_usuario), asi que cada persona conserva las suyas sin
+# pisar las de los demas.
+DIR_CONFIG = _cfg.carpeta_config()
+NOMBRE_AUXILIARES = "Auxiliares REUC"
+CARPETA_AUXILIARES = DIR_CONFIG / NOMBRE_AUXILIARES
+# Donde estaba antes: al lado del .py. Ya no se lee ni se escribe ahi; solo se
+# mira para avisar que quedaron archivos por mover (el codigo no los mueve
+# solo, igual que con el resto de __config__).
+# (la ubicacion de antes de juntar las dos versiones, 2026-12-23)
+CARPETA_AUXILIARES_LEGADO = (Path(__file__).resolve().parents[3] / "Revisor_Relq"
+                             / "Reemplazos REUC" / "Auxiliares")
+CONFIG_PATH = DIR_CONFIG / "reemplazos_reuc.json"
 
 get_usuario = _cfg.clave_equipo
 
@@ -611,8 +611,11 @@ def carpeta_datos_guardada(cfg):
     guardada = str(cfg.get("carpeta_datos") or "").strip()
     if not guardada:
         return str(CARPETA_AUXILIARES)
+    # Tambien la de __config__/ de cuando vivia afuera de Revisor_Relq, si ya
+    # se movio adentro.
+    afuera = _cfg.CARPETA_ANTERIOR / NOMBRE_AUXILIARES
     try:
-        if Path(guardada) == CARPETA_AUXILIARES_LEGADO:
+        if Path(guardada) in (CARPETA_AUXILIARES_LEGADO, afuera):
             return str(CARPETA_AUXILIARES)
     except (OSError, ValueError):
         pass

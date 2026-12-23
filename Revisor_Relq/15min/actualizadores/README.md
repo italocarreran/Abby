@@ -25,7 +25,7 @@ porque ya no existen las bases Access ni el 02 Consolidado_Tabulado de los que
 leían o en los que escribían.
 
 **`config.json` NO está acá.** Es compartido con el Revisor y los comparadores y
-vive en `../../../__config__/config.json`. Si algún día se mueve un script, su
+vive en `../../__config__/config.json`. Si algún día se mueve un script, su
 `CONFIG_PATH` tiene que seguir resolviendo exactamente ese archivo.
 
 Todos usan el módulo común (`../../__comun__/config.py`) para el manejo del

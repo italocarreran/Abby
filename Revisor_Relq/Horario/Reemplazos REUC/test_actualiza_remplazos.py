@@ -56,7 +56,7 @@ class AuxiliaresTest(unittest.TestCase):
     def test_vive_en_config(self):
         """La de verdad, no la del tmp: cuelga de __config__, no del .py."""
         raiz = Path(ar.__file__).resolve().parents[3]
-        self.assertEqual(self._original[0], raiz / "__config__" / "Auxiliares REUC")
+        self.assertEqual(self._original[0], ar._cfg.carpeta_config() / "Auxiliares REUC")
         self.assertEqual(self._original[1],
                          raiz / "Revisor_Relq" / "Reemplazos REUC" / "Auxiliares")
 
@@ -85,6 +85,9 @@ class AuxiliaresTest(unittest.TestCase):
         self.assertEqual(ar.carpeta_datos_guardada({"carpeta_datos": "  "}),
                          str(self.nueva))
         self.assertEqual(ar.carpeta_datos_guardada({"carpeta_datos": str(self.vieja)}),
+                         str(self.nueva))
+        afuera = ar._cfg.CARPETA_ANTERIOR / "Auxiliares REUC"
+        self.assertEqual(ar.carpeta_datos_guardada({"carpeta_datos": str(afuera)}),
                          str(self.nueva))
         self.assertEqual(ar.carpeta_datos_guardada({"carpeta_datos": "T:/otra"}),
                          "T:/otra")

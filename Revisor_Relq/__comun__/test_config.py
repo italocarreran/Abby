@@ -16,6 +16,18 @@ class TestConfig(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
+    # --- la carpeta --------------------------------------------------------
+    def test_carpeta_de_adentro_o_la_anterior(self):
+        raiz = Path(self.dir.name)
+        nueva, anterior = raiz / "Revisor_Relq" / "__config__", raiz / "__config__"
+        usar = lambda: config.carpeta_config(nueva, anterior)
+        self.assertEqual(usar(), nueva)         # instalacion nueva
+        anterior.mkdir()
+        self.assertEqual(usar(), anterior)      # actualizo y no la ha movido
+        nueva.mkdir(parents=True)
+        self.assertEqual(usar(), nueva)         # ya la movio
+        self.assertEqual(config.CARPETA.parent, Path(config.__file__).resolve().parents[1])
+
     # --- lectura -----------------------------------------------------------
     def test_sin_archivo_devuelve_vacio(self):
         self.assertEqual(config.leer(self.ruta), {})

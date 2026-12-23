@@ -28,20 +28,20 @@ Convenciones de esta página:
 - [`Revisor_Relq/__comun__/archivos.py`](#revisor_relq__comun__archivospy) — 39 líneas — Reglas compartidas para descartar temporales y copias de Windows.
 - [`Revisor_Relq/__comun__/balance.py`](#revisor_relq__comun__balancepy) — 341 líneas — El balance del caso: AÑO_MES_PROCESO.
 - [`Revisor_Relq/__comun__/comparadores.py`](#revisor_relq__comun__comparadorespy) — 370 líneas — Infraestructura compartida por los dos comparadores.
-- [`Revisor_Relq/__comun__/config.py`](#revisor_relq__comun__configpy) — 118 líneas — Lectura y escritura del config.json, indexado por <equipo>_<usuario>.
+- [`Revisor_Relq/__comun__/config.py`](#revisor_relq__comun__configpy) — 136 líneas — Lectura y escritura del config.json, indexado por <equipo>_<usuario>.
 - [`Revisor_Relq/__comun__/csv_columnas.py`](#revisor_relq__comun__csv_columnaspy) — 104 líneas — Lectura de un .csv por letra de columna y fila, como si fuera una hoja.
 - [`Revisor_Relq/__comun__/excel_xml.py`](#revisor_relq__comun__excel_xmlpy) — 194 líneas — Lectura rápida de columnas OOXML sin abrir Excel.
-- [`Revisor_Relq/__comun__/salidas.py`](#revisor_relq__comun__salidaspy) — 148 líneas — Rutas compartidas de ``00_Salidas`` y ``__config__``.
+- [`Revisor_Relq/__comun__/salidas.py`](#revisor_relq__comun__salidaspy) — 143 líneas — Rutas compartidas de ``00_Salidas`` y ``__config__``.
 - [`Revisor_Relq/__comun__/texto.py`](#revisor_relq__comun__textopy) — 51 líneas — Normalización compartida de nombres del dominio y de rutas.
 - [`Revisor_Relq/__comun__/traspaso.py`](#revisor_relq__comun__traspasopy) — 50 líneas — Contrato compartido del JSON que el Revisor pasa a los actualizadores.
-- [`Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq15minreemplazos-reucactualizaremplazospy) — 1607 líneas — ActualizaRemplazos.py
-- [`Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq15minactualizadoresactualiza_cuadro0py) — 702 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
-- [`Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq15minactualizadoresactualiza_cuadro1py) — 611 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
-- [`Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq15minactualizadoresactualiza_pagos_variospy) — 823 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
-- [`Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`](#revisor_relq15minactualizadoresactualiza_sc_copy) — 973 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
+- [`Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq15minreemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
+- [`Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq15minactualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
+- [`Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq15minactualizadoresactualiza_cuadro1py) — 609 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
+- [`Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq15minactualizadoresactualiza_pagos_variospy) — 821 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
+- [`Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`](#revisor_relq15minactualizadoresactualiza_sc_copy) — 970 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
 - [`Revisor_Relq/15min/actualizadores/Actualiza_Sobrecostos.py`](#revisor_relq15minactualizadoresactualiza_sobrecostospy) — 149 líneas — Actualiza Cálculo_SobrecostosSSCC — VERSION 15 MIN
-- [`Revisor_Relq/15min/actualizadores/Actualiza_datos.py`](#revisor_relq15minactualizadoresactualiza_datospy) — 1326 líneas
-- [`Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`](#revisor_relq15minactualizadoresreorganiza_sc_cfrecpy) — 471 líneas — Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen — VERSION 15 MIN
+- [`Revisor_Relq/15min/actualizadores/Actualiza_datos.py`](#revisor_relq15minactualizadoresactualiza_datospy) — 1323 líneas
+- [`Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`](#revisor_relq15minactualizadoresreorganiza_sc_cfrecpy) — 469 líneas — Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen — VERSION 15 MIN
 - [`Revisor_Relq/15min/actualizadores/ventana_chica.py`](#revisor_relq15minactualizadoresventana_chicapy) — 286 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq/15min/revisor/archivos.py`](#revisor_relq15minrevisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/15min/revisor/cambio_hora.py`](#revisor_relq15minrevisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
@@ -50,15 +50,15 @@ Convenciones de esta página:
 - [`Revisor_Relq/15min/revisor/lanzamiento.py`](#revisor_relq15minrevisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/15min/revisor/lectores.py`](#revisor_relq15minrevisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
 - [`Revisor_Relq/15min/revisor/verificaciones.py`](#revisor_relq15minrevisorverificacionespy) — 1548 líneas — Motor de las comprobaciones V4…V17 del Revisor.
-- [`Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relqhorarioreemplazos-reucactualizaremplazospy) — 2066 líneas — ActualizaRemplazos.py
-- [`Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`](#revisor_relqhorarioactualizadoresactualiza_access_p9py) — 1095 líneas — Actualiza el Access de la planilla 9
-- [`Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`](#revisor_relqhorarioactualizadoresactualiza_cuadro0py) — 1004 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
-- [`Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`](#revisor_relqhorarioactualizadoresactualiza_data_accesspy) — 1420 líneas — Actualiza la tabla [Sobrecostos] de un Access .mdb consolidando la informacion
-- [`Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`](#revisor_relqhorarioactualizadoresactualiza_energiapy) — 777 líneas — Actualizar Energia
-- [`Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`](#revisor_relqhorarioactualizadoresactualiza_sc_copy) — 881 líneas — Actualiza la hoja "SC y CO" de la planilla 5_
-- [`Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`](#revisor_relqhorarioactualizadoresactualiza_datospy) — 1315 líneas
-- [`Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`](#revisor_relqhorarioactualizadorescarga_retirospy) — 850 líneas — Carga Retiros_h.parquet a SQL Server
-- [`Revisor_Relq/Horario/actualizadores/Prorratear.py`](#revisor_relqhorarioactualizadoresprorratearpy) — 896 líneas — Prorratear: del Access a SQL Server
+- [`Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relqhorarioreemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`](#revisor_relqhorarioactualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`](#revisor_relqhorarioactualizadoresactualiza_cuadro0py) — 1002 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`](#revisor_relqhorarioactualizadoresactualiza_data_accesspy) — 1418 líneas — Actualiza la tabla [Sobrecostos] de un Access .mdb consolidando la informacion
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`](#revisor_relqhorarioactualizadoresactualiza_energiapy) — 775 líneas — Actualizar Energia
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`](#revisor_relqhorarioactualizadoresactualiza_sc_copy) — 878 líneas — Actualiza la hoja "SC y CO" de la planilla 5_
+- [`Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`](#revisor_relqhorarioactualizadoresactualiza_datospy) — 1312 líneas
+- [`Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`](#revisor_relqhorarioactualizadorescarga_retirospy) — 848 líneas — Carga Retiros_h.parquet a SQL Server
+- [`Revisor_Relq/Horario/actualizadores/Prorratear.py`](#revisor_relqhorarioactualizadoresprorratearpy) — 894 líneas — Prorratear: del Access a SQL Server
 - [`Revisor_Relq/Horario/revisor/archivos.py`](#revisor_relqhorariorevisorarchivospy) — 214 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/Horario/revisor/estado.py`](#revisor_relqhorariorevisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/Horario/revisor/lanzamiento.py`](#revisor_relqhorariorevisorlanzamientopy) — 254 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
@@ -66,9 +66,9 @@ Convenciones de esta página:
 - [`Revisor_Relq/Horario/revisor/verificaciones.py`](#revisor_relqhorariorevisorverificacionespy) — 1663 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4071 líneas — Revisor de entregables - CASO RELIQUIDACION
 - [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3853 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
-- [`Comparadores/Comparador_Etapas.py`](#comparadorescomparador_etapaspy) — 2485 líneas — Comparador_Etapas.py
-- [`Comparadores/Comparador_Tabulado.py`](#comparadorescomparador_tabuladopy) — 1779 líneas — Comparador_Tabulado.py
-- [`Herramientas/Actualizar_desde_GitHub.py`](#herramientasactualizar_desde_githubpy) — 504 líneas — Actualizar_desde_GitHub.py
+- [`Herramientas/Actualizar_desde_GitHub.py`](#herramientasactualizar_desde_githubpy) — 507 líneas — Actualizar_desde_GitHub.py
+- [`Herramientas/Comparador_Etapas.py`](#herramientascomparador_etapaspy) — 2485 líneas — Comparador_Etapas.py
+- [`Herramientas/Comparador_Tabulado.py`](#herramientascomparador_tabuladopy) — 1779 líneas — Comparador_Tabulado.py
 
 
 ---
@@ -414,7 +414,22 @@ Copia con metadatos y conserva los últimos respaldos del mismo libro.
 
 **Importa:** `__future__`, `json`, `os`, `pathlib`, `socket`
 
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `CARPETA` | `Path(__file__).resolve().parents[1] / '__config__'` | __config__ vive adentro de Revisor_Relq/ desde el 2026-12-23 (pedido de Italo). |
+| `CARPETA_ANTERIOR` | `Path(__file__).resolve().parents[2] / '__config__'` |  |
+
 ### Funciones
+
+#### `def carpeta_config(nueva=None, anterior=None) -> Path`
+
+La carpeta ``__config__`` que se usa: la de adentro de Revisor_Relq.
+
+Si todavia no existe pero esta la de antes, al lado, se usa esa: asi quien
+actualiza no pierde sus ajustes hasta que la mueva. No se mueve sola porque
+otro programa u otro usuario puede tenerla en uso.
 
 #### `def clave_equipo() -> str`
 
@@ -587,10 +602,6 @@ orden en el XML). Sirve para mirar solo los encabezados de una hoja grande.
 
 Devuelve ``00_Salidas``, hermana de la carpeta del script.
 
-#### `def raiz_config(dir_script) -> Path`
-
-Devuelve ``__config__``, hermana de la carpeta del script.
-
 #### `def partir_aamm(aamm) -> Optional[Tuple[str, int]]`
 
 Convierte ``'2407'`` en ``('2024', 7)``; None si no es AAMM valido.
@@ -739,12 +750,12 @@ Lee ``argv[1]`` o devuelve ``None`` para continuar en modo manual.
 
 | Nombre | Valor | |
 |---|---|---|
-| `DIR_CONFIG` | `Path(__file__).resolve().parents[3] / '__config__'` | CONFIG POR PC/USUARIO La carpeta de auxiliares vive en __config__/, junto al resto de los datos intermedios del sistema, y es compartida por todos los usuarios. |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `DIR_CONFIG` | `_cfg.carpeta_config()` | La carpeta de auxiliares vive en __config__/, junto al resto de los datos intermedios del sistema, y es compartida por todos los usuarios. |
 | `NOMBRE_AUXILIARES` | `'Auxiliares REUC'` |  |
 | `CARPETA_AUXILIARES` | `DIR_CONFIG / NOMBRE_AUXILIARES` |  |
 | `CARPETA_AUXILIARES_LEGADO` | `Path(__file__).resolve().parents[3] / 'Revisor_Relq_15min' / 'Reemplazos REUC' / 'Auxilia…` | Donde estaba antes: al lado del .py. |
 | `CONFIG_PATH` | `DIR_CONFIG / 'reemplazos_reuc.json'` |  |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: reemplazos_reuc.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | UTILIDADES TRASPASO DESDE EL REVISOR El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
@@ -1013,7 +1024,6 @@ manteniendo el formato de las celdas.
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | **— Hojas y celdas —** | | |
 | `IDX_HOJA_3` | `2` |  |
@@ -1032,6 +1042,7 @@ manteniendo el formato de las celdas.
 | `FORMULA_I` | `'=LET(x,UNIQUE(C{f}:C{tope}),FILTER(x,(x<>0)*(x<>"")))'` |  |
 | `TOPE_I` | `4345` |  |
 | `BLOQUES` | `lista de 3 elementos: ('#3', 5, [('L', 'P'), ('R', 'U')], 'K'), ('SSCC', 9, [('A', 'G')], 'K'), ('SSCC', 9, [('J', 'K')], 'I'), …` | --- Bloques de formulas que hay que estirar o cortar ---------------------- (hoja, primera_fila, [(col_ini, col_fin), ...], que define el largo) "K" -> tantas filas como empresas haya en K de la hoja… |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
@@ -1138,7 +1149,6 @@ Devuelve (ok, resumen).
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y vive en __config__, junto a Revisor_Relq. |
 | **— CONFIGURACION —** | | |
 | `HOJA_DESTINO` | `'01.SSCC_Recurso_Técnico'` |  |
 | `FILA_DESTINO` | `9` |  |
@@ -1158,6 +1168,7 @@ Devuelve (ok, resumen).
 | `F_RECIBE` | `'=LET(s,SUMIF($C$9:$C${u},I9#,$G$9:$G${u}),IF(s>0.00001,s,""))'` |  |
 | `EPS_CERO` | `1e-05` | Tolerancia para decir que una fila o una empresa "es 0". |
 | `F_TOTALES` | `dict de 6 claves: 'F3', 'G3', 'F4', …` | Totales de arriba (F3:G5) |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
@@ -1258,7 +1269,6 @@ Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen).
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y vive en __config__, junto a Revisor_Relq. |
 | **— CONFIGURACION —** | | |
 | `CARPETA_P9` | `'04 Planilla 9'` |  |
 | `ENCABEZADO_CSV` | `['Fecha_Hora', 'CONFIGURACION', 'Central', 'Pago', 'Tipo_pago', 'Bloque_15min']` |  |
@@ -1275,6 +1285,7 @@ Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen).
 | `MAX_DISTANCIA_ENCABEZADO` | `8` |  |
 | `FUENTES_POR_NOMBRE` | `{f['nombre']: f for f in FUENTES}` |  |
 | `RE_AAMM` | `re.compile('[_\\s](\\d{4})(?=[_\\s.])')` | AAMM del nombre del archivo: '..._2609_R01D.xlsm' -> 2609. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
@@ -1377,7 +1388,6 @@ tocar el archivo anterior.
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
 | `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Revisor_Reliquidacion_15min.py. |
 | **— Configuracion de origenes y destino —** | | |
 | `HOJA_DESTINO` | `'SC y CO'` |  |
@@ -1400,6 +1410,7 @@ tocar el archivo anterior.
 | `FUENTES` | `dict de 2 claves: 'SC', 'CO', …` |  |
 | `ORDEN` | `['SC', 'CO']` |  |
 | `RE_UNIDAD` | `re.compile('-\\d+\\s*$')` | Una central "-numero" que no este en la lista es sospechosa: el sufijo indica unidad, y las unidades son justamente lo que tienen los embalses. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores. |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
@@ -1535,8 +1546,8 @@ hacer: subconjunto de ["SC", "CO"]. Devuelve (ok, resumen).
 
 | Nombre | Valor | |
 |---|---|---|
-| `CONFIG_PATH` | `Path(__file__).resolve().parents[3] / '__config__' / 'config.json'` | ── Config por usuario/PC ─────────────────────────────────────────────────── config.json es compartido con el Revisor y el resto de los actualizadores, que viven un nivel arriba (en scripts/, junto a… |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores. |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | ── Traspaso desde el Revisor ─────────────────────────────────────────────── El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
@@ -1690,13 +1701,13 @@ mientras corre (usuaria, 2026-10-30).
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y vive en __config__, junto a Revisor_Relq. |
 | **— CONFIGURACION —** | | |
 | `CARPETA_SOB` | `'01 Sobrecostos'` |  |
 | `PREFIJO_ENTRADA` | `'SC_CfrecSinFD_'` |  |
 | `SUFIJO_SALIDA` | `'_para_coyailen'` |  |
 | `ENCODING_SALIDA` | `'utf-8-sig'` |  |
 | `CLAVE_TRASPASO` | `'sc_cfrec'` | Clave del JSON de traspaso con la entrada (ver CLAVES_TRASPASO del Revisor). |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: todo lo de esta version va dentro de la clave SECCION_CONFIG de config.json (ver Actualiza_Pagos_Varios.py). |
 | `COLUMNAS` | `dict de 20 claves: 'clave', 'bloque', 'fecha', …` | Las columnas de la entrada se toman POR ENCABEZADO, no por letra: en marzo 2026 el SinFD trae una columna menos antes de "Fecha" y todo se corrio una letra (usuaria, 2026-10-29). |
 | `OPCIONALES` | `('clave',)` |  |
@@ -2013,7 +2024,7 @@ que se atrasa la hora que se repite se numera despues de la 24
 
 | Nombre | Valor | |
 |---|---|---|
-| `RUTA` | `Path(__file__).resolve().parents[3] / '__config__' / 'centrales_embalse_15min.json'` |  |
+| `RUTA` | `_cfg.carpeta_config() / 'centrales_embalse_15min.json'` |  |
 
 ### Funciones
 
@@ -2309,12 +2320,12 @@ Corre una comprobacion y devuelve un dict con su resultado.
 
 | Nombre | Valor | |
 |---|---|---|
-| `DIR_CONFIG` | `Path(__file__).resolve().parents[3] / '__config__'` | CONFIG POR PC/USUARIO La carpeta de auxiliares vive en __config__/, junto al resto de los datos intermedios del sistema, y es compartida por todos los usuarios. |
+| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `DIR_CONFIG` | `_cfg.carpeta_config()` | La carpeta de auxiliares vive en __config__/, junto al resto de los datos intermedios del sistema, y es compartida por todos los usuarios. |
 | `NOMBRE_AUXILIARES` | `'Auxiliares REUC'` |  |
 | `CARPETA_AUXILIARES` | `DIR_CONFIG / NOMBRE_AUXILIARES` |  |
 | `CARPETA_AUXILIARES_LEGADO` | `Path(__file__).resolve().parents[3] / 'Revisor_Relq' / 'Reemplazos REUC' / 'Auxiliares'` | Donde estaba antes: al lado del .py. |
 | `CONFIG_PATH` | `DIR_CONFIG / 'reemplazos_reuc.json'` |  |
-| `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | UTILIDADES TRASPASO DESDE EL REVISOR El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
 | **— BÚSQUEDA EN DISCO COMPARTIDO (PLABACOM) —** | | |
@@ -2562,7 +2573,6 @@ manteniendo el formato de las celdas.
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | **— motor de Access, reutilizado —** | | |
@@ -2580,6 +2590,7 @@ manteniendo el formato de las celdas.
 | `PLANILLAS` | `dict de 3 claves: 'p3', 'p5', 'p6', …` | Todo se organiza POR PLANILLA: una casilla por planilla, y al marcarla se actualizan sus bloques de Sobrecostos Y sus propietarios. |
 | `ORDEN_PL` | `['p3', 'p5', 'p6']` |  |
 | `CARPETA_P9` | `'04 Planilla 9'` |  |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
@@ -2688,7 +2699,6 @@ Devuelve (ok, resumen).
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | **— Hojas y celdas —** | | |
 | `IDX_HOJA_3` | `2` |  |
@@ -2707,6 +2717,7 @@ Devuelve (ok, resumen).
 | `FORMULA_I` | `'=LET(x,UNIQUE(C{f}:C{tope}),FILTER(x,(x<>0)*(x<>"")))'` |  |
 | `TOPE_I` | `4345` |  |
 | `BLOQUES` | `lista de 3 elementos: ('#3', 5, [('L', 'P'), ('R', 'U')], 'K'), ('SSCC', 9, [('A', 'G')], 'K'), ('SSCC', 9, [('J', 'K')], 'I'), …` | --- Bloques de formulas que hay que estirar o cortar ---------------------- (hoja, primera_fila, [(col_ini, col_fin), ...], que define el largo) "K" -> tantas filas como empresas haya en K de la hoja… |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
@@ -2820,8 +2831,8 @@ Devuelve (ok, resumen).
 | `CAPACIDADES` | `frozenset({'fuentes_externas', 'filtro_por_valores', 'borrar_todo', 'cols_no_cero', 'forz…` | Capacidades que este modulo le ofrece a quien lo importe (Actualiza_Energia.py). |
 | `TABLA_ACCESS` | `'Sobrecostos'` |  |
 | `COLUMNAS_ESPERADAS` | `['Clave Año_Mes', 'Tipo_sobrecosto', 'Central', 'Hora Mensual', 'Sobrecosto']` |  |
-| `CONFIG_PATH` | `Path(__file__).resolve().parents[3] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, que viven un nivel arriba (en scripts/, junto al Revisor). |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG POR PC/USUARIO config.json es compartido con el Revisor y el resto de los actualizadores. |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | TRASPASO DESDE EL REVISOR El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
 | `NS_XL` | `_excel_xml.NS_XL` | Lectura rapida: el .xlsx/.xlsm como ZIP, sin abrir Excel Las planillas son pesadas y aca solo hay que LEERLAS. |
@@ -3002,7 +3013,6 @@ archivo actualizado".
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | `_AYUDA_COPIAR` | `f'Los dos archivos tienen que estar en la misma carpeta y ser de la misma\nversion. Copia…` | --- motor de Access, reutilizado ------------------------------------------ Este script NO duplica el motor de Access: usa el de Actualiza_Data_Access.py, que tiene que estar en la MISMA carpeta y se… |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
@@ -3018,6 +3028,7 @@ archivo actualizado".
 | `COL_DESTINO_INI` | `'A'` |  |
 | `FILA_DESTINO_INI` | `2` |  |
 | `N_COLS_CONSOLIDADO` | `10` |  |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO (mismo config.json que el Revisor y los otros dos) config.json es compartido con el Revisor y el resto de los actualizadores. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
@@ -3072,7 +3083,6 @@ rutas: {"tabulado","mdb","consolidado"}. Devuelve (ok, resumen:str).
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
 | `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Revisor_Reliquidacion.py. |
 | **— Configuracion de origenes y destino —** | | |
 | `HOJA_DESTINO` | `'SC y CO'` |  |
@@ -3090,6 +3100,7 @@ rutas: {"tabulado","mdb","consolidado"}. Devuelve (ok, resumen:str).
 | `FUENTES` | `dict de 2 claves: 'SC', 'CO', …` |  |
 | `ORDEN` | `['SC', 'CO']` |  |
 | `RE_UNIDAD` | `re.compile('-\\d+\\s*$')` | Una central "-numero" que no este en la lista es sospechosa: el sufijo indica unidad, y las unidades son justamente lo que tienen los embalses. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
@@ -3150,8 +3161,8 @@ hacer: subconjunto de ["SC", "CO"]. Devuelve (ok, resumen).
 |---|---|---|
 | **— Constantes configurables —** | | |
 | `INSTRUCCIONES` | `"Selecciona la carpeta '02 CASO RELIQUIDACION'.\nEl script detecta automáticamente todos …` |  |
-| `CONFIG_PATH` | `Path(__file__).resolve().parents[3] / '__config__' / 'config.json'` | ── Config por usuario/PC ─────────────────────────────────────────────────── config.json es compartido con el Revisor y el resto de los actualizadores, que viven un nivel arriba (en scripts/, junto a… |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores. |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` | ── Traspaso desde el Revisor ─────────────────────────────────────────────── El Revisor escribe un JSON en __config__/AAAA/MM Mes/ y pasa su ruta como argv[1]. |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
 | `MAPEO_SOBRECOSTOS_FD` | `lista de 6 elementos: {'hoja_origen': 'CT Diario', 'cols_origen': [('D', 'I')], 'fila_ini_origen': 12, 'fila_det_origen': 'D', 'hoja_destino': 'FD_CT', 'cols_destino': [('C', 'H')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B')]}, {'hoja_origen': 'CPF Horario', 'cols_origen': [('B', 'J')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CPF', 'cols_destino': [('C', 'K')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('B', 'B'), ('L', 'P')]}, {'hoja_origen': 'CSF Horario', 'cols_origen': [('B', 'H')], 'fila_ini_origen': 12, 'fila_det_origen': 'B', 'hoja_destino': 'FD_CSF', 'cols_destino': [('C', 'I')], 'fila_ini_destino': 12, 'fila_det_destino': 'C', 'cols_formulas': [('A', 'B'), ('J', 'M')]}, …` |  |
@@ -3261,7 +3272,6 @@ Retorna (ok, lista_rutas_modificadas)
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | **— Configuracion —** | | |
 | `NOMBRE_PARQUET` | `'Retiros_h.parquet'` |  |
@@ -3276,6 +3286,7 @@ Retorna (ok, lista_rutas_modificadas)
 | `COL_SUMINISTRADOR` | `'Suministrador'` |  |
 | `COL_HORA` | `'Hora Mensual'` |  |
 | `HORA_CAMBIO_POR_OMISION` | `145` | El mes del cambio de hora de primavera tiene una hora MENOS: esa hora no existe. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
@@ -3361,7 +3372,6 @@ Devuelve (ok, resumen).
 | Nombre | Valor | |
 |---|---|---|
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
-| `CONFIG_PATH` | `DIR_SCRIPT.parents[2] / '__config__' / 'config.json'` | config.json es compartido con el Revisor y el resto de los actualizadores, y ahora vive en __config__, junto a Revisor_Relq. |
 | `_RAIZ_COMUN` | `Path(__file__).resolve().parents[2]` | Implementaciones compartidas; los envoltorios conservan la interfaz historica. |
 | **— Configuracion —** | | |
 | `SERVER` | `'SRV-DTE'` |  |
@@ -3378,6 +3388,7 @@ Devuelve (ok, resumen).
 | `SQL_REPORTE` | `'\nSELECT Tipo_sobrecosto, Concepto, Barra, Suministrador, Retiro, clave, Tipo,\n SUM(pag…` |  |
 | `CHUNK` | `20000` |  |
 | `LARGO_TEXTO` | `255` | Largo de las columnas de texto al crear las tablas. |
+| `CONFIG_PATH` | `_cfg.carpeta_config() / 'config.json'` | CONFIG COMPARTIDO config.json es compartido con el Revisor y el resto de los actualizadores. |
 | **— TRASPASO DESDE EL REVISOR —** | | |
 | `TRASPASO_ORIGEN` | `_traspaso.ORIGEN` |  |
 | `TRASPASO_VERSION_MAX` | `_traspaso.VERSION_ACTUAL` |  |
@@ -3838,8 +3849,8 @@ Corre una comprobacion y devuelve un dict con su resultado.
 | `C_NEUTRO` | `'SystemButtonFace'` |  |
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
 | `DIR_RAIZ` | `DIR_SCRIPT.parent` |  |
-| `CONFIG_PATH` | `DIR_RAIZ / '__config__' / 'config.json'` |  |
-| `DIR_CONFIG` | `DIR_RAIZ / '__config__'` |  |
+| `DIR_CONFIG` | `_cfg.carpeta_config()` |  |
+| `CONFIG_PATH` | `DIR_CONFIG / 'config.json'` |  |
 | `DIR_SALIDAS` | `DIR_RAIZ / '00_Salidas'` |  |
 | `CACHE` | `CacheValores()` |  |
 | `ESTADO` | `Estado()` |  |
@@ -4122,8 +4133,8 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 | `C_NEUTRO` | `'SystemButtonFace'` |  |
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
 | `DIR_RAIZ` | `DIR_SCRIPT.parent` |  |
-| `CONFIG_PATH` | `DIR_RAIZ / '__config__' / 'config.json'` |  |
-| `DIR_CONFIG` | `DIR_RAIZ / '__config__'` |  |
+| `DIR_CONFIG` | `_cfg.carpeta_config()` |  |
+| `CONFIG_PATH` | `DIR_CONFIG / 'config.json'` |  |
 | `DIR_SALIDAS` | `DIR_RAIZ / '00_Salidas'` |  |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
 | `CACHE` | `CacheValores()` |  |
@@ -4345,7 +4356,94 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 
 ---
 
-## `Comparadores/Comparador_Etapas.py`
+## `Herramientas/Actualizar_desde_GitHub.py`
+
+> Actualizar_desde_GitHub.py
+>
+> Trae los cambios del repositorio de GitHub (Abby) a esta carpeta, sin Git y
+> sin copiar a mano desde el zip. Es la misma herramienta de Balance_SSCC,
+> apuntando a este repositorio.
+>
+>     python Herramientas/Actualizar_desde_GitHub.py
+>
+> Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/),
+> y solo lo que hace falta para correr: Revisor_Relq/ y
+> Herramientas/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
+> (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
+>
+> 1. Se elige la rama en la lista desplegable (se carga sola al abrir; por
+>    defecto "main"; las "claude/..." son las de trabajo). Al elegir la rama se
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `io`, `json`, `pathlib`, `queue`, `ssl`, `threading`, `time`, `tkinter`, `urllib`, `zipfile`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `DUENO` | `'italocarreran'` |  |
+| `REPO` | `'Abby'` |  |
+| `RAMA_POR_DEFECTO` | `'main'` |  |
+| `_ESTA` | `Path(__file__).resolve().parent` | La carpeta del proyecto: la de arriba si este archivo esta en Herramientas/. |
+| `AQUI` | `_ESTA.parent if _ESTA.name.lower() == 'herramientas' else _ESTA` |  |
+| `CARPETAS_ALCANCE` | `('Revisor_Relq', 'Herramientas')` | Lo que se actualiza: las carpetas de los programas. |
+| `EXTENSIONES_FUERA` | `('.md',)` | Lo que viene en esas carpetas y no hace falta para correr. |
+| `PREFIJOS_FUERA` | `('test_',)` |  |
+| `CARPETAS_PROTEGIDAS` | `{'__config__', '00_salidas', '__pycache__', '.git', '.vscode', '.venv', 'venv'}` | Lo que nunca se escribe aunque viniera en el zip: configuracion, resultados y carpetas de herramientas. |
+
+### Clases
+
+#### `class Ventana`
+
+- `def __init__(self, raiz)`
+- `def cargar_ramas(self)` — La lista desplegable de ramas, cargada en segundo plano al abrir.
+- `def revisar(self)`
+- `def alternar(self, ruta)`
+- `def actualizar(self)`
+
+### Funciones
+
+#### `def carpeta_config()`
+
+El __config__ de este proyecto, con la misma regla de
+__comun__/config.py: el de adentro de Revisor_Relq/, o el de antes, al
+lado, si todavia no se movio.
+
+#### `def ruta_ajustes()`
+
+#### `def leer_ajustes()`
+
+#### `def guardar_ajustes(datos)`
+
+#### `def listar_ramas()`
+
+Las ramas del repo, con main primero.
+
+#### `def bajar_zip(rama)`
+
+#### `def archivos_del_zip(contenido)`
+
+{ruta relativa con '/': bytes}, sin la carpeta raiz del zip.
+
+#### `def en_alcance(relativa)`
+
+Lo necesario para correr: las carpetas de los programas, sin notas ni pruebas.
+
+#### `def comparar(remotos, aqui=None)`
+
+{ruta: "Nuevo" | "Modificado"} de lo que cambio, dentro del alcance.
+
+#### `def aplicar(remotos, rutas, aqui=None)`
+
+Escribe las rutas encima de lo que hay (sin respaldo).
+
+#### `def main()`
+
+
+---
+
+## `Herramientas/Comparador_Etapas.py`
 
 > Comparador_Etapas.py
 >
@@ -4376,7 +4474,7 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 | `APP_TITULO` | `'Comparador de etapas — Def / Rpre / Rdef'` |  |
 | `BASE` | `Path(__file__).resolve().parent` |  |
 | `DIR_REVISOR` | `_hallar_revisor(BASE.parent)` |  |
-| `CONFIG_RAIZ` | `_sal.raiz_config(BASE)` |  |
+| `CONFIG_RAIZ` | `_cfg.carpeta_config()` |  |
 | `CONFIG_PATH` | `CONFIG_RAIZ / 'config.json'` |  |
 | `SALIDAS` | `_sal.raiz_salidas(BASE)` |  |
 | `LOG_ARCHIVO` | `CONFIG_RAIZ / '_comparador_etapas.log'` | Registro a archivo: lo que la ventana muestra, mas cualquier caida El log de la ventana muere con la ventana. |
@@ -4704,7 +4802,7 @@ memoria, pero es la unica forma de no borrar el trabajo de otra persona.
 
 ---
 
-## `Comparadores/Comparador_Tabulado.py`
+## `Herramientas/Comparador_Tabulado.py`
 
 > Comparador_Tabulado.py
 >
@@ -4737,7 +4835,7 @@ memoria, pero es la unica forma de no borrar el trabajo de otra persona.
 | `APP_TITULO` | `'Comparador de consolidados tabulados — Def / Rpre / Rdef'` |  |
 | `BASE` | `Path(__file__).resolve().parent` |  |
 | `DIR_REVISOR` | `_hallar_revisor(BASE.parent)` |  |
-| `CONFIG_RAIZ` | `_sal.raiz_config(BASE)` |  |
+| `CONFIG_RAIZ` | `_cfg.carpeta_config()` |  |
 | `CONFIG_PATH` | `CONFIG_RAIZ / 'config.json'` |  |
 | `SALIDAS` | `_sal.raiz_salidas(BASE)` |  |
 | `NOMBRE_JSON_MES` | `'_traspaso_actualizador.json'` |  |
@@ -4990,139 +5088,54 @@ Igual espiritu que exportar_excel: solo pisa sus propias hojas.
 
 ---
 
-## `Herramientas/Actualizar_desde_GitHub.py`
-
-> Actualizar_desde_GitHub.py
->
-> Trae los cambios del repositorio de GitHub (Abby) a esta carpeta, sin Git y
-> sin copiar a mano desde el zip. Es la misma herramienta de Balance_SSCC,
-> apuntando a este repositorio.
->
->     python Herramientas/Actualizar_desde_GitHub.py
->
-> Actualiza la carpeta de arriba de Herramientas/ (la que tiene Revisor_Relq/),
-> y solo lo que hace falta para correr: Revisor_Relq/ (con __comun__/ adentro),
-> Comparadores/ y Herramientas/. Quedan fuera las notas (.md), docs/, scripts/, las pruebas
-> (test_*.py), los ajustes de VS Code y lo que esta suelto en la raiz.
->
-> 1. Se elige la rama en la lista desplegable (se carga sola al abrir; por
->    defecto "main"; las "claude/..." son las de trabajo). Al elegir la rama se
->
-> *(el encabezado sigue arriba de todo en el archivo)*
-
-**Importa:** `io`, `json`, `pathlib`, `queue`, `ssl`, `threading`, `time`, `tkinter`, `urllib`, `zipfile`
-
-### Constantes
-
-| Nombre | Valor | |
-|---|---|---|
-| `DUENO` | `'italocarreran'` |  |
-| `REPO` | `'Abby'` |  |
-| `RAMA_POR_DEFECTO` | `'main'` |  |
-| `_ESTA` | `Path(__file__).resolve().parent` | La carpeta del proyecto: la de arriba si este archivo esta en Herramientas/. |
-| `AQUI` | `_ESTA.parent if _ESTA.name.lower() == 'herramientas' else _ESTA` |  |
-| `CARPETAS_ALCANCE` | `('Revisor_Relq', 'Comparadores', 'Herramientas')` | Lo que se actualiza: las carpetas de los programas. |
-| `EXTENSIONES_FUERA` | `('.md',)` | Lo que viene en esas carpetas y no hace falta para correr. |
-| `PREFIJOS_FUERA` | `('test_',)` |  |
-| `CARPETAS_PROTEGIDAS` | `{'__config__', '00_salidas', '__pycache__', '.git', '.vscode', '.venv', 'venv'}` | Lo que nunca se escribe aunque viniera en el zip: configuracion, resultados y carpetas de herramientas. |
-
-### Clases
-
-#### `class Ventana`
-
-- `def __init__(self, raiz)`
-- `def cargar_ramas(self)` — La lista desplegable de ramas, cargada en segundo plano al abrir.
-- `def revisar(self)`
-- `def alternar(self, ruta)`
-- `def actualizar(self)`
-
-### Funciones
-
-#### `def carpeta_config()`
-
-El __config__ de este proyecto, al lado de los programas.
-
-#### `def ruta_ajustes()`
-
-#### `def leer_ajustes()`
-
-#### `def guardar_ajustes(datos)`
-
-#### `def listar_ramas()`
-
-Las ramas del repo, con main primero.
-
-#### `def bajar_zip(rama)`
-
-#### `def archivos_del_zip(contenido)`
-
-{ruta relativa con '/': bytes}, sin la carpeta raiz del zip.
-
-#### `def en_alcance(relativa)`
-
-Lo necesario para correr: las carpetas de los programas, sin notas ni pruebas.
-
-#### `def comparar(remotos, aqui=None)`
-
-{ruta: "Nuevo" | "Modificado"} de lo que cambio, dentro del alcance.
-
-#### `def aplicar(remotos, rutas, aqui=None)`
-
-Escribe las rutas encima de lo que hay (sin respaldo).
-
-#### `def main()`
-
-
----
-
 ## Constantes definidas en más de un archivo
 
 Cada una es un punto donde un cambio hay que hacerlo en varios lados a la vez. Candidatas a mudarse a `__comun__/`.
 
 | Constante | Archivos |
 |---|---|
-| `APP_TITULO` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `BASE` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `APP_TITULO` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `BASE` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `BLOQUES_POR_DIA` | `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` |
 | `CENTRALES_EMBALSE` | `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
 | `CHUNK` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
-| `CLAVE_JSON_PROPIA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `COLORES` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `COLUMNAS_VISTA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `COL_HORA` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Comparadores/Comparador_Etapas.py` |
-| `CONFIG_PATH` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py`, `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `CONFIG_RAIZ` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `CLAVE_JSON_PROPIA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `COLORES` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `COLUMNAS_VISTA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `COL_HORA` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Herramientas/Comparador_Etapas.py` |
+| `CONFIG_PATH` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py`, `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `CONFIG_RAIZ` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `DIR_CONFIG` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
-| `DIR_REVISOR` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `DIR_REVISOR` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `DIR_SCRIPT` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Sobrecostos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py`, `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
 | `EPS_CERO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py` |
-| `ETAPAS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `ETIQUETA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `ETIQUETA_SLOT` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `FALTAN` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `ETAPAS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `ETIQUETA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `ETIQUETA_SLOT` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `FALTAN` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `FILA_DESTINO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` |
 | `FUENTES` | `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py` |
-| `HOJAS_PROPIAS_FIJAS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `HOJAS_PROPIAS_FIJAS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `HOJA_DESTINO` | `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py` |
 | `LARGO_TEXTO` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
-| `LIMITE_FILAS_HOJA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `LIMITE_FILAS_HOJA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `MESES` | `Revisor_Relq/__comun__/balance.py`, `Revisor_Relq/__comun__/salidas.py` |
-| `NOMBRE_JSON_MES` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `NOMBRE_JSON_MES` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `NS_REL` | `Revisor_Relq/__comun__/excel_xml.py`, `Revisor_Relq/15min/revisor/lectores.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/revisor/lectores.py` |
 | `NS_XL` | `Revisor_Relq/__comun__/excel_xml.py`, `Revisor_Relq/15min/revisor/lectores.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/revisor/lectores.py` |
-| `PAT_COPIA` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `PAT_SOB` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `PAT_SSCC` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `REQUISITOS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `SALIDAS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `PAT_COPIA` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `PAT_SOB` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `PAT_SSCC` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `REQUISITOS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `SALIDAS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `SECCION_CONFIG` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/15min/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py` |
 | `SERVER` | `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
-| `SLOTS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `TRAMOS_DEF` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `SLOTS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `TRAMOS_DEF` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `TRASPASO_ORIGEN` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
 | `TRASPASO_VERSION_MAX` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/15min/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
-| `_CACHE_DIR` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
-| `_CACHE_DIRECTORIOS` | `Comparadores/Comparador_Etapas.py`, `Comparadores/Comparador_Tabulado.py` |
+| `_CACHE_DIR` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
+| `_CACHE_DIRECTORIOS` | `Herramientas/Comparador_Etapas.py`, `Herramientas/Comparador_Tabulado.py` |
 | `_NECESITA` | `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py` |
 | `_RAIZ_COMUN` | `Revisor_Relq/15min/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/15min/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/15min/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/Reemplazos REUC/ActualizaRemplazos.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_datos.py`, `Revisor_Relq/Horario/actualizadores/Carga_Retiros.py`, `Revisor_Relq/Horario/actualizadores/Prorratear.py` |
 | `_TIENE` | `Revisor_Relq/Horario/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/Horario/actualizadores/Actualiza_Energia.py` |

@@ -15,12 +15,10 @@ Convención de cada bloque: **qué hace · consume · produce · expone · depen
 
 ```
 scripts/                           utilidades de sesión (sincronizar, verificar)
-__config__/                        JSON, estados y datos intermedios locales
-Comparadores/                      herramientas anuales, hermanas del Revisor
-├── Comparador_Etapas.py
+Herramientas/                      lo que se abre suelto, hermana del Revisor
+├── Actualizar_desde_GitHub.py   trae los cambios de GitHub
+├── Comparador_Etapas.py         comparadores anuales
 └── Comparador_Tabulado.py
-Herramientas/                      utilidades sueltas
-└── Actualizar_desde_GitHub.py   trae los cambios de GitHub
 00_Salidas/                        salidas compartidas por año y mes
 Revisor_Relq/                      ← la carpeta a la que se entra
 ├── Revisor_Reliquidacion.py       ← se abre para un mes horario
@@ -42,14 +40,15 @@ Revisor_Relq/                      ← la carpeta a la que se entra
 │   ├── revisor/
 │   ├── actualizadores/
 │   └── Reemplazos REUC/
-└── __comun__/                     código compartido y sus pruebas
+├── __comun__/                     código compartido y sus pruebas
+└── __config__/                    JSON, estados y datos intermedios locales
 ```
 
 **Dos versiones, una raíz.** `Revisor_Relq/Horario/` es de la reliquidación
 **horaria** y `Revisor_Relq/15min/` de la de **bloques de 15 minutos**. Cada
 Revisor pone su carpeta (`DIR_VERSION`) primera en `sys.path`, porque las dos
 tienen un paquete `revisor`. Comparten `__comun__/`,
-`__config__/`, `00_Salidas/` y `Comparadores/`. Todo lo que sigue hasta "El
+`__config__/`, `00_Salidas/` y los comparadores. Todo lo que sigue hasta "El
 módulo común" describe la horaria; la de 15 minutos tiene su propia sección al
 final de este archivo, con lo que cambia respecto de la horaria.
 
@@ -304,7 +303,7 @@ para Excel y demás resultados entregables.
   no existe; **el parquet no se modifica**. No la aplica si el archivo ya viene
   corrido (la hora del cambio no existe en los datos) ni si el mes está completo.
 
-## `Comparadores/Comparador_Etapas.py`
+## `Herramientas/Comparador_Etapas.py`
 
 - **Qué hace:** consolida y compara por central y hora los sobrecostos de los dos
   Access de las etapas Definitivo, Rpre y Rdef para los doce meses de un año.
@@ -324,7 +323,7 @@ para Excel y demás resultados entregables.
   calcula en el hilo de fondo. Sin eso cada click repetía más de cien `is_file()`
   contra el NAS y marcar una casilla tardaba lo mismo que la búsqueda entera.
 
-## `Comparadores/Comparador_Tabulado.py`
+## `Herramientas/Comparador_Tabulado.py`
 
 - **Qué hace:** compara sobrecosto, generación, CV, CMg y USD entre Definitivo,
   Rpre y Rdef, por central y hora, desde los Consolidados Tabulados de un año.
@@ -846,7 +845,8 @@ Vive en `Revisor_Relq/__comun__/`; acá se lo nombra sin la carpeta.
 
 ### `__comun__/salidas.py` — **hecho**
 
-- **Qué hace:** centraliza las raíces de `00_Salidas` y `__config__`, y la
+- **Qué hace:** centraliza la raíz de `00_Salidas` (la de `__config__` está en
+  `config.py`, `carpeta_config()`) y la
   estructura `AAAA/MM Mes`, compartida por el Revisor y los comparadores.
 - **Expone:** `raiz_salidas(dir_script)`, `partir_aamm(aamm)`,
   `nombre_carpeta_mes(aamm)`, `carpeta_anio(dir_salidas, aamm)`,

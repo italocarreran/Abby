@@ -934,8 +934,8 @@ C_NEUTRO    = "SystemButtonFace"
 
 DIR_SCRIPT = Path(__file__).resolve().parent
 DIR_RAIZ = DIR_SCRIPT.parent
-CONFIG_PATH = DIR_RAIZ / "__config__" / "config.json"
-DIR_CONFIG = DIR_RAIZ / "__config__"
+DIR_CONFIG = _cfg.carpeta_config()
+CONFIG_PATH = DIR_CONFIG / "config.json"
 DIR_SALIDAS = DIR_RAIZ / "00_Salidas"
 
 

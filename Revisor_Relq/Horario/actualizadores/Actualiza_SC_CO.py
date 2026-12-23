@@ -49,12 +49,6 @@ import threading, queue
 
 DIR_SCRIPT = Path(__file__).resolve().parent
 
-# config.json es compartido con el Revisor y el resto de los actualizadores,
-# y ahora vive en __config__, junto a Revisor_Relq. No es
-# DIR_SCRIPT / "config.json" porque este script esta en actualizadores/.
-CONFIG_PATH = DIR_SCRIPT.parents[2] / "__config__" / "config.json"
-
-
 def _morir(titulo, mensaje):
     """Aborta mostrando el motivo en una ventana. Sin esto, lanzado desde el
     Revisor con pythonw (sin consola) moriria callado."""
@@ -171,6 +165,9 @@ except ImportError as e:
            "con config.py adentro. Baja el repositorio completo, no los .py sueltos.\n\n"
            f"Carpeta actual: {DIR_SCRIPT}\n\nDetalle: {e}")
 
+
+# config.json es compartido con el Revisor y el resto de los actualizadores.
+CONFIG_PATH = _cfg.carpeta_config() / "config.json"
 
 get_usuario = _cfg.clave_equipo
 escribir_json = _cfg.escribir_json

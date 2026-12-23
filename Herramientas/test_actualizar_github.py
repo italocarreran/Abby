@@ -76,17 +76,28 @@ class TestComparar(unittest.TestCase):
         self.assertEqual((m.DUENO, m.REPO, m.RAMA_POR_DEFECTO),
                          ("italocarreran", "Abby", "main"))
         self.assertEqual(m.AQUI, AQUI.parent)
-        self.assertEqual(m.carpeta_config(), AQUI.parent / "__config__")
+
+    def test_config_adentro_o_la_de_antes(self):
+        m = _modulo()
+        with tempfile.TemporaryDirectory() as carpeta:
+            base = Path(carpeta)
+            with mock.patch.object(m, "AQUI", base):
+                nueva = base / "Revisor_Relq" / "__config__"
+                self.assertEqual(m.carpeta_config(), nueva)
+                (base / "__config__").mkdir()
+                self.assertEqual(m.carpeta_config(), base / "__config__")
+                nueva.mkdir(parents=True)
+                self.assertEqual(m.carpeta_config(), nueva)
 
     def test_solo_lo_que_se_ocupa_para_correr(self):
         m = _modulo()
         for dentro in (REVISOR_15, LECTORES, REUC, "Revisor_Relq/__comun__/config.py",
-                       "Comparadores/Comparador_Etapas.py",
+                       "Herramientas/Comparador_Etapas.py",
                        "Herramientas/Actualizar_desde_GitHub.py"):
             self.assertTrue(m.en_alcance(dentro), dentro)
         for fuera in ("README.md", "BITACORA.md", "generar_interfaces.py",
                       "docs/a.md", "scripts/verificar.sh",
-                      "Comparadores/README.md", "Revisor_Relq/__comun__/test_config.py",
+                      "Herramientas/README.md", "Revisor_Relq/__comun__/test_config.py",
                       "Revisor_Relq/.vscode/settings.json",
                       "Revisor_Relq/__pycache__/a.pyc",
                       "__config__/config.json", "00_Salidas/a.xlsx"):

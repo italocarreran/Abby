@@ -27,11 +27,6 @@ import threading, queue
 
 DIR_SCRIPT = Path(__file__).resolve().parent
 
-# config.json es compartido con el Revisor y el resto de los actualizadores,
-# y ahora vive en __config__, junto a Revisor_Relq. No es
-# DIR_SCRIPT / "config.json" porque este script esta en actualizadores/.
-CONFIG_PATH = DIR_SCRIPT.parents[2] / "__config__" / "config.json"
-
 # Implementaciones compartidas; los envoltorios conservan la interfaz historica.
 _RAIZ_COMUN = Path(__file__).resolve().parents[2]
 if str(_RAIZ_COMUN) not in sys.path:
@@ -146,6 +141,9 @@ N_COLS_CONSOLIDADO = 10                # A:G (7) + I:J (2) + H (1)
 # =============================================================================
 #  CONFIG COMPARTIDO  (mismo config.json que el Revisor y los otros dos)
 # =============================================================================
+# config.json es compartido con el Revisor y el resto de los actualizadores.
+CONFIG_PATH = _cfg.carpeta_config() / "config.json"
+
 get_usuario = _cfg.clave_equipo
 
 

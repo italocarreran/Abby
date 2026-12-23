@@ -20,7 +20,7 @@ from pathlib import Path
 from __comun__ import config as _cfg
 from __comun__ import texto as _texto
 
-RUTA = Path(__file__).resolve().parents[3] / "__config__" / "centrales_embalse_15min.json"
+RUTA = _cfg.carpeta_config() / "centrales_embalse_15min.json"
 
 clave = _texto.clave_mayusculas
 

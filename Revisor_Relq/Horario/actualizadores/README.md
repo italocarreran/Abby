@@ -11,7 +11,7 @@ Actualiza_Energia.py         Actualiza_Access_P9.py
 que los tres tienen que quedar siempre en esta misma carpeta.
 
 **`config.json` NO está acá.** Es compartido con el Revisor y los comparadores y
-vive en `../../../__config__/config.json`. Si algún día se mueve un script, su
+vive en `../../__config__/config.json`. Si algún día se mueve un script, su
 `CONFIG_PATH` tiene que seguir resolviendo exactamente ese archivo.
 
 `Actualiza_SC_CO.py` ya usa el módulo común (`../../__comun__/config.py`) en vez de

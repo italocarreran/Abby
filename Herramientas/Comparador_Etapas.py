@@ -32,7 +32,7 @@ Almacenamiento incremental (nunca se reescribe lo ya consolidado):
 Agregar un mes escribe solo sus archivos. El Excel se arma desde las vistas, asi
 que reexportar un anio completo no vuelve a tocar ningun Access.
 
-Ubicacion: este .py va en ``Comparadores/``, carpeta hermana de la carpeta
+Ubicacion: este .py va en ``Herramientas/``, carpeta hermana de la carpeta
 del Revisor.
 
 Requiere: pyodbc, pandas, pyarrow, duckdb, xlsxwriter
@@ -207,7 +207,7 @@ except ImportError as e:
     )
 
 
-CONFIG_RAIZ = _sal.raiz_config(BASE)
+CONFIG_RAIZ = _cfg.carpeta_config()
 CONFIG_PATH = CONFIG_RAIZ / "config.json"
 SALIDAS = _sal.raiz_salidas(BASE)
 

@@ -47,11 +47,6 @@ import csv, io, os, re, sys, time
 
 DIR_SCRIPT = Path(__file__).resolve().parent
 
-# config.json es compartido con el Revisor y el resto de los actualizadores, y
-# vive en __config__, junto a Revisor_Relq.
-CONFIG_PATH = DIR_SCRIPT.parents[2] / "__config__" / "config.json"
-
-
 def _morir(titulo, mensaje):
     """Aborta mostrando el motivo en una ventana. Sin esto, lanzado desde el
     Revisor con pythonw (sin consola) moriria callado. No puede vivir en
@@ -108,6 +103,9 @@ CLAVE_TRASPASO = "sc_cfrec"
 # =============================================================================
 #  CONFIG COMPARTIDO
 # =============================================================================
+# config.json es compartido con el Revisor y el resto de los actualizadores.
+CONFIG_PATH = _cfg.carpeta_config() / "config.json"
+
 get_usuario = _cfg.clave_equipo
 
 

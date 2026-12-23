@@ -33,7 +33,7 @@ pero comparte su raíz con otras carpetas necesarias:
   uno está en `Horario/` y en `15min/`, con la misma forma adentro.
 - `Revisor_Relq/__comun__/` es el módulo compartido. Los comparadores también lo
   usan, desde ahí.
-- `__config__/` vive afuera, junto a `Revisor_Relq/`, y contiene todos los JSON y datos intermedios.
+- `Revisor_Relq/__config__/` contiene todos los JSON y datos intermedios.
 - `actualizadores/` tiene los 8 que el Revisor lanza por botón.
 - `Reemplazos REUC/` — con ese nombre exacto, espacio y mayúsculas, porque el
   Revisor lo busca literal — tiene el noveno.
@@ -268,13 +268,16 @@ tienen bloque en `MAPA.md`.
 - **Los comparadores comparten solo infraestructura en
   `__comun__/comparadores.py`.** Se usa composición (`ColaTk`, caché, estado,
   respaldo); sus motores Access/Tabulado y reglas de Excel permanecen separados.
-- **`__comun__/` y `__config__/` están a distinta altura.** `__comun__/` vive
-  adentro de `Revisor_Relq/` (pedido de Italo, 2026-12-23) y `__config__/`
-  afuera, al lado. Desde un script de `actualizadores/` son `parents[2]` y
-  `parents[3]`. Python solo agrega al `sys.path` la carpeta del propio script,
-  así que antes de importar se agrega `Revisor_Relq/`:
+- **`__comun__/` y `__config__/` viven adentro de `Revisor_Relq/`** (pedido de
+  Italo, 2026-12-23). Python solo agrega al `sys.path` la carpeta del propio
+  script, así que antes de importar se agrega `Revisor_Relq/`:
   `sys.path.insert(0, str(DIR_SCRIPT.parents[1]))`. Ver cómo lo hace
   `Horario/actualizadores/Actualiza_SC_CO.py`.
+- **La ruta de `__config__/` sale de `_cfg.carpeta_config()`, nunca armada a
+  mano.** Si quien actualizó todavía tiene la carpeta afuera, usa esa; un script
+  que la arme por su cuenta leería otra, sin ningún error. La única copia de esa
+  regla está en `Herramientas/Actualizar_desde_GitHub.py`, que no puede importar
+  `__comun__/`.
 - **Al migrar una pieza, la versión que queda en `__comun__/` es la más defensiva de
   las que había**, y las diferencias se anotan en el docstring del módulo. No
   "elegir la del archivo más nuevo": hay que mirarlas todas.
@@ -291,7 +294,7 @@ tienen bloque en `MAPA.md`.
   pasa a calcular algunas cosas en bloques de 15 minutos. Desde el
   2026-12-23 las dos viven en `Revisor_Relq/` (pedido de Italo): los dos
   Revisores sueltos y lo de cada uno en `Horario/` y `15min/`. Las dos
-  comparten `__comun__/`, `__config__/`, `00_Salidas/` y `Comparadores/`, igual
+  comparten `__comun__/`, `__config__/`, `00_Salidas/` y los comparadores, igual
   que en el PC de la usuaria. Primero se hizo en un repositorio aparte
   (`Revisor_Reliq_15min`), después en `Revisor_Relq_15min/`, y se mudó acá para tener **un solo `__comun__/`**.
   Reglas:

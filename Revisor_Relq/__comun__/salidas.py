@@ -22,11 +22,6 @@ def raiz_salidas(dir_script) -> Path:
     return Path(dir_script).parent / "00_Salidas"
 
 
-def raiz_config(dir_script) -> Path:
-    """Devuelve ``__config__``, hermana de la carpeta del script."""
-    return Path(dir_script).parent / "__config__"
-
-
 def partir_aamm(aamm) -> Optional[Tuple[str, int]]:
     """Convierte ``'2407'`` en ``('2024', 7)``; None si no es AAMM valido."""
     texto = str(aamm or "").strip()

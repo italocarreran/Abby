@@ -30,8 +30,26 @@ import os
 import socket
 from pathlib import Path
 
-__all__ = ["clave_equipo", "escribir_json", "leer", "leer_todo", "modificar",
+__all__ = ["carpeta_config", "clave_equipo", "escribir_json", "leer", "leer_todo", "modificar",
            "guardar"]
+
+
+# __config__ vive adentro de Revisor_Relq/ desde el 2026-12-23 (pedido de
+# Italo). Antes estaba al lado.
+CARPETA = Path(__file__).resolve().parents[1] / "__config__"
+CARPETA_ANTERIOR = Path(__file__).resolve().parents[2] / "__config__"
+
+
+def carpeta_config(nueva=None, anterior=None) -> Path:
+    """La carpeta ``__config__`` que se usa: la de adentro de Revisor_Relq.
+
+    Si todavia no existe pero esta la de antes, al lado, se usa esa: asi quien
+    actualiza no pierde sus ajustes hasta que la mueva. No se mueve sola porque
+    otro programa u otro usuario puede tenerla en uso.
+    """
+    nueva = Path(nueva or CARPETA)
+    anterior = Path(anterior or CARPETA_ANTERIOR)
+    return anterior if anterior.is_dir() and not nueva.is_dir() else nueva
 
 
 def clave_equipo() -> str:

@@ -11,12 +11,6 @@ from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 import json, subprocess, sys, re, socket, os, traceback, unicodedata, time
 
-# ── Config por usuario/PC ───────────────────────────────────────────────────
-# config.json es compartido con el Revisor y el resto de los actualizadores,
-# que viven un nivel arriba (en scripts/, junto al Revisor). No es
-# Path(__file__).parent porque este script esta en actualizadores/.
-CONFIG_PATH = Path(__file__).resolve().parents[3] / "__config__" / "config.json"
-
 def _morir(titulo, mensaje):
     """Aborta mostrando el motivo en una ventana. Sin esto, lanzado desde el
     Revisor con pythonw (sin consola) el script moriria callado y solo se veria
@@ -48,6 +42,9 @@ except ImportError as e:
            "Tiene que estar la carpeta '__comun__' adentro de Revisor_Relq.\n"
            "Baja el repositorio completo, no los .py sueltos.\n\n"
            f"Carpeta actual: {_RAIZ_COMUN}\n\nDetalle: {e}")
+
+# config.json es compartido con el Revisor y el resto de los actualizadores.
+CONFIG_PATH = _cfg.carpeta_config() / "config.json"
 
 get_usuario = _cfg.clave_equipo
 
