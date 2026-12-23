@@ -4,17 +4,17 @@
 Lo usan los dos Revisores (el horario y el de 15 minutos) para el recuadro
 «Balance del caso», que es el de la ventana del BESS
 (``Balance_SSCC/Balance_BESS.py``): tres casillas que se leen
-«2026_Enero_Reliquidación Definitiva», la ruta del balance al lado y los
+«2026_Enero_R01D», la ruta del balance al lado y los
 botones «Ir a este balance», «Examinar» y «Bloquear caso».
 
 Lo que cambia por dentro:
 
 * **Los procesos** son los de ``PROCESOS_FIJOS``. Para sumar uno para todos
-  (por ejemplo «Definitivo») basta con agregarlo ahi; cada usuario puede
-  sumar los suyos con «+ Agregar otro...».
+  basta con agregarlo ahi; cada usuario puede sumar los suyos (Definitivo,
+  R02P...) con «+ Agregar más...».
 * **Una carpeta por balance**, no por mes: la reliquidacion preliminar y la
   definitiva del mismo mes son dos casos. Se recuerdan en
-  ``carpetas_por_balance`` (``{"2601_Reliquidación Definitiva": ruta}``) del
+  ``carpetas_por_balance`` (``{"2601_R01D": ruta}``) del
   config.json. ``carpetas_por_mes`` se sigue escribiendo; una carpeta anotada
   solo por mes (de antes de que hubiera proceso) se ofrece para el proceso que
   se elija, preguntando (``carpeta_sin_proceso``).
@@ -44,13 +44,16 @@ MESES = (
     "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
 )
 
-# Los que estan siempre, en los dos Revisores (Italo, 2026-12-23). Para
-# ampliarlo a un "Definitivo" se agrega aca. Los demas los agrega cada usuario
-# con el "+" de la lista y quedan en config.json (clave CLAVE_PROCESOS). El
-# nombre es tambien el de la carpeta del estado: cambiarlo deja sin usar lo
-# guardado con el anterior.
-PROCESOS_FIJOS = ("Reliquidación Preliminar", "Reliquidación Definitiva")
-OPCION_AGREGAR_PROCESO = "+ Agregar otro..."
+# Los que estan siempre, en los dos Revisores (Italo, 2026-12-23). Los demas
+# (Definitivo, R02P...) los agrega cada usuario con el "+" de la lista y quedan
+# en config.json (clave CLAVE_PROCESOS). El nombre es tambien el de la carpeta
+# del estado: para cambiar uno, anotar el anterior en PROCESOS_RENOMBRADOS.
+PROCESOS_FIJOS = ("R01P", "R01D")
+PROCESOS_RENOMBRADOS = {
+    "Reliquidación Preliminar": "R01P",
+    "Reliquidación Definitiva": "R01D",
+}
+OPCION_AGREGAR_PROCESO = "+ Agregar más..."
 CLAVE_PROCESOS = "procesos"
 CLAVE_CARPETAS = "carpetas_por_balance"
 
@@ -122,6 +125,14 @@ def limpiar_proceso(texto):
     return " ".join(limpio.split())
 
 
+def _nombre_actual(proceso):
+    """'Reliquidación Definitiva' -> 'R01D'; los demas quedan igual."""
+    for viejo, nuevo in PROCESOS_RENOMBRADOS.items():
+        if str(proceso).lower() == viejo.lower():
+            return nuevo
+    return proceso
+
+
 def procesos_de(cfg):
     """Los fijos, los que agrego este usuario y los que ya tienen un balance
     guardado (asi lo anotado con un nombre que dejo de ser fijo, como el
@@ -142,7 +153,7 @@ def procesos_de(cfg):
 def con_proceso_nuevo(cfg, texto):
     """(proceso, lista_para_guardar_o_None). La lista es None si el proceso
     ya estaba (no hay que escribir nada); proceso '' si el texto no sirve."""
-    nuevo = limpiar_proceso(texto)
+    nuevo = _nombre_actual(limpiar_proceso(texto))
     if not nuevo:
         return "", None
     procesos = procesos_de(cfg)
@@ -159,7 +170,7 @@ def proceso_en_el_nombre(ruta, procesos=PROCESOS_FIJOS):
     p = Path(str(ruta or ""))
     for nombre in (_plano(p.name), _plano(p.parent.name)):
         hallados = [x for x in procesos if _plano(x) in nombre]
-        # «Reliquidación Preliminar» tambien contiene «Preliminar»: gana el
+        # «Definitivo 2» tambien contiene «Definitivo»: gana el
         # nombre mas completo.
         hallados = [x for x in hallados
                     if not any(x != y and _plano(x) in _plano(y) for y in hallados)]
@@ -287,6 +298,45 @@ def heredar_estado(dir_config_mes, clave, origen, archivos):
     for a in pendientes:
         shutil.copy2(desde / a, destino / a)
     return pendientes
+
+
+def renombrar_procesos(cfg, dir_config_mes, archivos):
+    """Pasa lo guardado con los nombres de antes (PROCESOS_RENOMBRADOS) a los
+    de ahora. Devuelve las claves de cfg que cambian, para guardarlas; {} si no
+    hay nada que pasar. El estado se copia: la carpeta de antes queda.
+
+    Si el balance ya tiene carpeta con los dos nombres no se elige por el
+    usuario: el de antes queda en la lista, tal cual."""
+    cfg = cfg or {}
+    carpetas = carpetas_de(cfg)
+    abierto = str(cfg.get("proceso") or "")
+    aamm_abierto = str(cfg.get("ultimo_mes") or "")
+    nuevas = {}
+    for clave, ruta in carpetas.items():
+        aamm, proceso = partir_clave(clave)
+        nueva = clave_balance(aamm, _nombre_actual(proceso))
+        nuevas[clave if nueva != clave and nueva in carpetas else nueva] = ruta
+
+    cambios = {}
+    if nuevas != carpetas:
+        cambios[CLAVE_CARPETAS] = nuevas
+    clave_abierta = clave_balance(aamm_abierto, abierto)
+    if _nombre_actual(abierto) != abierto and clave_abierta not in nuevas:
+        cambios["proceso"] = _nombre_actual(abierto)
+    lista = cfg.get(CLAVE_PROCESOS)
+    if isinstance(lista, list):
+        limpia = [p for p in lista if _nombre_actual(p) == p]
+        if limpia != lista:
+            cambios[CLAVE_PROCESOS] = limpia
+
+    pasan = set(carpetas) - set(nuevas)
+    if "proceso" in cambios and aamm_abierto:
+        pasan.add(clave_abierta)
+    for clave in sorted(pasan):
+        aamm, proceso = partir_clave(clave)
+        heredar_estado(dir_config_mes, clave_balance(aamm, _nombre_actual(proceso)),
+                       clave, archivos)
+    return cambios
 
 
 # ── Bloqueo del caso ────────────────────────────────────────────────────────
