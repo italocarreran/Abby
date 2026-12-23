@@ -85,7 +85,9 @@ carpetas con lo que ocupan, ordenado.
   tienen un paquete `revisor`, y en un PC actualizado puede quedar el viejo.
 - **Ojo:** el actualizador no borra; las carpetas viejas se borran a mano
   (`README.md`, «Traer los cambios»).
-- Va encima del cambio de año, mes y proceso (entrada de abajo).
+- Va encima del cambio de año, mes y proceso (entrada de abajo). De ese cambio
+  se corrige que el horario solo ofrecía años desde 2025: ahora parte en 2020
+  (`ANO_INICIAL_HORARIO`), porque el AAMM a mano sí dejaba ir a esos meses.
 - **Pendiente:** probarlo en Windows.
 
 ---

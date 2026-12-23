@@ -1117,6 +1117,9 @@ C_FALTA     = "#c00000"
 C_AMARILLO  = "#ffe600"
 C_VENCIDA   = "#ff9900"
 C_GRIS      = "#777777"
+# Primer año que ofrece la casilla de año del balance.
+ANO_INICIAL_HORARIO = 2020
+
 C_NEUTRO    = "SystemButtonFace"
 
 DIR_SCRIPT = Path(__file__).resolve().parent
@@ -2390,6 +2393,9 @@ class Revisor:
         anos_vistos = [_balance.ano_mes_de(_balance.partir_clave(k)[0])[0]
                        for k in list(_balance.carpetas_de(self.cfg))
                        + list((self.cfg.get("carpetas_por_mes") or {}))]
+        # En el horario se reliquidan meses de antes de 2025, que es donde parte
+        # la lista del 15 min.
+        anos_vistos += range(ANO_INICIAL_HORARIO, _balance.ANO_INICIAL)
         casilla(_balance.anos_disponibles(extra=[a for a in anos_vistos if a]),
                 self.var_sel_ano, 6)
         guion()

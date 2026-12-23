@@ -64,7 +64,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Horario/revisor/lanzamiento.py`](#revisor_relqhorariorevisorlanzamientopy) — 254 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/Horario/revisor/lectores.py`](#revisor_relqhorariorevisorlectorespy) — 802 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
 - [`Revisor_Relq/Horario/revisor/verificaciones.py`](#revisor_relqhorariorevisorverificacionespy) — 1663 líneas — Motor de las comprobaciones V4…V17 del Revisor.
-- [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4065 líneas — Revisor de entregables - CASO RELIQUIDACION
+- [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4071 líneas — Revisor de entregables - CASO RELIQUIDACION
 - [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3853 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Comparadores/Comparador_Etapas.py`](#comparadorescomparador_etapaspy) — 2485 líneas — Comparador_Etapas.py
 - [`Comparadores/Comparador_Tabulado.py`](#comparadorescomparador_tabuladopy) — 1779 líneas — Comparador_Tabulado.py
@@ -3834,6 +3834,7 @@ Corre una comprobacion y devuelve un dict con su resultado.
 | `C_AMARILLO` | `'#ffe600'` |  |
 | `C_VENCIDA` | `'#ff9900'` |  |
 | `C_GRIS` | `'#777777'` |  |
+| `ANO_INICIAL_HORARIO` | `2020` | Primer año que ofrece la casilla de año del balance. |
 | `C_NEUTRO` | `'SystemButtonFace'` |  |
 | `DIR_SCRIPT` | `Path(__file__).resolve().parent` |  |
 | `DIR_RAIZ` | `DIR_SCRIPT.parent` |  |
