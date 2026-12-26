@@ -698,6 +698,11 @@ y el paquete `revisor/`, salvo lo indicado).
   de otro mes, otro reparto de PAGA, cambio de dueño (busca la central en
   `pagos_varios` y su fila en `Configuracion Empresa`), totales distintos, y lo
   que queda sin explicar. Va en el log, en el registro (`resumen`) y en el detalle.
+  Los cambios de dueño son `casos` (uno por central) y se pueden pasar igual con
+  «Saltar casos» en la fila de V14. El `resultado` guardado sigue en NO CUADRA;
+  `aprobado_igual` hace que `estado_verificador` dé OK solo si están todos en
+  `saltados` y no hay otra causa (`impide`). Al volver a verificar se heredan los
+  que no cambiaron, monto incluido.
 - **«Traer maestro»**: si la copia no existe copia sin preguntar ni avisar; si
   pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
   reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).

@@ -13,7 +13,13 @@ Son reglas fijas sobre los mismos datos que comparo ``planilla4``:
 
 Lo que ninguna regla explica se lista como "sin explicar". No cambia el
 resultado de la verificacion: solo lo explica.
+
+Los cambios de dueno (3) son ademas "casos" que la persona puede saltarse uno
+por uno, porque los corrige en la planilla final (Italo, 2026-12-26). Nada se
+salta solo, y ninguna otra causa se puede saltar.
 """
+
+from collections import namedtuple
 
 from itertools import combinations
 import re
@@ -23,6 +29,7 @@ from revisor import planilla4 as p4
 from revisor.archivos import fmt_monto
 
 MAX_LISTA = 5
+CAMBIO_DUENO = "Cambio de empresa o de propietario"
 # Los montos por central y por empresa salen de los mismos datos y calzan al
 # centavo. Con mas holgura aparecen combinaciones de casualidad.
 TOL_CENTRAL = 1.0
@@ -30,6 +37,11 @@ TOL_CENTRAL = 1.0
 # «ANDINA-CTA_CAR» o «TER ANDINA U1».
 _PREFIJO = re.compile(r"^(PMGD\s+)?(TER|HP|HE|PFV|PE|BESS|SAE|CSP|GEO)[\s_-]+")
 _SUFIJO = re.compile(r"(_(CAR|DIESEL|COGEN|GLP|GN|GNL)(_\w+)*|\s+U\d+|\s*\(.*\))$")
+
+
+# lineas: el resumen. casos: [{"clave", "texto"}], los cambios de dueno.
+# impide: los titulos de las causas que no se pueden saltar.
+Diagnostico = namedtuple("Diagnostico", "lineas casos impide")
 
 
 def _pesos(v):
@@ -93,13 +105,25 @@ def centrales_del_monto(montos, monto, tol=TOL_CENTRAL):
     return list(hay[0]) if len(hay) == 1 else []
 
 
-def _lineas_dueno(par, filas, montos):
-    """Las lineas de un cambio de dueno: monto, central, fila y pista."""
+def _caso(que, tipo, nombre, a, b, monto, central=None):
+    """La clave lleva el monto: si cambia, es otro caso y se vuelve a preguntar."""
+    return {"clave": "|".join((que, tipo, nombre, clave(a), clave(b),
+                               clave(central or ""), str(round(abs(monto))))),
+            "texto": (f"{central}: " if central else "")
+            + f"{_pesos(monto)} de {tipo}, {a} en la 4 y {b} en la {_planilla(nombre)}"
+            + (" (PAGA)" if que == "PAGA" else "")}
+
+
+def _dueno(par, filas, montos):
+    """(lineas, casos) de un cambio de dueno: monto, central, fila y pista. Un
+    caso por central, o uno solo si no se sabe cual es."""
     sobra, falta = par["sobra"], par["falta"]
+    def caso(monto, central=None):
+        return _caso("RECIBE", par["tipo"], par["nombre"], sobra, falta, monto, central)
     out = [f"- {_pesos(par['monto'])} de {par['tipo']}: la 4 se lo da a {sobra} y la "
            f"{_planilla(par['nombre'])} a {falta}."]
     if montos is None:
-        return out
+        return out, [caso(par["monto"])]
     centrales = centrales_del_monto(montos, par["monto"])
     if not centrales:
         out.append("    No se pudo saber qué central es con el pagos_varios.")
@@ -112,7 +136,7 @@ def _lineas_dueno(par, filas, montos):
                  and clave(e) == clave(falta)]
         if otras:
             out.append(f"    La misma hoja tiene {_lista(otras, 2)} con {falta}.")
-    return out
+    return out, [caso(montos[c], c) for c in centrales] or [caso(par["monto"])]
 
 
 def _comparaciones(comps, rutas, ruta):
@@ -144,7 +168,7 @@ def _parrafos(partes):
 
 
 def diagnosticar(comprobaciones, detalle, rutas):
-    """Las lineas del resumen; [] si todo cuadra o si no es la V14.
+    """El ``Diagnostico``; vacio si todo cuadra o si no es la V14.
 
     comprobaciones y detalle van en el mismo orden: la definicion y su
     resultado."""
@@ -153,7 +177,7 @@ def diagnosticar(comprobaciones, detalle, rutas):
     malas = [(c, r) for c, r in todas if r["estado"] == "NO CUADRA"]
     sin_datos = [c for c, r in todas if r["estado"] == "SIN DATOS"]
     if not any(c["modo"] == "resumen" for c, _ in todas) or not (malas or sin_datos):
-        return []
+        return Diagnostico([], [], [])
     ruta = rutas.get(todas[0][0]["archivo"])
     partes = []
 
@@ -226,7 +250,7 @@ def diagnosticar(comprobaciones, detalle, rutas):
                    if varios else {})
     dueno = {clave(c): clave(e) for _, c, e in filas}
     con_varios = {p4.clave_tipo(t) for t in varios["tipos"]} if varios else set()
-    lineas, total, raros = [], 0.0, []
+    lineas, casos, total, raros = [], [], 0.0, []
     for x in comp:
         if x["que"] != "RECIBE" or x["otro_total"]:
             continue
@@ -239,13 +263,15 @@ def diagnosticar(comprobaciones, detalle, rutas):
                 for (t, cen), v in por_central.items():
                     if t in tipos and dueno.get(clave(cen)) == clave(sobra):
                         montos[cen] = montos.get(cen, 0.0) + v
-            lineas += _lineas_dueno(dict(x, sobra=sobra, falta=falta, monto=monto),
-                                    filas, montos)
+            ls, cs = _dueno(dict(x, sobra=sobra, falta=falta, monto=monto), filas, montos)
+            lineas += ls
+            casos += cs
             total += monto
         if resto:
             raros.append((x, resto))
     for (a, b), veces in sorted(renombres.items()):
         monto = sum(m for _, m in veces)
+        casos += [_caso("PAGA", x["tipo"], x["nombre"], a, b, m) for x, m in veces]
         lineas.append(f"- {_pesos(monto)} que PAGA {a} en la 4 y {b} en "
                       + _lista(f"la {_planilla(n)}"
                                for n in sorted({x['nombre'] for x, _ in veces})) + ".")
@@ -255,7 +281,7 @@ def diagnosticar(comprobaciones, detalle, rutas):
                          "empresa. No falta plata.")
         lineas.append("Qué hacer: si es la misma empresa con otro nombre, o cambió el dueño, "
                       "corregirlo en la planilla final.")
-        partes.append(("Cambio de empresa o de propietario", lineas))
+        partes.append((CAMBIO_DUENO, lineas))
 
     # 4. Totales distintos
     lineas = []
@@ -297,4 +323,23 @@ def diagnosticar(comprobaciones, detalle, rutas):
         partes.append(("Sin explicar: revisar a mano", lineas))
     if sin_datos:
         partes.append(("No se pudo revisar", [f"- {c['desc']}" for c in sin_datos]))
-    return ["RESUMEN: qué pasó y qué hacer"] + _parrafos(partes)
+    return Diagnostico(["RESUMEN: qué pasó y qué hacer"] + _parrafos(partes), casos,
+                       [t for t, _ in partes if t != CAMBIO_DUENO])
+
+
+# =============================================================================
+#  CASOS SALTADOS (sobre el registro guardado de la verificacion)
+# =============================================================================
+def heredar_saltados(casos, reg_anterior):
+    """Los que ya se habian saltado y siguen iguales: {clave: {usuario, fecha}}."""
+    antes = (reg_anterior or {}).get("saltados") or {}
+    return {c["clave"]: antes[c["clave"]] for c in casos if c["clave"] in antes}
+
+
+def aprobado_igual(reg):
+    """True si no cuadra solo por casos que la persona se salto, todos."""
+    casos = reg.get("casos") or []
+    saltados = reg.get("saltados") or {}
+    return (reg.get("resultado") == "NO CUADRA" and bool(casos)
+            and not reg.get("impide") and not reg.get("errores")
+            and all(c["clave"] in saltados for c in casos))

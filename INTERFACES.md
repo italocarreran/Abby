@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3947 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4047 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 609 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -53,7 +53,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/actualizadores/ventana_chica.py`](#revisor_relq__15min__actualizadoresventana_chicapy) — 286 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/revisor/archivos.py`](#revisor_relq__15min__revisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
-- [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 300 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
+- [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 345 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
@@ -2003,6 +2003,7 @@ Compatibilidad histórica con las dependencias del punto de entrada.
 - `def ver_estado_mes(self)` — Abre el estado guardado del balance elegido en las casillas.
 - `def verificar(self, vid)`
 - `def verificar_todo(self)`
+- `def saltar_casos(self, vid)` — Ventana para saltarse, central por central, los cambios de dueno que se corrigen en la planilla final.
 
 ### Funciones
 
@@ -3475,14 +3476,17 @@ que se atrasa la hora que se repite se numera despues de la 24
 >
 > Lo que ninguna regla explica se lista como "sin explicar". No cambia el
 > resultado de la verificacion: solo lo explica.
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
 
-**Importa:** `__comun__`, `itertools`, `re`, `revisor`
+**Importa:** `__comun__`, `collections`, `itertools`, `re`, `revisor`
 
 ### Constantes
 
 | Nombre | Valor | |
 |---|---|---|
 | `MAX_LISTA` | `5` |  |
+| `CAMBIO_DUENO` | `'Cambio de empresa o de propietario'` |  |
 | `TOL_CENTRAL` | `1.0` | Los montos por central y por empresa salen de los mismos datos y calzan al centavo. |
 | `_PREFIJO` | `re.compile('^(PMGD\\s+)?(TER\|HP\|HE\|PFV\|PE\|BESS\|SAE\|CSP\|GEO)[\\s_-]+')` | Sufijos de combustible y prefijos de tecnologia: la misma central viene como «ANDINA-CTA_CAR» o «TER ANDINA U1». |
 | `_SUFIJO` | `re.compile('(_(CAR\|DIESEL\|COGEN\|GLP\|GN\|GNL)(_\\w+)*\|\\s+U\\d+\|\\s*\\(.*\\))$')` |  |
@@ -3513,10 +3517,18 @@ tres. [] si no hay o si hay mas de una posible (no se adivina).
 
 #### `def diagnosticar(comprobaciones, detalle, rutas)`
 
-Las lineas del resumen; [] si todo cuadra o si no es la V14.
+El ``Diagnostico``; vacio si todo cuadra o si no es la V14.
 
 comprobaciones y detalle van en el mismo orden: la definicion y su
 resultado.
+
+#### `def heredar_saltados(casos, reg_anterior)`
+
+Los que ya se habian saltado y siguen iguales: {clave: {usuario, fecha}}.
+
+#### `def aprobado_igual(reg)`
+
+True si no cuadra solo por casos que la persona se salto, todos.
 
 
 ---

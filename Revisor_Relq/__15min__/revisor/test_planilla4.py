@@ -276,7 +276,8 @@ class DiagnosticoTests(Base):
                       hoja="RESUMEN", bloques=[{"tipo": "CRA", "col": "D"}])]
         p4.limpiar_cache()
         detalle = [p4.comprobar(c, self.rutas, self.log.append) for c in comps]
-        return "\n".join(diag.diagnosticar(comps, detalle, self.rutas))
+        self.diag = diag.diagnosticar(comps, detalle, self.rutas)
+        return "\n".join(self.diag.lineas)
 
     def test_si_todo_cuadra_no_hay_resumen(self):
         self.assertEqual(self.resumen(), "")
@@ -310,6 +311,52 @@ class DiagnosticoTests(Base):
                          centrales=[("C2", "EMP_A")])
         self.assertIn("No se pudo saber qué central", t)
 
+    def registro(self, **k):
+        return dict({"resultado": "NO CUADRA", "casos": self.diag.casos,
+                     "impide": self.diag.impide, "saltados": {}}, **k)
+
+    def test_nada_se_aprueba_solo(self):
+        self.resumen(cra={"EMP_A": (300.0, 300.0), "EMP_B": (0.0, 500.0),
+                          "EMP_N": (500.0, 0.0)},
+                     varios="x,,C1,300,CRA,1\nx,,U1,500,CRA,1\n",
+                     centrales=[("U1", "EMP_A")])
+        self.assertEqual(len(self.diag.casos), 1)
+        self.assertEqual(self.diag.impide, [])
+        self.assertFalse(diag.aprobado_igual(self.registro()))
+        self.assertFalse(diag.aprobado_igual({"resultado": "NO CUADRA"}))
+        todos = {c["clave"]: {} for c in self.diag.casos}
+        self.assertTrue(diag.aprobado_igual(self.registro(saltados=todos)))
+        self.assertFalse(diag.aprobado_igual(
+            self.registro(saltados=todos, resultado="NO SE PUDO")))
+
+    def test_un_caso_por_central_y_hay_que_saltarlos_todos(self):
+        # 750 = U1 + U2; C1 queda en EMP_A.
+        self.planilla4(pagos=dict(PAGOS, CRA={"EMP_A": (1000.0, 300.0),
+                                             "EMP_B": (0.0, 700.0)}))
+        self.resumen(cra={"EMP_A": (250.0, 300.0), "EMP_B": (0.0, 700.0),
+                          "EMP_N": (750.0, 0.0)},
+                     varios="x,,C1,250,CRA,1\nx,,U1,400,CRA,1\nx,,U2,350,CRA,1\n",
+                     centrales=[("U1", "EMP_A"), ("U2", "EMP_A")])
+        self.assertEqual([c["texto"][:8] for c in self.diag.casos],
+                         ["U1: $400", "U2: $350"])
+        uno = {self.diag.casos[0]["clave"]: {}}
+        self.assertFalse(diag.aprobado_igual(self.registro(saltados=uno)))
+
+    def test_otro_mes_no_se_puede_saltar(self):
+        self.planilla4(mes=2611)
+        self.resumen(cra={"EMP_A": (0.0, 300.0), "EMP_B": (0.0, 500.0),
+                          "EMP_N": (800.0, 0.0)})
+        todos = {c["clave"]: {} for c in self.diag.casos}
+        self.assertTrue(todos)
+        self.assertTrue(self.diag.impide)
+        self.assertFalse(diag.aprobado_igual(self.registro(saltados=todos)))
+
+    def test_lo_saltado_se_hereda_solo_si_el_caso_es_igual(self):
+        casos = [{"clave": "a|100"}, {"clave": "b|200"}]
+        antes = {"saltados": {"a|100": {"usuario": "x"}, "b|199": {}}}
+        self.assertEqual(diag.heredar_saltados(casos, antes), {"a|100": {"usuario": "x"}})
+        self.assertEqual(diag.heredar_saltados(casos, None), {})
+
     def test_central_sola_o_combinada_no_se_adivina(self):
         self.assertEqual(diag.centrales_del_monto({"A": 1000, "B": 600, "C": 400}, 1000), [])
         self.assertEqual(diag.centrales_del_monto({"A": 1000, "B": 600, "C": 300}, 900),
@@ -329,7 +376,7 @@ class DiagnosticoTests(Base):
                      dict(base, desc="6", nombre="P6", archivo_b="p6",
                           bloques=[{"tipo": "REA", "col": "E"}])]
             detalle = [p4.comprobar(c, self.rutas, self.log.append) for c in comps]
-            return "\n".join(diag.diagnosticar(comps, detalle, self.rutas))
+            return "\n".join(diag.diagnosticar(comps, detalle, self.rutas).lineas)
 
         self.assertIn("Con la planilla 6 sí cuadra", texto(450.0))
         self.assertNotIn("sí cuadra", texto(2450.0))
@@ -356,7 +403,7 @@ class DiagnosticoTests(Base):
         c = {"tipo": "planilla4", "archivo": "p4", "modo": "resumen", "desc": "CRA 5",
              "archivo_b": "p5", "nombre": "P5"}
         r = p4.comprobar(c, self.rutas, self.log.append)
-        self.assertIn("- CRA 5", "\n".join(diag.diagnosticar([c], [r], self.rutas)))
+        self.assertIn("- CRA 5", "\n".join(diag.diagnosticar([c], [r], self.rutas).lineas))
 
 
 class DefinicionTests(unittest.TestCase):

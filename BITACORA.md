@@ -77,6 +77,22 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-26 — Claude — 15 min: botón «Saltar casos» en V14
+
+Italo pidió que V14 no apruebe sola, pero que se pueda pasar igual, central por
+central, lo que él corrige en la planilla final.
+
+- Solo se saltan los cambios de dueño. Retiros de otro mes, otro reparto,
+  totales distintos o algo sin explicar siguen bloqueando.
+- La fila queda «OK, N por corregir», no como un OK normal, y el detalle lista
+  qué se saltó, quién y cuándo.
+- **Ojo:** si el dueño se corrige en la planilla 1 y no en la 4, la comparación
+  4 = 1 de V15 va a mostrar esa diferencia. No se tocó.
+- **Probado** con la ventana real en Linux (tkinter con Xvfb) y casos de
+  ejemplo. Falta en Windows.
+
+---
+
 ## 2026-12-26 — Claude — 15 min: V14 explica por qué no cuadra
 
 Italo corrió V14 con los archivos reales de 2606 R01D (se leyeron bien) y pidió
