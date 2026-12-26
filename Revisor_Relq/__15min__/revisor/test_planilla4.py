@@ -15,6 +15,7 @@ for carpeta in (RAIZ, REVISOR):
 
 import openpyxl
 
+from revisor import diagnostico_planilla4 as diag
 from revisor import planilla4 as p4
 
 SUB = list(p4.SUBASTAS)
@@ -56,7 +57,7 @@ def bloque(fila, col, tabla, tipo=None, titulos=("RECIBE", "PAGA", "NETO")):
     return c
 
 
-class Planilla4Tests(unittest.TestCase):
+class Base(unittest.TestCase):
     def setUp(self):
         p4.limpiar_cache()
         self.tmp = tempfile.TemporaryDirectory()
@@ -105,6 +106,8 @@ class Planilla4Tests(unittest.TestCase):
              "tolerancia": 150.0, "tolerancia_rel": 1e-7, **extra}
         return p4.comprobar(c, self.rutas, self.log.append)
 
+
+class Planilla4Tests(Base):
     # --- la planilla 4 consigo misma ---------------------------------------
     def test_interna_cuadra(self):
         for modo in ("mes", "totales", "retiros", "configuracion"):
@@ -247,6 +250,89 @@ class Planilla4Tests(unittest.TestCase):
     def test_falta_un_archivo(self):
         r = self.correr("retiros", archivo_b="p9")
         self.assertEqual(r["estado"], "SIN DATOS")
+
+
+class DiagnosticoTests(Base):
+    """El resumen en palabras. Una sola planilla de origen (CRA, la 5)."""
+
+    def resumen(self, cra=PAGOS["CRA"], varios="x,,C1,800,CRA,1\n", centrales=()):
+        self.rutas["p5"] = self.ruta("5.xlsx")
+        guardar(self.rutas["p5"], {"RESUMEN": bloque(8, 4, cra)})
+        self.rutas["pv"] = self.ruta("pagos_varios_2606.csv")
+        self.rutas["pv"].write_text(
+            "Fecha_Hora,CONFIGURACION,Central,Pago,Tipo_pago,Bloque_15min\n" + varios,
+            encoding="utf-8")
+        if centrales:
+            wb = openpyxl.load_workbook(self.rutas["p4"])
+            for fila in centrales:
+                wb["Configuracion Empresa"].append(fila)
+            wb.save(self.rutas["p4"])
+        base = {"tipo": "planilla4", "archivo": "p4", "tolerancia": 150.0,
+                "tolerancia_rel": 1e-7}
+        comps = [dict(base, modo="mes", desc="mes"),
+                 dict(base, modo="centrales", desc="varios", nombre="pv", archivo_b="pv",
+                      tipos=["CRA"]),
+                 dict(base, modo="resumen", desc="CRA", nombre="P5", archivo_b="p5",
+                      hoja="RESUMEN", bloques=[{"tipo": "CRA", "col": "D"}])]
+        p4.limpiar_cache()
+        detalle = [p4.comprobar(c, self.rutas, self.log.append) for c in comps]
+        return "\n".join(diag.diagnosticar(comps, detalle, self.rutas))
+
+    def test_si_todo_cuadra_no_hay_resumen(self):
+        self.assertEqual(self.resumen(), "")
+
+    def test_otro_mes_y_otro_reparto(self):
+        self.planilla4(mes=2611)
+        t = self.resumen(cra={"EMP_A": (800.0, 800.0), "EMP_B": (0.0, 0.0)})
+        self.assertIn("retiros de otro mes: 2611", t)
+        self.assertIn("EMP_B: $500 en la 4 y $0 en las otras (más $500)", t)
+        self.assertIn("Pagan solo en la 4: EMP_B", t)
+        self.assertIn("Calza con el punto 1", t)
+
+    def test_otro_reparto_sin_otro_mes(self):
+        t = self.resumen(cra={"EMP_A": (800.0, 700.0), "EMP_B": (0.0, 100.0)})
+        self.assertNotIn("punto 1", t)
+        self.assertIn("No cuadra con ninguna", t)
+
+    def test_cambio_de_dueno_dice_la_central(self):
+        cra = {"EMP_A": (300.0, 300.0), "EMP_B": (0.0, 500.0), "EMP_N": (500.0, 0.0)}
+        t = self.resumen(
+            cra=cra, varios="x,,C1,300,CRA,1\nx,,TER ANDINA U1,500,CRA,1\n",
+            centrales=[("TER ANDINA U1", "EMP_A"), ("ANDINA-CTA_CAR", "EMP_N")])
+        self.assertIn("$500 de CRA: la 4 se lo da a EMP_A y la planilla 5 a EMP_N", t)
+        self.assertIn("Central TER ANDINA U1 (fila 4 de", t)
+        self.assertIn("ANDINA-CTA_CAR (fila 5) con EMP_N", t)
+        self.assertNotIn("Sin explicar", t)
+
+    def test_dos_centrales_posibles_no_se_adivina(self):
+        cra = {"EMP_A": (400.0, 300.0), "EMP_B": (0.0, 500.0), "EMP_N": (400.0, 0.0)}
+        t = self.resumen(cra=cra, varios="x,,C1,400,CRA,1\nx,,C2,400,CRA,1\n",
+                         centrales=[("C2", "EMP_A")])
+        self.assertIn("No se pudo saber qué central", t)
+
+    def test_suministrador_con_otro_nombre(self):
+        t = self.resumen(cra={"EMP_A": (800.0, 300.0), "EMP_Z": (0.0, 500.0)})
+        self.assertIn("$500 que PAGA EMP_B en la 4 y EMP_Z en la planilla 5", t)
+        self.assertNotIn("Cambia lo que PAGA", t)
+
+    def test_total_distinto(self):
+        t = self.resumen(cra={"EMP_A": (2000.0, 1500.0), "EMP_B": (0.0, 500.0)})
+        self.assertIn("CRA, RECIBE: $800 en la 4 y $2.000 en la planilla 5", t)
+        self.assertNotIn("Cambio de empresa", t)
+
+    def test_recibe_sin_pareja_queda_sin_explicar(self):
+        t = self.resumen(cra={"EMP_A": (0.0, 300.0), "EMP_B": (500.0, 500.0),
+                              "EMP_N": (300.0, 0.0)})
+        self.assertIn("Sin explicar", t)
+        self.assertIn("CRA, EMP_A recibe $800 en la 4 y $0 en la planilla 5", t)
+
+    def test_falta_la_planilla(self):
+        self.resumen()
+        del self.rutas["p5"]
+        c = {"tipo": "planilla4", "archivo": "p4", "modo": "resumen", "desc": "CRA 5",
+             "archivo_b": "p5", "nombre": "P5"}
+        r = p4.comprobar(c, self.rutas, self.log.append)
+        self.assertIn("- CRA 5", "\n".join(diag.diagnosticar([c], [r], self.rutas)))
 
 
 class DefinicionTests(unittest.TestCase):

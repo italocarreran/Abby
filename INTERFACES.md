@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3929 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3947 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 609 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -53,11 +53,12 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/actualizadores/ventana_chica.py`](#revisor_relq__15min__actualizadoresventana_chicapy) — 286 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/revisor/archivos.py`](#revisor_relq__15min__revisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
+- [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 299 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
-- [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 493 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
+- [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 539 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
 - [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1553 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/__Horario__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__horario__reemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Access_P9.py`](#revisor_relq__horario__actualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
@@ -3458,6 +3459,67 @@ que se atrasa la hora que se repite se numera despues de la 24
 
 ---
 
+## `Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`
+
+> Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
+>
+> Son reglas fijas sobre los mismos datos que comparo ``planilla4``:
+>
+>   1. retiros de otro mes en PAGO_RETIRO
+>   2. PAGA: el total es el mismo y cambia el reparto -> otra prorrata
+>   3. RECIBE: a una empresa le falta justo lo que a otra le sobra -> la central
+>      esta con otro dueno (o el mismo con otro nombre). La central sale del
+>      pagos_varios, buscando cuales suman ese monto
+>   4. los totales no son iguales -> la 4 se corrio con otra version del origen
+>   5. lo que falla dentro de la 4, con la 9 o con pagos_varios
+>
+> Lo que ninguna regla explica se lista como "sin explicar". No cambia el
+> resultado de la verificacion: solo lo explica.
+
+**Importa:** `__comun__`, `itertools`, `re`, `revisor`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `MAX_LISTA` | `5` |  |
+| `_PREFIJO` | `re.compile('^(PMGD\\s+)?(TER\|HP\|HE\|PFV\|PE\|BESS\|SAE\|CSP\|GEO)[\\s_-]+')` | Sufijos de combustible y prefijos de tecnologia: la misma central viene como «ANDINA-CTA_CAR» o «TER ANDINA U1». |
+| `_SUFIJO` | `re.compile('(_(CAR\|DIESEL\|COGEN\|GLP\|GN\|GNL)(_\\w+)*\|\\s+U\\d+\|\\s*\\(.*\\))$')` |  |
+
+### Funciones
+
+#### `def nombre_base(central)`
+
+El nombre de la central sin prefijo de tecnologia ni sufijo.
+
+#### `def misma_central(a, b)`
+
+True si los dos nombres parecen la misma central: iguales sin prefijo ni
+sufijo, o uno empieza con el otro (ANDINA y ANDINA-CTA).
+
+#### `def emparejar(difs, tol, tol_rel, solo_completas=False)`
+
+Junta la empresa a la que le sobra con la que le falta lo mismo.
+
+difs: {empresa: (planilla 4, otra)}. Devuelve ([(sobra, falta, monto)],
+resto). ``solo_completas``: cada una tiene que estar en un solo lado, que es
+lo que pasa cuando la empresa solo cambio de nombre.
+
+#### `def centrales_del_monto(montos, monto, tol)`
+
+Las centrales que suman ``monto``: todas, o la unica combinacion de hasta
+tres. [] si no hay o si hay mas de una posible (no se adivina).
+
+#### `def diagnosticar(comprobaciones, detalle, rutas)`
+
+Las lineas del resumen; [] si todo cuadra o si no es la V14.
+
+comprobaciones y detalle van en el mismo orden: la definicion y su
+resultado.
+
+
+---
+
 ## `Revisor_Relq/__15min__/revisor/embalses.py`
 
 > Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
@@ -3801,9 +3863,13 @@ las dos tienen las mismas columnas. meses: {(mes, clave_tipo): n filas}.
 {clave_empresa: monto} de PAGO_Configuracion (SC_SSCC + CO). La fila 1
 trae la empresa, combinada sobre todas sus centrales.
 
-#### `def leer_dueno_central(ruta, log)`
+#### `def leer_filas_central(ruta, log)`
 
-{clave_central: empresa} de «Configuracion Empresa» de la planilla 4.
+[(fila, central, empresa)] de «Configuracion Empresa» de la planilla 4.
+
+#### `def leer_montos_central(ruta, log)`
+
+{(clave_tipo, central): monto} del pagos_varios.
 
 #### `def leer_por_central(ruta, ruta_p4, log)`
 
@@ -3820,17 +3886,16 @@ columna con texto mas cercana a la izquierda. «Paga+Recibe» es el neto.
 
 #### `def leer_resumen(ruta, hoja, bloques, log)`
 
-(recibe, paga) por empresa del RESUMEN de las planillas 3, 5, 6 y 11.
-
-bloques: [{"tipo": "REA", "col": "E"}]. ``col`` es la columna del total
-(fila 7) que ya usan V9, V10 y V11 y dice cual de las tablas es; sin
-``col``, la hoja tiene que traer una sola.
-``fija``: donde esta la tabla si los encabezados no alcanzan para ubicarla,
-{"empresa", "recibe", "paga", "fila"} con la fila de la primera empresa.
+``_leer_resumen`` una sola vez por archivo: el diagnostico lo vuelve a
+pedir. Los avisos se repiten siempre en el log.
 
 #### `def leer_cuadro1(ruta, log)`
 
 (recibe, paga) de 01.SSCC_Recurso_Técnico: B tipo, C empresa, D y E.
+
+#### `def se_pasa(a, b, tol, tol_rel)`
+
+True si a y b difieren en mas que la tolerancia (pesos o relativa).
 
 #### `def comparar(p4, otro, que, nombre, tol, tol_rel, log)`
 
@@ -3841,6 +3906,15 @@ con difs = [(tipo / empresa, planilla 4, otro, diferencia)].
 #### `def mes_del_nombre(ruta)`
 
 #### `def mes_anterior(aamm)`
+
+#### `def meses_ajenos(ruta, esperado, log)`
+
+{mes: filas} de PAGO_RETIRO que no son del mes del archivo. La ventana 0
+del BESS puede traer retiros del mes anterior (v12 del prorrateador).
+
+#### `def pares_resumen(c, ruta, otra, log)`
+
+(RECIBE o PAGA, bloque, planilla 4, la otra), ya filtrados por tipo.
 
 #### `def comprobar(c, rutas, log)`
 

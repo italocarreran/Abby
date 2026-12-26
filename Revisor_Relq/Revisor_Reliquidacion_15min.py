@@ -1897,6 +1897,7 @@ try:
     from revisor import lanzamiento as _lanzamiento
     from revisor import embalses as _embalses
     from revisor import planilla4 as _planilla4
+    from revisor import diagnostico_planilla4 as _diagnostico_p4
 except ImportError as e:
     _morir_import(
         "No se pudieron cargar los motores internos del Revisor.\n\n"
@@ -3308,6 +3309,9 @@ class Revisor:
                 out.append(f"  {k:<5} {e:<14} {VERIFICADORES.get(k, {}).get('titulo', '')[:60]}")
             out.append("")
 
+        if reg.get("resumen"):
+            out += reg["resumen"] + [""]
+
         comps = reg.get("comprobaciones") or []
         if comps:
             out += ["Comprobaciones:", "-" * 92]
@@ -3771,6 +3775,19 @@ class Revisor:
         L(f"  RESULTADO {vid}: " + {"OK": "CUADRA", "NO CUADRA": "NO CUADRA",
                                     "NO SE PUDO": "NO SE PUDO VERIFICAR"}[resultado])
 
+        # El resumen es una ayuda: si falla, el resultado de arriba vale igual.
+        resumen = []
+        if resultado != "OK":
+            try:
+                resumen = _diagnostico_p4.diagnosticar(v["comprobaciones"], detalle,
+                                                       self.rutas)
+            except Exception as e:
+                L(f"  ! No se pudo armar el resumen: {type(e).__name__}: {e}")
+        if resumen:
+            L("")
+            for linea in resumen:
+                L(f"  {linea}" if linea else "")
+
         mtimes = {}
         for aid in [v["archivo"]] + list(v["depende"]):
             r = self.rutas.get(aid)
@@ -3785,6 +3802,7 @@ class Revisor:
             "valores": valores,
             "mtimes": mtimes,
             "comprobaciones": detalle,
+            "resumen": resumen,
             "previas": previas,
             "log": lineas,
         }
