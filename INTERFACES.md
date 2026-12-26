@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3870 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3913 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 609 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -57,7 +57,8 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
-- [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1548 líneas — Motor de las comprobaciones V4…V17 del Revisor.
+- [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 485 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
+- [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1553 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/__Horario__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__horario__reemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Access_P9.py`](#revisor_relq__horario__actualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__horario__actualizadoresactualiza_cuadro0py) — 1002 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
@@ -1926,16 +1927,18 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 | `TOLERANCIA` | `1.0` |  |
 | `UMBRAL_DESCUADRE_CPRT` | `1000.0` | Residuo maximo aceptado en el descuadre del cuadro de pago (CPRT!I3). |
 | `TOL_PAGO_EMPRESA` | `150.0` | Diferencia maxima aceptada al comparar el pago por empresa y concepto entre la planilla 1 y la 9 (o la 4). |
+| `TOL_PAGO_REL` | `1e-07` | La misma diferencia, en proporcion al monto, para la planilla 4 de 15 minutos. |
 | `TOTALES_PRORRATA` | `(1.0, 100.0)` | Las filas de prorrata suman el 100%, escrito como 1 o como 100 segun la planilla. |
 | `TOL_PRORRATA` | `0.0001` |  |
 | `TOL_PRORRATA_SUMA` | `0.0001` | Diferencia maxima al comparar la suma por suministrador de la prorrata de una planilla contra el Prorrata_Retiros. |
 | `RE_UNIDAD_CENTRAL` | `re.compile('-\\d+\\s*$')` | Una central que termina en "-numero" es una unidad, y las unidades son lo que tienen los embalses. |
 | `CENTRALES_EMBALSE` | `lista de 27 elementos: 'CANUTILLAR-1', 'CANUTILLAR-2', 'ELTORO-1', …` | Centrales de embalse OJO: esta lista esta TAMBIEN en Actualiza_SC_CO.py. |
 | `CENTRALES_IGNORADAS` | `set()` | Las que se agregaron o descartaron desde la ventana que abre V10 al ver una central "-numero" nueva (revisor/embalses.py, __config__/ centrales_embalse_15min.json). |
-| `VALORES` | `dict de 41 claves: 'PV_SUBASTAS', 'PV_CRA', 'PV_CO_ERNC', …` |  |
+| `VALORES` | `dict de 38 claves: 'PV_SUBASTAS', 'PV_CRA', 'PV_CO_ERNC', …` |  |
+| `_P4_SUBASTAS` | `['CPF(+)', 'CPF(-)', 'CSF(+)', 'CSF(-)', 'CTF(+)', 'CTF(-)']` | Tipos de pago de la planilla 4 que salen de la planilla 3. |
 | `VERIFICADORES` | `dict de 7 claves: 'V9', 'V10', 'V11', …` |  |
 | `XL` | `('.xlsm', '.xlsx', '.xlsb')` |  |
-| `NODOS` | `lista de 24 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
+| `NODOS` | `lista de 25 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
 | `NODO_POR_ID` | `{n['id']: n for n in NODOS}` |  |
 | `ACTUALIZADORES` | `dict de 8 claves: 'a_calc_sscc_01', 'a_3_p9', 'a_5_p9', …` | Botón "Actualizar data": qué script lanza cada archivo maestro Solo va en los MAESTROS, que son los que el usuario edita. |
 | `CLAVES_TRASPASO` | `dict de 14 claves: 'a_sscc_desempeno', 'a_prorrata', 'a_calc_sscc_01', …` | Traduccion de los id del arbol a las claves del JSON de traspaso, que son las que esperan los actualizadores. |
@@ -3727,6 +3730,124 @@ mismo, devuelve el valor guardado sin abrir el archivo.
 
 ---
 
+## `Revisor_Relq/__15min__/revisor/planilla4.py`
+
+> V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
+>
+> La planilla 4 de 15 minutos no se parece a la horaria: no tiene la hoja
+> VERIFICADORES. Trae
+>
+>   PAGO_EMPRESAS_<tipo>   B1 tipo; A3:D empresa, RECIBE, PAGA, neto; fila TOTAL
+>   PAGO_RETIRO            una fila por retiro: A mes, E suministrador, H tipo, J pago
+>   PAGO_Configuracion     bloque x (empresa, central) de SC_SSCC + CO
+>   Configuracion Empresa  A central, B empresa
+>
+> y la arma el prorrateador (Balance_SSCC, desarrollo/prorrateo_externo). Aca se
+> compara por empresa y tipo de pago: lo que RECIBE cada empresa y lo que PAGA
+> cada suministrador. No conoce la ventana: recibe las rutas y devuelve datos.
+>
+> Una tabla de pagos es ``{(clave_tipo, clave_empresa): monto}``; los nombres tal
+>
+> *(el encabezado sigue arriba de todo en el archivo)*
+
+**Importa:** `__comun__`, `pathlib`, `re`, `revisor`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `PREFIJO_EMPRESAS` | `'PAGO_EMPRESA'` |  |
+| `HOJA_RETIRO` | `'PAGO_RETIRO'` |  |
+| `HOJA_CONFIG` | `'PAGO_Configuracion'` |  |
+| `HOJA_CENTRALES` | `'Configuracion Empresa'` |  |
+| `RENOMBRES` | `{'C.FREC': 'SC_SSCC'}` | El mismo pago se llama C.Frec en la 9 y SC_SSCC en la 4. |
+| `SUBASTAS` | `('CPF(+)', 'CPF(-)', 'CSF(+)', 'CSF(-)', 'CTF(+)', 'CTF(-)')` |  |
+| `_CACHE` | `{}` |  |
+| `MODOS` | `dict de 7 claves: 'mes', 'totales', 'retiros', …` |  |
+
+### Clases
+
+#### `class SinDatos(Exception)`
+
+No se pudo leer lo que hace falta: la comprobacion queda SIN DATOS.
+
+
+#### `class Pagos`
+
+Montos por (tipo, empresa), con los nombres originales.
+
+- `def __init__(self)`
+- `def sumar(self, tipo, empresa, monto)`
+- `def solo(self, tipos, juntar=None)` — Los de esos tipos.
+
+### Funciones
+
+#### `def limpiar_cache()`
+
+#### `def clave_tipo(tipo)`
+
+#### `def leer_empresas(ruta, log)`
+
+(recibe, paga, totales) de las hojas PAGO_EMPRESAS_*.
+totales: {tipo: (recibe, paga)} de la fila TOTAL.
+
+#### `def leer_retiros(ruta, log)`
+
+(paga, meses) de PAGO_RETIRO (planilla 4) o del csv de la planilla 9:
+las dos tienen las mismas columnas. meses: {(mes, clave_tipo): n filas}.
+
+#### `def leer_configuracion(ruta, log)`
+
+{clave_empresa: monto} de PAGO_Configuracion (SC_SSCC + CO). La fila 1
+trae la empresa, combinada sobre todas sus centrales.
+
+#### `def leer_dueno_central(ruta, log)`
+
+{clave_central: empresa} de «Configuracion Empresa» de la planilla 4.
+
+#### `def leer_por_central(ruta, ruta_p4, log)`
+
+(recibe, sin_dueno) del pagos_varios: cada central se pasa a su empresa
+con «Configuracion Empresa» de la planilla 4. sin_dueno: {central: monto}.
+
+#### `def ubicar_tablas(d, fila_max=20)`
+
+Las tablas RECIBE/PAGA de una hoja, de izquierda a derecha:
+[{"fila", "empresa", "recibe", "paga"}] (letras de columna).
+
+El encabezado puede llevar la unidad («RECIBE [$]»). La empresa es la
+columna con texto mas cercana a la izquierda. «Paga+Recibe» es el neto.
+
+#### `def leer_resumen(ruta, hoja, bloques, log)`
+
+(recibe, paga) por empresa del RESUMEN de las planillas 3, 5, 6 y 11.
+
+bloques: [{"tipo": "REA", "col": "E"}]. ``col`` es la columna del total
+(fila 7) que ya usan V9, V10 y V11 y dice cual de las tablas es; sin
+``col``, la hoja tiene que traer una sola.
+
+#### `def leer_cuadro1(ruta, log)`
+
+(recibe, paga) de 01.SSCC_Recurso_Técnico: B tipo, C empresa, D y E.
+
+#### `def comparar(p4, otro, que, nombre, tol, tol_rel, log)`
+
+Compara dos ``Pagos`` empresa por empresa y tipo por tipo, en magnitud.
+Lo que esta en un solo lado cuenta como 0 en el otro. Devuelve (n_ok, difs),
+con difs = [(tipo / empresa, planilla 4, otro, diferencia)].
+
+#### `def mes_del_nombre(ruta)`
+
+#### `def mes_anterior(aamm)`
+
+#### `def comprobar(c, rutas, log)`
+
+Corre una comprobacion ``planilla4`` y devuelve su resultado (sin
+``tipo`` ni ``desc``, que los pone el motor).
+
+
+---
+
 ## `Revisor_Relq/__15min__/revisor/verificaciones.py`
 
 > Motor de las comprobaciones V4…V17 del Revisor.
@@ -3734,6 +3855,8 @@ mismo, devuelve el valor guardado sin abrir el archivo.
 > No importa el punto de entrada para evitar ciclos. ``configurar`` recibe una vez
 > las constantes y adaptadores históricos que usa el motor; la ventana solo llama
 > a ``comprobar`` y conserva el orden observable de ejecución.
+
+**Importa:** `revisor`
 
 ### Funciones
 

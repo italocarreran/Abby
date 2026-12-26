@@ -6,6 +6,8 @@ las constantes y adaptadores históricos que usa el motor; la ventana solo llama
 a ``comprobar`` y conserva el orden observable de ejecución.
 """
 
+from revisor import planilla4 as _planilla4
+
 _dependencias = None
 
 def configurar(dependencias):
@@ -862,6 +864,9 @@ def comprobar(self, c, valores, L):
                           sorted(difs, key=lambda x: -abs(x[3]))[:40]],
                     faltan_resumen=[f"{co} / {em}" for (co, em), _ in faltan_res[:40]],
                     faltan_detalle=[f"{co} / {em}" for (co, em), _ in faltan_det[:40]])
+
+    if tipo == "planilla4":
+        return dict(base, **_planilla4.comprobar(c, self.rutas, L))
 
     if tipo == "pago_por_concepto":
         # El TOTAL de cada tipo de pago: planilla 9 (una fila por retiro)
