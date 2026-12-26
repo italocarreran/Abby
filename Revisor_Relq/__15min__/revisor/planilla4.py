@@ -194,31 +194,47 @@ def leer_configuracion(ruta, log):
     return _recordar("configuracion", ruta, leer)
 
 
-def leer_dueno_central(ruta, log):
-    """{clave_central: empresa} de «Configuracion Empresa» de la planilla 4."""
+def leer_filas_central(ruta, log):
+    """[(fila, central, empresa)] de «Configuracion Empresa» de la planilla 4."""
     def leer():
         d = _columnas(ruta, HOJA_CENTRALES, ["A", "B"], 2, log)
-        return {clave(c): d["B"][f] for f, c in d["A"].items()
-                if _texto(c) and _texto(d["B"].get(f))}
+        return [(f, c, d["B"][f]) for f, c in sorted(d["A"].items())
+                if _texto(c) and _texto(d["B"].get(f))]
     return _recordar("centrales", ruta, leer)
+
+
+def leer_montos_central(ruta, log):
+    """{(clave_tipo, central): monto} del pagos_varios."""
+    return {k: v for k, (_, v) in _leer_varios(ruta, log).items()}
+
+
+def _leer_varios(ruta, log):
+    """{(clave_tipo, central): (tipo, monto)} del pagos_varios."""
+    def leer():
+        d = _columnas(ruta, "(csv)", ["C", "D", "E"], 1, log)
+        if (clave(d["C"].get(1)), clave(d["D"].get(1)), clave(d["E"].get(1))) != (
+                "CENTRAL", "PAGO", "TIPOPAGO"):
+            raise SinDatos(f"{Path(ruta).name}: se esperaba Central, Pago y Tipo_pago en C:E")
+        suma = {}
+        for f, v in d["D"].items():
+            cen, tipo = d["C"].get(f), d["E"].get(f)
+            if not _num(v) or cen is None or not _texto(tipo):
+                continue
+            k = (clave_tipo(tipo), str(cen))
+            suma[k] = (suma.get(k, (tipo,))[0], suma.get(k, (tipo, 0.0))[1] + v)
+        return suma
+    return _recordar("varios", ruta, leer)
 
 
 def leer_por_central(ruta, ruta_p4, log):
     """(recibe, sin_dueno) del pagos_varios: cada central se pasa a su empresa
     con «Configuracion Empresa» de la planilla 4. sin_dueno: {central: monto}."""
-    d = _columnas(ruta, "(csv)", ["C", "D", "E"], 1, log)
-    if (clave(d["C"].get(1)), clave(d["D"].get(1)), clave(d["E"].get(1))) != (
-            "CENTRAL", "PAGO", "TIPOPAGO"):
-        raise SinDatos(f"{Path(ruta).name}: se esperaba Central, Pago y Tipo_pago en C:E")
-    dueno = leer_dueno_central(ruta_p4, log)
+    dueno = {clave(c): e for _, c, e in leer_filas_central(ruta_p4, log)}
     recibe, sin_dueno = Pagos(), {}
-    for f, v in d["D"].items():
-        cen, tipo = d["C"].get(f), d["E"].get(f)
-        if not _num(v) or cen is None or not _texto(tipo):
-            continue
+    for (_, cen), (tipo, v) in _leer_varios(ruta, log).items():
         emp = dueno.get(clave(cen))
         if emp is None:
-            sin_dueno[str(cen)] = sin_dueno.get(str(cen), 0.0) + v
+            sin_dueno[cen] = sin_dueno.get(cen, 0.0) + v
         else:
             recibe.sumar(tipo, emp, v)
     return recibe, sin_dueno
@@ -257,6 +273,18 @@ def ubicar_tablas(d, fila_max=20):
 
 
 def leer_resumen(ruta, hoja, bloques, log):
+    """``_leer_resumen`` una sola vez por archivo: el diagnostico lo vuelve a
+    pedir. Los avisos se repiten siempre en el log."""
+    def leer():
+        avisos = []
+        return (*_leer_resumen(ruta, hoja, bloques, avisos.append), avisos)
+    recibe, paga, avisos = _recordar(("resumen", hoja, str(bloques)), ruta, leer)
+    for a in avisos:
+        log(a)
+    return recibe, paga
+
+
+def _leer_resumen(ruta, hoja, bloques, log):
     """(recibe, paga) por empresa del RESUMEN de las planillas 3, 5, 6 y 11.
 
     bloques: [{"tipo": "REA", "col": "E"}]. ``col`` es la columna del total
@@ -320,6 +348,11 @@ def leer_cuadro1(ruta, log):
 # =============================================================================
 #  COMPARACION
 # =============================================================================
+def se_pasa(a, b, tol, tol_rel):
+    """True si a y b difieren en mas que la tolerancia (pesos o relativa)."""
+    return abs(a - b) > max(tol, tol_rel * max(abs(a), abs(b)))
+
+
 def comparar(p4, otro, que, nombre, tol, tol_rel, log):
     """Compara dos ``Pagos`` empresa por empresa y tipo por tipo, en magnitud.
     Lo que esta en un solo lado cuenta como 0 en el otro. Devuelve (n_ok, difs),
@@ -332,7 +365,7 @@ def comparar(p4, otro, que, nombre, tol, tol_rel, log):
         t = por_tipo.setdefault(k[0], [0.0, 0.0, 0])
         t[0] += a
         t[1] += b
-        if abs(dif) > max(tol, tol_rel * max(abs(a), abs(b))):
+        if se_pasa(abs(a), abs(b), tol, tol_rel):
             tipo = p4.tipos.get(k[0]) or otro.tipos.get(k[0], k[0])
             emp = p4.empresas.get(k[1]) or otro.empresas.get(k[1], k[1])
             difs.append((f"{que} {tipo} / {emp}", a, b, dif))
@@ -357,18 +390,25 @@ def mes_anterior(aamm):
     return f"{a:02d}{m - 1:02d}" if m > 1 else f"{(a - 1) % 100:02d}12"
 
 
+def meses_ajenos(ruta, esperado, log):
+    """{mes: filas} de PAGO_RETIRO que no son del mes del archivo. La ventana 0
+    del BESS puede traer retiros del mes anterior (v12 del prorrateador)."""
+    malos = {}
+    for (mes, tipo), n in leer_retiros(ruta, log)[1].items():
+        if mes != esperado and not (mes == mes_anterior(esperado) and tipo == "BESS"):
+            malos[mes] = malos.get(mes, 0) + n
+    return malos
+
+
 def _mes(c, ruta, _otra, log):
     esperado = mes_del_nombre(ruta)
     if esperado is None:
         raise SinDatos(f"{Path(ruta).name} no dice el mes (_AAMM_)")
     _, meses = leer_retiros(ruta, log)
-    por_mes, malos = {}, {}
-    for (mes, tipo), n in meses.items():
+    por_mes = {}
+    for (mes, _tipo), n in meses.items():
         por_mes[mes] = por_mes.get(mes, 0) + n
-        # La ventana 0 del BESS puede traer retiros del mes anterior (v12 del
-        # prorrateador); cualquier otra cosa es de otro mes.
-        if mes != esperado and not (mes == mes_anterior(esperado) and tipo == "BESS"):
-            malos[mes] = malos.get(mes, 0) + n
+    malos = meses_ajenos(ruta, esperado, log)
     log("        Clave_Anio_Mes de PAGO_RETIRO: "
         + ", ".join(f"{m} ({n} filas)" for m, n in sorted(por_mes.items())))
     if malos:
@@ -391,7 +431,7 @@ def _totales(c, ruta, _otra, log):
             pares += [("RECIBE vs fila TOTAL", r, totales[t][0]),
                       ("PAGA vs fila TOTAL", p, totales[t][1])]
         for que, a, b in pares:
-            if abs(a - b) > max(tol, rel * max(abs(a), abs(b))):
+            if se_pasa(a, b, tol, rel):
                 difs.append((f"{nombre}: {que}", a, b, a - b))
             else:
                 n_ok += 1
@@ -428,19 +468,25 @@ def _centrales(c, ruta, otra, log):
                   for k, v in sorted(sin_dueno.items())] + difs
 
 
-def _resumen(c, ruta, otra, log):
+def pares_resumen(c, ruta, otra, log):
+    """(RECIBE o PAGA, bloque, planilla 4, la otra), ya filtrados por tipo."""
     recibe, paga, _ = leer_empresas(ruta, log)
     o_recibe, o_paga = leer_resumen(otra, c["hoja"], c["bloques"], log)
-    n_ok, difs = 0, []
     for que, mio, suyo in (("RECIBE", recibe, o_recibe), ("PAGA", paga, o_paga)):
         for b in c["bloques"]:
             # «suma»: la tabla junta varios tipos de la planilla 4 (Subastas).
             a = (mio.solo(b["suma"], juntar=b["tipo"]) if b.get("suma")
                  else mio.solo((b["tipo"],)))
-            n, d = comparar(a, suyo.solo((b["tipo"],)), que, c["nombre"],
-                            c["tolerancia"], c["tolerancia_rel"], log)
-            n_ok += n
-            difs += d
+            yield que, b, a, suyo.solo((b["tipo"],))
+
+
+def _resumen(c, ruta, otra, log):
+    n_ok, difs = 0, []
+    for que, _b, a, suyo in pares_resumen(c, ruta, otra, log):
+        n, d = comparar(a, suyo, que, c["nombre"], c["tolerancia"],
+                        c["tolerancia_rel"], log)
+        n_ok += n
+        difs += d
     return n_ok, difs
 
 

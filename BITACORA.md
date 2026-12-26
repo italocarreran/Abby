@@ -17,12 +17,9 @@
 
 ## Pendientes abiertos ahora mismo
 
-- [ ] **V14 (planilla 4) — probar con las planillas 3, 5, 6, 9 y 11 reales**
-      (2026-12-26). Solo se tuvo la 4 de 2606. Italo confirmó la tabla de la 11
-      (N9:Q en la antigua) y que el RESUMEN de la 3, 5 y 6 es el de siempre; la
-      columna de la empresa ahí se dedujo. La 11 se busca en `00 Entregables`.
-      También de qué archivo sale el RECIBE de SC_SSCC y CO: hoy se compara solo
-      con `PAGO_Configuracion`, que es de la misma 4.
+- [ ] **V14 (planilla 4) — de qué archivo sale el RECIBE de SC_SSCC y CO**
+      (2026-12-26). Hoy se compara solo con `PAGO_Configuracion`, que es de la
+      misma 4. Con las 3, 5, 6, 9 y 11 reales ya se probó: se leen bien.
 - [ ] **Planilla 4 de 2606 R01D con `Clave_Anio_Mes` 2611** (2026-12-26). Las
       454.001 filas de `PAGO_RETIRO`. Italo tiene que revisar con qué retiros
       corrió el prorrateo.
@@ -78,6 +75,37 @@
 - [ ] Confirmar si el `1_CUADROS_PAGO` que busca `ActualizaRemplazos.py` en
       `T:\Facturacion\<mes>\<versión>` es el mismo archivo que el
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
+---
+
+## 2026-12-26 — Claude — 15 min: botón «Saltar casos» en V14
+
+Italo pidió que V14 no apruebe sola, pero que se pueda pasar igual, central por
+central, lo que él corrige en la planilla final.
+
+- Solo se saltan los cambios de dueño. Retiros de otro mes, otro reparto,
+  totales distintos o algo sin explicar siguen bloqueando.
+- La fila queda «OK, N por corregir», no como un OK normal, y el detalle lista
+  qué se saltó, quién y cuándo.
+- **Ojo:** si el dueño se corrige en la planilla 1 y no en la 4, la comparación
+  4 = 1 de V15 va a mostrar esa diferencia. No se tocó.
+- **Probado** con la ventana real en Linux (tkinter con Xvfb) y casos de
+  ejemplo. Falta en Windows.
+
+---
+
+## 2026-12-26 — Claude — 15 min: V14 explica por qué no cuadra
+
+Italo corrió V14 con los archivos reales de 2606 R01D (se leyeron bien) y pidió
+que el reporte traiga solo, sin IA, el resumen de causas que se le dio en el chat.
+
+- Nuevo `revisor/diagnostico_planilla4.py`. Ver `MAPA.md`.
+- En 2606 da dos causas: retiros de 2611 (cambia el PAGA contra 3, 5, 6 y 11) y
+  cuatro cambios de dueño en RECIBE. Italo los corrige en la planilla final, así
+  que V14 sigue en NO CUADRA: el resumen explica, no perdona.
+- Si dos centrales pueden explicar el monto, lo dice y no elige.
+- **Probado** con la 4 real y planillas 3, 5, 6, 11 y `pagos_varios` armadas con
+  los montos del reporte de Italo. Falta verlo con las reales.
+
 ---
 
 ## 2026-12-26 — Claude — 15 min: V14 rehecha, la planilla 4 contra sus orígenes

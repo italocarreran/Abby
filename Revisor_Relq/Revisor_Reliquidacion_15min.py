@@ -1897,6 +1897,7 @@ try:
     from revisor import lanzamiento as _lanzamiento
     from revisor import embalses as _embalses
     from revisor import planilla4 as _planilla4
+    from revisor import diagnostico_planilla4 as _diagnostico_p4
 except ImportError as e:
     _morir_import(
         "No se pudieron cargar los motores internos del Revisor.\n\n"
@@ -2144,6 +2145,13 @@ class Revisor:
                            command=lambda v=vid: self.ver_detalle_verificacion(v))
             bd.pack(side="left", padx=(0, 4))
             widgets["btn_det_ver"] = bd
+            if any(c.get("modo") == "resumen" and c["tipo"] == "planilla4"
+                   for c in VERIFICADORES[vid]["comprobaciones"]):
+                bs = tk.Button(fr, text="Saltar casos", font=("Segoe UI", 7),
+                               state="disabled",
+                               command=lambda v=vid: self.saltar_casos(v))
+                bs.pack(side="left", padx=(0, 4))
+                widgets["btn_saltar"] = bs
 
         # Los botones de actualizar y de exportar van UNO SOBRE OTRO, en una
         # columna. Es el unico motivo de este Frame: en la fila del cuadro cero
@@ -2583,6 +2591,9 @@ class Revisor:
             # el archivo cambia a media verificacion el resultado no sirve.
             for b in w.get("btn_act_data", []) + w.get("btn_acciones", []):
                 b.config(state=est)
+            # Solo se apaga: lo prende _actualizar_verificaciones si hay casos.
+            if on and "btn_saltar" in w:
+                w["btn_saltar"].config(state="disabled")
 
     # ---------------------------------------------------------- ACTUALIZAR --
     def actualizar(self, motivo=None, solo_ids=None):
@@ -2979,7 +2990,9 @@ class Revisor:
             if self.estado_verificador(prev, _visitados) != "OK":
                 return "VENCIDA"
 
-        return "OK" if reg.get("resultado") == "OK" else "NO CUADRA"
+        if reg.get("resultado") == "OK" or _diagnostico_p4.aprobado_igual(reg):
+            return "OK"
+        return "NO CUADRA"
 
     def _motivos_archivos(self, vid, reg):
         """Razones de archivo: algo se modifico despues de haber verificado."""
@@ -3019,6 +3032,11 @@ class Revisor:
                 continue
             reg = ESTADO.vigente(vid)
             lv = w["lbl_ver"]
+            if "btn_saltar" in w:
+                casos, ya = (reg or {}).get("casos") or [], (reg or {}).get("saltados") or {}
+                w["btn_saltar"].config(
+                    text=f"Saltar casos ({len(ya)}/{len(casos)})" if casos else "Saltar casos",
+                    state="normal" if casos and not self.trabajando else "disabled")
 
             if not reg:
                 lv.config(text=f"{vid}: SIN VERIFICAR", fg=C_GRIS, bg=C_NEUTRO)
@@ -3026,7 +3044,10 @@ class Revisor:
 
             marca = datetime.fromtimestamp(reg.get("fecha_ts", 0)).strftime("%d-%m %H:%M")
             est = self.estado_verificador(vid)
-            if est == "OK":
+            if est == "OK" and reg.get("resultado") != "OK":
+                lv.config(text=f"✔ {vid} OK, {len(reg['casos'])} por corregir",
+                          fg=C_LOG_DUDA, bg=C_NEUTRO)
+            elif est == "OK":
                 lv.config(text=f"✔ {vid} OK  {marca}", fg=C_OK, bg=C_NEUTRO)
             elif est == "VENCIDA":
                 lv.config(text=f"{vid} VENCIDA ({marca})", bg=C_VENCIDA, fg="black")
@@ -3307,6 +3328,15 @@ class Revisor:
             for k, e in previas.items():
                 out.append(f"  {k:<5} {e:<14} {VERIFICADORES.get(k, {}).get('titulo', '')[:60]}")
             out.append("")
+
+        if reg.get("resumen"):
+            out += reg["resumen"] + [""]
+        saltados = reg.get("saltados") or {}
+        if saltados:
+            out += ["Casos saltados, falta corregirlos en la planilla final:"]
+            out += [f"  - {c['texto']}   ({saltados[c['clave']].get('usuario')}, "
+                    f"{saltados[c['clave']].get('fecha')})"
+                    for c in reg.get("casos") or [] if c["clave"] in saltados] + [""]
 
         comps = reg.get("comprobaciones") or []
         if comps:
@@ -3593,7 +3623,9 @@ class Revisor:
             if not reg:
                 out += [f"{vid}  SIN VERIFICAR", f"      {titulo}", ""]
                 continue
-            out += [f"{vid}  {reg.get('resultado')}   ({reg.get('fecha')}"
+            nota = (f", aprobado igual con {len(reg['casos'])} caso(s) por corregir"
+                    if _diagnostico_p4.aprobado_igual(reg) else "")
+            out += [f"{vid}  {reg.get('resultado')}{nota}   ({reg.get('fecha')}"
                     f"  por {reg.get('usuario')})",
                     f"      {titulo}"]
             if reg.get("izquierda") is not None:
@@ -3771,6 +3803,25 @@ class Revisor:
         L(f"  RESULTADO {vid}: " + {"OK": "CUADRA", "NO CUADRA": "NO CUADRA",
                                     "NO SE PUDO": "NO SE PUDO VERIFICAR"}[resultado])
 
+        # El resumen es una ayuda: si falla, el resultado de arriba vale igual.
+        resumen, casos, impide = [], [], []
+        if resultado != "OK":
+            try:
+                resumen, casos, impide = _diagnostico_p4.diagnosticar(
+                    v["comprobaciones"], detalle, self.rutas)
+            except Exception as e:
+                L(f"  ! No se pudo armar el resumen: {type(e).__name__}: {e}")
+        if resumen:
+            L("")
+            for linea in resumen:
+                L(f"  {linea}" if linea else "")
+        # Lo que ya se habia saltado sigue saltado mientras el caso sea igual.
+        saltados = _diagnostico_p4.heredar_saltados(casos, ESTADO.get(vid))
+        if casos:
+            L("")
+            L(f"  Casos que puedes saltarte con «Saltar casos»: {len(casos)} "
+              f"({len(saltados)} ya saltado(s)).")
+
         mtimes = {}
         for aid in [v["archivo"]] + list(v["depende"]):
             r = self.rutas.get(aid)
@@ -3785,10 +3836,77 @@ class Revisor:
             "valores": valores,
             "mtimes": mtimes,
             "comprobaciones": detalle,
+            "resumen": resumen,
+            "casos": casos,
+            "impide": impide,
+            "saltados": saltados,
             "previas": previas,
             "log": lineas,
         }
         self.cola.put(("ver_guardar", (vid, registro)))
+
+    def saltar_casos(self, vid):
+        """Ventana para saltarse, central por central, los cambios de dueno que
+        se corrigen en la planilla final. Nada viene marcado de fabrica: solo lo
+        que la persona ya habia saltado. El resultado guardado no se toca."""
+        reg = ESTADO.vigente(vid)
+        casos = (reg or {}).get("casos") or []
+        if self.trabajando or not casos:
+            return
+        antes = reg.get("saltados") or {}
+        win = tk.Toplevel(self.root)
+        win.title(f"Saltar casos de {vid}")
+        win.resizable(False, False)
+        win.transient(self.root)
+        win.grab_set()
+        tk.Label(win, text="Marca los casos que quieres pasar igual.\n"
+                           "Quedan anotados para corregirlos en la planilla final.",
+                 font=("Segoe UI", 9, "bold"), justify="left").pack(
+                     anchor="w", padx=12, pady=(10, 6))
+        marcas = []
+        for c in casos:
+            var = tk.BooleanVar(value=c["clave"] in antes)
+            marcas.append((c, var))
+            tk.Checkbutton(win, text=c["texto"], variable=var, anchor="w",
+                           justify="left", wraplength=760,
+                           font=("Segoe UI", 9)).pack(anchor="w", padx=12)
+        if reg.get("impide"):
+            tk.Label(win, text=f"Aunque los saltes todos, {vid} sigue sin aprobar por:\n"
+                     + "\n".join(f"  - {t}" for t in reg["impide"]),
+                     font=("Segoe UI", 9), fg=C_FALTA, justify="left").pack(
+                         anchor="w", padx=12, pady=(8, 0))
+
+        def guardar():
+            # Si mientras tanto se cambio de mes o se volvio a verificar, estos
+            # casos ya no son los del registro guardado.
+            if ESTADO.vigente(vid) is not reg:
+                messagebox.showwarning("Cambió la verificación",
+                                       "Cierra esta ventana y ábrela de nuevo.", parent=win)
+                return
+            ahora = {"usuario": get_usuario(),
+                     "fecha": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+            nuevos = {c["clave"]: antes.get(c["clave"], ahora)
+                      for c, v in marcas if v.get()}
+            reg["saltados"] = nuevos
+            if not ESTADO.guardar():
+                reg["saltados"] = antes
+                messagebox.showerror("No se pudo guardar",
+                                     "Revisa los permisos de escritura.", parent=win)
+                return
+            win.destroy()
+            self.log(f"  {vid}: {len(nuevos)} de {len(casos)} caso(s) saltado(s) por "
+                     f"{get_usuario()}."
+                     + (" Aprobado igual, falta corregirlos en la planilla final."
+                        if _diagnostico_p4.aprobado_igual(reg) else ""))
+            self._actualizar_verificaciones()
+
+        fb = tk.Frame(win)
+        fb.pack(fill="x", padx=12, pady=10)
+        tk.Button(fb, text="Guardar", bg="#2d7a2d", fg="white", width=12,
+                  command=guardar).pack(side="left")
+        tk.Button(fb, text="Marcar todos",
+                  command=lambda: [v.set(True) for _, v in marcas]).pack(side="left", padx=8)
+        tk.Button(fb, text="Cerrar", command=win.destroy).pack(side="left")
 
     def _preguntar_embalses(self, pendientes):
         """Ventana para decidir, central por central, si una "-numero" que no

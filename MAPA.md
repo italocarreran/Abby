@@ -693,6 +693,16 @@ y el paquete `revisor/`, salvo lo indicado).
   Las tablas de los `RESUMEN` se ubican por los encabezados RECIBE/PAGA y la
   columna del total que usan V9, V10 y V11; si no se reconocen queda SIN DATOS,
   nunca OK. Tolerancia: 150 pesos o `TOL_PAGO_REL` (1e-7) del monto.
+  Cuando V14 no cuadra, `revisor/diagnostico_planilla4.py` escribe al final un
+  resumen de causas y qué hacer (reglas fijas; no cambia el resultado): retiros
+  de otro mes, otro reparto de PAGA, cambio de dueño (busca la central en
+  `pagos_varios` y su fila en `Configuracion Empresa`), totales distintos, y lo
+  que queda sin explicar. Va en el log, en el registro (`resumen`) y en el detalle.
+  Los cambios de dueño son `casos` (uno por central) y se pueden pasar igual con
+  «Saltar casos» en la fila de V14. El `resultado` guardado sigue en NO CUADRA;
+  `aprobado_igual` hace que `estado_verificador` dé OK solo si están todos en
+  `saltados` y no hay otra causa (`impide`). Al volver a verificar se heredan los
+  que no cambiaron, monto incluido.
 - **«Traer maestro»**: si la copia no existe copia sin preguntar ni avisar; si
   pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
   reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).
