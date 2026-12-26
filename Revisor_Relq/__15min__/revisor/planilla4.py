@@ -261,13 +261,21 @@ def leer_resumen(ruta, hoja, bloques, log):
 
     bloques: [{"tipo": "REA", "col": "E"}]. ``col`` es la columna del total
     (fila 7) que ya usan V9, V10 y V11 y dice cual de las tablas es; sin
-    ``col``, la hoja tiene que traer una sola."""
+    ``col``, la hoja tiene que traer una sola.
+    ``fija``: donde esta la tabla si los encabezados no alcanzan para ubicarla,
+    {"empresa", "recibe", "paga", "fila"} con la fila de la primera empresa."""
     d = _columnas(ruta, hoja, _excel_xml.expandir_columnas("A:AZ"), 1, log)
     tablas = ubicar_tablas(d)
     recibe, paga = Pagos(), Pagos()
     for b in bloques:
         col = b.get("col")
         calzan = [t for t in tablas if not col or col in (t["recibe"], t["paga"])]
+        fija = b.get("fija")
+        if len(calzan) != 1 and fija and any(
+                f >= fija["fila"] and _texto(v) and _num(d[fija["recibe"]].get(f))
+                and _num(d[fija["paga"]].get(f))
+                for f, v in d[fija["empresa"]].items()):
+            calzan = [dict(fija, fila=fija["fila"] - 1)]
         if len(calzan) != 1:
             vistas = ", ".join(f"{t['recibe']}/{t['paga']} (fila {t['fila']})"
                                for t in tablas) or "ninguna"

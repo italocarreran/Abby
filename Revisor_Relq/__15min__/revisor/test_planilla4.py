@@ -203,6 +203,16 @@ class Planilla4Tests(unittest.TestCase):
                         bloques=[{"tipo": "BESS"}])
         self.assertEqual(r["estado"], "OK", self.log)
 
+    def test_planilla11_antigua_sin_encabezados_reconocibles(self):
+        self.rutas["p11"] = self.ruta("11.xlsm")
+        c = bloque(8, 15, PAGOS["BESS"], titulos=("Acreedor", "Deudor", "Neto"))
+        c.update({(8, 2): "BESS PARAMETRO", (9, 2): "BESS UNO", (9, 3): 5.0})
+        guardar(self.rutas["p11"], {"Resumen": c})
+        fija = {"empresa": "N", "recibe": "O", "paga": "P", "fila": 9}
+        r = self.correr("resumen", archivo_b="p11", hoja="Resumen",
+                        bloques=[{"tipo": "BESS", "fija": fija}])
+        self.assertEqual(r["estado"], "OK", self.log)
+
     def test_resumen_que_no_se_reconoce_no_aprueba(self):
         self.rutas["p5"] = self.ruta("5.xlsx")
         guardar(self.rutas["p5"], {"RESUMEN": {(7, 4): 800.0, (7, 5): 800.0}})

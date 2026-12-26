@@ -563,7 +563,12 @@ VERIFICADORES = {
                          {"tipo": "CO_ERNC", "col": "L"}]),
             _p4("resumen", "BESS por empresa = planilla 11 (Resumen)",
                 archivo_b="a_11_bess", nombre="P11", hoja="Resumen",
-                bloques=[{"tipo": "BESS"}]),
+                # Desde el formato de Balance_BESS (octubre 2026, aprox.): B
+                # empresa, C recibe, D paga, desde la fila 4; se ubica por los
+                # encabezados. Antes: N, O y P desde la 9 (Italo, 2026-12-26).
+                bloques=[{"tipo": "BESS",
+                          "fija": {"empresa": "N", "recibe": "O", "paga": "P",
+                                   "fila": 9}}]),
         ],
     },
     "V15": {
