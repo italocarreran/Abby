@@ -310,6 +310,30 @@ class DiagnosticoTests(Base):
                          centrales=[("C2", "EMP_A")])
         self.assertIn("No se pudo saber qué central", t)
 
+    def test_central_sola_o_combinada_no_se_adivina(self):
+        self.assertEqual(diag.centrales_del_monto({"A": 1000, "B": 600, "C": 400}, 1000), [])
+        self.assertEqual(diag.centrales_del_monto({"A": 1000, "B": 600, "C": 300}, 900),
+                         ["B", "C"])
+
+    def test_planilla_con_otro_total_no_se_da_por_buena(self):
+        self.resumen(cra={"EMP_A": (800.0, 700.0), "EMP_B": (0.0, 100.0)})
+        base = {"tipo": "planilla4", "archivo": "p4", "tolerancia": 150.0,
+                "tolerancia_rel": 1e-7, "modo": "resumen", "hoja": "RESUMEN"}
+
+        def texto(rea):
+            self.rutas["p6"] = self.ruta(f"6_{rea}.xlsx")
+            guardar(self.rutas["p6"], {"RESUMEN": bloque(
+                8, 5, {"EMP_A": (0.0, rea), "EMP_B": (rea, 0.0)})})
+            comps = [dict(base, desc="5", nombre="P5", archivo_b="p5",
+                          bloques=[{"tipo": "CRA", "col": "D"}]),
+                     dict(base, desc="6", nombre="P6", archivo_b="p6",
+                          bloques=[{"tipo": "REA", "col": "E"}])]
+            detalle = [p4.comprobar(c, self.rutas, self.log.append) for c in comps]
+            return "\n".join(diag.diagnosticar(comps, detalle, self.rutas))
+
+        self.assertIn("Con la planilla 6 sí cuadra", texto(450.0))
+        self.assertNotIn("sí cuadra", texto(2450.0))
+
     def test_suministrador_con_otro_nombre(self):
         t = self.resumen(cra={"EMP_A": (800.0, 300.0), "EMP_Z": (0.0, 500.0)})
         self.assertIn("$500 que PAGA EMP_B en la 4 y EMP_Z en la planilla 5", t)

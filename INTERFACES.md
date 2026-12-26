@@ -53,7 +53,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/actualizadores/ventana_chica.py`](#revisor_relq__15min__actualizadoresventana_chicapy) — 286 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/revisor/archivos.py`](#revisor_relq__15min__revisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
-- [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 299 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
+- [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 300 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
@@ -3483,6 +3483,7 @@ que se atrasa la hora que se repite se numera despues de la 24
 | Nombre | Valor | |
 |---|---|---|
 | `MAX_LISTA` | `5` |  |
+| `TOL_CENTRAL` | `1.0` | Los montos por central y por empresa salen de los mismos datos y calzan al centavo. |
 | `_PREFIJO` | `re.compile('^(PMGD\\s+)?(TER\|HP\|HE\|PFV\|PE\|BESS\|SAE\|CSP\|GEO)[\\s_-]+')` | Sufijos de combustible y prefijos de tecnologia: la misma central viene como «ANDINA-CTA_CAR» o «TER ANDINA U1». |
 | `_SUFIJO` | `re.compile('(_(CAR\|DIESEL\|COGEN\|GLP\|GN\|GNL)(_\\w+)*\|\\s+U\\d+\|\\s*\\(.*\\))$')` |  |
 
@@ -3505,7 +3506,7 @@ difs: {empresa: (planilla 4, otra)}. Devuelve ([(sobra, falta, monto)],
 resto). ``solo_completas``: cada una tiene que estar en un solo lado, que es
 lo que pasa cuando la empresa solo cambio de nombre.
 
-#### `def centrales_del_monto(montos, monto, tol)`
+#### `def centrales_del_monto(montos, monto, tol=TOL_CENTRAL)`
 
 Las centrales que suman ``monto``: todas, o la unica combinacion de hasta
 tres. [] si no hay o si hay mas de una posible (no se adivina).

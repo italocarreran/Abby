@@ -23,6 +23,9 @@ from revisor import planilla4 as p4
 from revisor.archivos import fmt_monto
 
 MAX_LISTA = 5
+# Los montos por central y por empresa salen de los mismos datos y calzan al
+# centavo. Con mas holgura aparecen combinaciones de casualidad.
+TOL_CENTRAL = 1.0
 # Sufijos de combustible y prefijos de tecnologia: la misma central viene como
 # «ANDINA-CTA_CAR» o «TER ANDINA U1».
 _PREFIJO = re.compile(r"^(PMGD\s+)?(TER|HP|HE|PFV|PE|BESS|SAE|CSP|GEO)[\s_-]+")
@@ -76,21 +79,18 @@ def emparejar(difs, tol, tol_rel, solo_completas=False):
     return pares, resto
 
 
-def centrales_del_monto(montos, monto, tol):
+def centrales_del_monto(montos, monto, tol=TOL_CENTRAL):
     """Las centrales que suman ``monto``: todas, o la unica combinacion de hasta
     tres. [] si no hay o si hay mas de una posible (no se adivina)."""
-    montos = {c: v for c, v in montos.items() if abs(v) > 0}
+    montos = {c: v for c, v in montos.items() if abs(v) > tol}
     if montos and abs(sum(montos.values()) - monto) <= tol:
         return sorted(montos)
     # Mas de 60 centrales de una misma empresa no pasa; es un tope de tiempo.
     if len(montos) > 60:
         return []
-    for n in (1, 2, 3):
-        hay = [c for c in combinations(sorted(montos), n)
-               if abs(sum(montos[x] for x in c) - monto) <= tol]
-        if hay:
-            return list(hay[0]) if len(hay) == 1 else []
-    return []
+    hay = [c for n in (1, 2, 3) for c in combinations(sorted(montos), n)
+           if abs(sum(montos[x] for x in c) - monto) <= tol]
+    return list(hay[0]) if len(hay) == 1 else []
 
 
 def _lineas_dueno(par, filas, montos):
@@ -100,7 +100,7 @@ def _lineas_dueno(par, filas, montos):
            f"{_planilla(par['nombre'])} a {falta}."]
     if montos is None:
         return out
-    centrales = centrales_del_monto(montos, par["monto"], par["tol"])
+    centrales = centrales_del_monto(montos, par["monto"])
     if not centrales:
         out.append("    No se pudo saber qué central es con el pagos_varios.")
     for cen in centrales:
@@ -187,8 +187,9 @@ def diagnosticar(comprobaciones, detalle, rutas):
     if reparto:
         # Sin repetir y en el orden del verificador: 3, 5, 6 y 11.
         distintas = list(dict.fromkeys(x["nombre"] for x in reparto))
+        fallan = {x["nombre"] for x in paga if x["difs"] or x["otro_total"]}
         iguales = [n for n in dict.fromkeys(x["nombre"] for x in paga)
-                   if n not in distintas]
+                   if n not in fallan]
         lineas = [f"El total es el mismo, pero cada suministrador paga distinto que en "
                   f"{_lista(f'la {_planilla(n)}' for n in distintas)}."]
         suma = {}
