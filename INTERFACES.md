@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3918 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3929 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 609 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)

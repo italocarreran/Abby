@@ -18,8 +18,9 @@
 ## Pendientes abiertos ahora mismo
 
 - [ ] **V14 (planilla 4) — probar con las planillas 3, 5, 6, 9 y 11 reales**
-      (2026-12-26). Solo se tuvo la 4 de 2606. Falta confirmar cómo vienen las
-      tablas por empresa de los `RESUMEN` y que la 11 esté en `00 Entregables`.
+      (2026-12-26). Solo se tuvo la 4 de 2606. Italo confirmó la tabla de la 11
+      (N9:Q en la antigua) y que el RESUMEN de la 3, 5 y 6 es el de siempre; la
+      columna de la empresa ahí se dedujo. La 11 se busca en `00 Entregables`.
       También de qué archivo sale el RECIBE de SC_SSCC y CO: hoy se compara solo
       con `PAGO_Configuracion`, que es de la misma 4.
 - [ ] **Planilla 4 de 2606 R01D con `Clave_Anio_Mes` 2611** (2026-12-26). Las
