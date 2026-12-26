@@ -17,6 +17,15 @@
 
 ## Pendientes abiertos ahora mismo
 
+- [ ] **V14 (planilla 4) — probar con las planillas 3, 5, 6, 9 y 11 reales**
+      (2026-12-26). Solo se tuvo la 4 de 2606. Italo confirmó la tabla de la 11
+      (N9:Q en la antigua) y que el RESUMEN de la 3, 5 y 6 es el de siempre; la
+      columna de la empresa ahí se dedujo. La 11 se busca en `00 Entregables`.
+      También de qué archivo sale el RECIBE de SC_SSCC y CO: hoy se compara solo
+      con `PAGO_Configuracion`, que es de la misma 4.
+- [ ] **Planilla 4 de 2606 R01D con `Clave_Anio_Mes` 2611** (2026-12-26). Las
+      454.001 filas de `PAGO_RETIRO`. Italo tiene que revisar con qué retiros
+      corrió el prorrateo.
 - [ ] **Verificador nuevo de Cálculo_SobrecostosSSCC (15 min)** (2026-10-30).
       Se sacó V8 porque no aplicaba. La usuaria va a dar cómo verificar esa
       planilla.
@@ -29,7 +38,8 @@
       (b) qué arma `Pago_Retiro_reporte_tabla` sin `Prorratear.py`, y si
       `Carga_Retiros.py` sigue haciendo falta (resuelto 2026-10-23: no, se
       sacó); (c) `Consolidado_AAMM` y `Pago_Sobrecostos`: resuelto
-      2026-10-23, la carpeta 01.a ya no se usa; (d) si la L6 de la planilla 4 se cuadra contra algo.
+      2026-10-23, la carpeta 01.a ya no se usa; (d) contra qué se cuadra la planilla 4
+      (resuelto 2026-12-26: V14 nueva).
 - [ ] **Prorrata 15 min de las planillas 3, 5 y 6 — probar con Excel real**
       (2026-10-22). Formato confirmado el 2026-10-23 (hoja `Prorrata 15min`,
       mismas columnas). Falta correrlo con Excel y que las fórmulas de las
@@ -68,6 +78,27 @@
 - [ ] Confirmar si el `1_CUADROS_PAGO` que busca `ActualizaRemplazos.py` en
       `T:\Facturacion\<mes>\<versión>` es el mismo archivo que el
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
+---
+
+## 2026-12-26 — Claude — 15 min: V14 rehecha, la planilla 4 contra sus orígenes
+
+Italo pidió rehacer la verificación de la planilla 4: en 15 minutos viene muy
+distinta (sin hoja VERIFICADORES, así que `K6 = -L6` no podía correr) y hay que
+comparar por empresa lo que recibe y por suministrador lo que paga.
+
+- Nuevo `revisor/planilla4.py` (tipo `planilla4`) y `test_planilla4.py`. V14
+  tiene diez comprobaciones; ver `MAPA.md`.
+- Nodo nuevo `a_11_bess` en `00 Entregables` (supuesto). El de la 9 ya no toma
+  el `9_Pagos_Retiros_PLABACOM_*`.
+- V15: la comparación 4 = 1 leía las columnas de la horaria (A, G, H) y la L6.
+  Ahora compara RECIBE y PAGA de `PAGO_EMPRESAS_*` contra la planilla 1.
+- Tolerancia relativa `TOL_PAGO_REL` (1e-7), además de los 150 pesos: en 2606 la
+  suma por retiro queda 5e-8 más abajo que la suma por suministrador.
+- **Probado** con la 4 real de 2606 R01D: lo interno cuadra, salvo el mes de los
+  retiros (2611). Lo demás, con planillas sintéticas.
+- **Ojo, no se tocó:** los totales de V15 contra la 9 usan 1 peso de tolerancia;
+  si la 9 trae ese mismo redondeo (unos 1.300 pesos en 2606), no van a cuadrar.
+
 ---
 
 ## 2026-12-23 — Claude — pagos_varios: CABAÑA salía «CABAÃ‘A»

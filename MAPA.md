@@ -681,6 +681,18 @@ y el paquete `revisor/`, salvo lo indicado).
   + C17:C25` = `P9_TOTAL_P1` (la 9 sin SCMT ni OTRO). `excel_col` acepta
   `excluir_filtro`: suma todo menos esos valores, para que un tipo nuevo de la
   9 entre igual. La horaria sigue con `C12 + C14 + C15 + C17:C25`.
+- **V14 (2026-12-26, `revisor/planilla4.py`, tipo `planilla4`):** la planilla 4
+  contra sus orígenes, por empresa y tipo de pago. La 4 de 15 min no tiene
+  VERIFICADORES: trae `PAGO_EMPRESAS_<tipo>` (B1 tipo; A empresa, B RECIBE,
+  C PAGA), `PAGO_RETIRO` (A mes, E suministrador, H tipo, J pago),
+  `PAGO_Configuracion` (SC_SSCC + CO por central) y `Configuracion Empresa`.
+  Modos: `mes` (los retiros son del AAMM del nombre; el mes anterior solo en
+  BESS), `totales`, `retiros` (PAGA contra `PAGO_RETIRO` y contra la 9),
+  `configuracion`, `centrales` (RECIBE contra `pagos_varios`), `resumen`
+  (3 Subastas juntas, 5 CRA, 6 REA y CO_ERNC, 11 BESS) y `cuadro1` (V15).
+  Las tablas de los `RESUMEN` se ubican por los encabezados RECIBE/PAGA y la
+  columna del total que usan V9, V10 y V11; si no se reconocen queda SIN DATOS,
+  nunca OK. Tolerancia: 150 pesos o `TOL_PAGO_REL` (1e-7) del monto.
 - **«Traer maestro»**: si la copia no existe copia sin preguntar ni avisar; si
   pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
   reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).
@@ -727,7 +739,7 @@ y el paquete `revisor/`, salvo lo indicado).
   del ejecutor; `cache_directorios()` como context manager; `CENTRALES_EMBALSE`
   (27); `UMBRAL_DESCUADRE_CPRT` (**1000.0**, no 500) y `UMBRAL_PAR_SEGURO`
   (100.0); `TOLERANCIA` (1.0), `TOL_PAGO_EMPRESA` (150.0), `TOL_MTIME` (2 s);
-  `NODOS` (**22**) y `VERIFICADORES` (**7**: V9, V10, V11, V12, V14, V15,
+  `NODOS` (**25**) y `VERIFICADORES` (**7**: V9, V10, V11, V12, V14, V15,
   V16). V8 se sacó el 2026-10-30: la hoja `SOBRECOSTOS TOTAL` no trae la
   información en 15 min y salía desaprobado. La usuaria va a dar la forma
   nueva de verificar Cálculo_SobrecostosSSCC.
@@ -742,8 +754,8 @@ y el paquete `revisor/`, salvo lo indicado).
   AAAAMMDD), el tipo de valor `mdb` y sus lectores Access, y los tipos de
   comprobación `sobrecosto_por_fila` (era V17) y `centrales_sin_dueno` (era
   V12). V7 quedó solo con `M5 = 0`; V8 sin el `EE6 = SCAGC` del tabulado; V13
-  sin la suma del `Ocupar_este.mdb` y colgando de V9/V10/V11; V14 sin la suma
-  del `03b ENTRADA_SOB_SSCC.mdb` y, sin V8, sin previas.
+  sin la suma del `Ocupar_este.mdb` y colgando de V9/V10/V11; V14 se rehízo
+  (ver arriba) y cuelga de V12.
 - **Embalses nuevos (2026-10-30, `revisor/embalses.py`):** cuando V10 encuentra
   en un origen (SC o CO) una central «-número» que no está en
   `CENTRALES_EMBALSE`, al terminar la verificación se abre una ventana

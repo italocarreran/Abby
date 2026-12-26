@@ -1,0 +1,261 @@
+# -*- coding: utf-8 -*-
+"""Pruebas de V14 (modo 15 minutos): la planilla 4 contra sus orígenes."""
+
+import ast
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+RAIZ = Path(__file__).resolve().parents[2]
+REVISOR = Path(__file__).resolve().parents[1]
+for carpeta in (RAIZ, REVISOR):
+    if str(carpeta) not in sys.path:
+        sys.path.insert(0, str(carpeta))
+
+import openpyxl
+
+from revisor import planilla4 as p4
+
+SUB = list(p4.SUBASTAS)
+# {tipo: {empresa: (recibe, paga)}}
+PAGOS = {
+    "SC_SSCC": {"EMP_A": (1000.0, 400.0), "EMP_B": (0.0, 600.0)},
+    "CO": {"EMP_A": (300.0, 300.0), "EMP_B": (500.0, 500.0)},
+    "BESS": {"EMP_A": (0.0, 700.0), "EMP_B": (900.0, 200.0)},
+    "CPF(+)": {"EMP_A": (1000.0, 0.0), "EMP_B": (0.0, 1000.0)},
+    "CTF(-)": {"EMP_A": (500.0, 250.0), "EMP_B": (0.0, 250.0)},
+    "CRA": {"EMP_A": (800.0, 300.0), "EMP_B": (0.0, 500.0)},
+    "REA": {"EMP_A": (0.0, 450.0), "EMP_B": (450.0, 0.0)},
+    "CO_ERNC": {"EMP_A": (640.0, 320.0), "EMP_B": (0.0, 320.0)},
+}
+
+
+def guardar(ruta, hojas):
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    for nombre, celdas in hojas.items():
+        ws = wb.create_sheet(nombre)
+        for (f, c), v in celdas.items():
+            ws.cell(f, c, v)
+    wb.save(ruta)
+
+
+def bloque(fila, col, tabla, tipo=None, titulos=("RECIBE", "PAGA", "NETO")):
+    """Tabla empresa/recibe/paga/neto como la de los RESUMEN (col = recibe)."""
+    c = {(fila, col - 1): "Empresa"}
+    c.update({(fila, col + i): t for i, t in enumerate(titulos)})
+    for i, (emp, (r, p)) in enumerate(sorted(tabla.items()), start=1):
+        if tipo:
+            c[(fila + i, col - 2)] = tipo
+        c.update({(fila + i, col - 1): emp, (fila + i, col): r,
+                  (fila + i, col + 1): p, (fila + i, col + 2): r - p})
+    # El total de la fila 7, arriba de los encabezados.
+    c[(fila - 1, col)] = sum(r for r, _ in tabla.values())
+    c[(fila - 1, col + 1)] = sum(p for _, p in tabla.values())
+    return c
+
+
+class Planilla4Tests(unittest.TestCase):
+    def setUp(self):
+        p4.limpiar_cache()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.log = []
+        self.rutas = {}
+        self.planilla4()
+
+    def ruta(self, nombre):
+        return Path(self.tmp.name, nombre)
+
+    def planilla4(self, mes=2606, pagos=PAGOS, retiro_extra=()):
+        hojas = {}
+        for tipo, emps in pagos.items():
+            c = {(1, 1): "Empresa", (1, 2): tipo, (2, 2): "RECIBE", (2, 3): "PAGA",
+                 (2, 4): "Paga+Recibe"}
+            filas = sorted(emps.items())
+            filas.append(("TOTAL", (sum(v[0] for v in emps.values()),
+                                    sum(v[1] for v in emps.values()))))
+            for f, (emp, (r, p)) in enumerate(filas, start=3):
+                c.update({(f, 1): emp, (f, 2): r, (f, 3): p, (f, 4): r - p})
+            hojas[f"PAGO_EMPRESAS_{tipo}"] = c
+        enc = ["Clave_Anio_Mes", "nombre_barra", "tension", "nombre_barra_cmg",
+               "Suministrador", "Retiro", "clave", "Tipo_pago", "Tipo_ret", "pago"]
+        ret = {(1, i): t for i, t in enumerate(enc, start=1)}
+        filas = [(mes, emp, tipo, p / 2) for tipo, emps in pagos.items()
+                 for emp, (_, p) in emps.items() if p for _ in range(2)]
+        for f, (m, emp, tipo, v) in enumerate(filas + list(retiro_extra), start=2):
+            ret.update({(f, 1): m, (f, 5): emp, (f, 8): tipo, (f, 10): v})
+        hojas["PAGO_RETIRO"] = ret
+        # EMP_A tiene dos centrales: el nombre va solo en la primera (combinada).
+        hojas["PAGO_Configuracion"] = {
+            (1, 1): "Bloque_15min", (1, 2): "EMP_A", (1, 4): "EMP_B",
+            (2, 2): "C1", (2, 3): "C2", (2, 4): "C3",
+            (3, 1): 1, (3, 2): 1000.0, (3, 3): 0, (3, 4): 200.0,
+            (4, 1): 2, (4, 2): 0, (4, 3): 300.0, (4, 4): 300.0}
+        hojas["Configuracion Empresa"] = {
+            (1, 1): "Central", (1, 2): "Empresa", (2, 1): "C1", (2, 2): "EMP_A",
+            (3, 1): "C3", (3, 2): "EMP_B"}
+        self.rutas["p4"] = self.ruta("4_REMUNERACION_SC_CO_Y_Pagos_Retiros_2606_R01D.xlsx")
+        guardar(self.rutas["p4"], hojas)
+        p4.limpiar_cache()
+
+    def correr(self, modo, **extra):
+        c = {"modo": modo, "desc": modo, "archivo": "p4", "nombre": "X",
+             "tolerancia": 150.0, "tolerancia_rel": 1e-7, **extra}
+        return p4.comprobar(c, self.rutas, self.log.append)
+
+    # --- la planilla 4 consigo misma ---------------------------------------
+    def test_interna_cuadra(self):
+        for modo in ("mes", "totales", "retiros", "configuracion"):
+            with self.subTest(modo):
+                self.assertEqual(self.correr(modo)["estado"], "OK", self.log)
+
+    def test_retiros_de_otro_mes(self):
+        self.planilla4(mes=2611)
+        r = self.correr("mes")
+        self.assertEqual(r["estado"], "NO CUADRA")
+        self.assertIn("2611 en vez de 2606", r["difs"][0][0])
+
+    def test_mes_anterior_solo_para_bess(self):
+        self.planilla4(retiro_extra=[(2605, "EMP_A", "BESS", 1.0)])
+        self.assertEqual(self.correr("mes")["estado"], "OK")
+        self.planilla4(retiro_extra=[(2605, "EMP_A", "CRA", 1.0)])
+        self.assertEqual(self.correr("mes")["estado"], "NO CUADRA")
+
+    def test_mes_anterior_cruza_el_ano(self):
+        self.assertEqual(p4.mes_anterior("2601"), "2512")
+
+    def test_paga_distinta_en_retiros(self):
+        self.planilla4(retiro_extra=[(2606, "EMP_B", "CRA", 200.0)])
+        r = self.correr("retiros")
+        self.assertEqual([d[0] for d in r["difs"]], ["PAGA CRA / EMP_B"])
+
+    def test_recibe_distinta_de_paga(self):
+        pagos = dict(PAGOS, CRA={"EMP_A": (800.0, 300.0), "EMP_B": (0.0, 100.0)})
+        self.planilla4(pagos=pagos)
+        self.assertEqual(self.correr("totales")["difs"][0][0], "CRA: RECIBE vs PAGA")
+
+    # --- contra las otras planillas ----------------------------------------
+    def planilla9(self, cambio=0.0):
+        lineas = ["Clave_Anio_Mes,b,t,c,Suministrador,Retiro,clave,Tipo_pago,Tipo_ret,pago"]
+        for tipo, emps in PAGOS.items():
+            nombre = "C.Frec" if tipo == "SC_SSCC" else tipo
+            lineas += [f"2606,B,1,B,{e},R,K,{nombre},R,{p + (cambio if tipo == 'BESS' else 0)}"
+                       for e, (_, p) in emps.items()]
+        lineas.append("2606,B,1,B,EMP_A,R,K,SCMT,R,9999")
+        self.rutas["p9"] = self.ruta("9_Pagos_Retiros_2606.csv")
+        self.rutas["p9"].write_text("\n".join(lineas), encoding="utf-8")
+
+    def test_planilla9_con_cfrec_y_sin_scmt(self):
+        self.planilla9()
+        r = self.correr("retiros", archivo_b="p9", excluir=["SCMT", "OTRO"])
+        self.assertEqual(r["estado"], "OK", self.log)
+
+    def test_planilla9_descuadrada(self):
+        self.planilla9(cambio=200.0)
+        r = self.correr("retiros", archivo_b="p9", excluir=["SCMT", "OTRO"])
+        self.assertEqual(r["n_difs"], 2)
+
+    def subastas(self):
+        t = {}
+        for tipo in ("CPF(+)", "CTF(-)"):
+            for e, (r, p) in PAGOS[tipo].items():
+                a = t.get(e, (0.0, 0.0))
+                t[e] = (a[0] + r, a[1] + p)
+        return t
+
+    def test_planilla3_elige_la_tabla_del_total(self):
+        nada = {"EMP_A": (1.0, 1.0)}
+        self.rutas["p3"] = self.ruta("3.xlsx")
+        guardar(self.rutas["p3"], {"RESUMEN": {
+            **bloque(8, 4, nada), **bloque(8, 12, nada), **bloque(8, 21, self.subastas())}})
+        r = self.correr("resumen", archivo_b="p3", hoja="RESUMEN",
+                        bloques=[{"tipo": "Subastas", "col": "U", "suma": SUB}])
+        self.assertEqual(r["estado"], "OK", self.log)
+
+    def p6(self, **k):
+        self.rutas["p6"] = self.ruta("6.xlsx")
+        guardar(self.rutas["p6"], {"RESUMEN": {
+            **bloque(8, 5, k.get("rea", PAGOS["REA"]), "REA"),
+            **bloque(8, 12, PAGOS["CO_ERNC"], "CO_ERNC")}})
+        return self.correr("resumen", archivo_b="p6", hoja="RESUMEN",
+                           bloques=[{"tipo": "REA", "col": "E"},
+                                    {"tipo": "CO_ERNC", "col": "L"}])
+
+    def test_planilla6_dos_tablas(self):
+        self.assertEqual(self.p6()["estado"], "OK", self.log)
+
+    def test_planilla6_una_empresa_distinta(self):
+        r = self.p6(rea={"EMP_A": (0.0, 0.0), "EMP_B": (450.0, 450.0)})
+        self.assertEqual(sorted(d[0] for d in r["difs"]),
+                         ["PAGA REA / EMP_A", "PAGA REA / EMP_B"])
+
+    def test_empresa_que_falta_en_la_4(self):
+        r = self.p6(rea=dict(PAGOS["REA"], EMP_NUEVA=(300.0, 0.0)))
+        self.assertEqual([d[0] for d in r["difs"]], ["RECIBE REA / EMP_NUEVA"])
+
+    def test_planilla11_con_unidad_y_sin_columna_fija(self):
+        self.rutas["p11"] = self.ruta("11.xlsx")
+        guardar(self.rutas["p11"], {"Resumen": bloque(
+            3, 3, PAGOS["BESS"], titulos=("RECIBE [$]", "PAGA [$]", "NETO [$]"))})
+        r = self.correr("resumen", archivo_b="p11", hoja="Resumen",
+                        bloques=[{"tipo": "BESS"}])
+        self.assertEqual(r["estado"], "OK", self.log)
+
+    def test_planilla11_antigua_sin_encabezados_reconocibles(self):
+        self.rutas["p11"] = self.ruta("11.xlsm")
+        c = bloque(8, 15, PAGOS["BESS"], titulos=("Acreedor", "Deudor", "Neto"))
+        c.update({(8, 2): "BESS PARAMETRO", (9, 2): "BESS UNO", (9, 3): 5.0})
+        guardar(self.rutas["p11"], {"Resumen": c})
+        fija = {"empresa": "N", "recibe": "O", "paga": "P", "fila": 9}
+        r = self.correr("resumen", archivo_b="p11", hoja="Resumen",
+                        bloques=[{"tipo": "BESS", "fija": fija}])
+        self.assertEqual(r["estado"], "OK", self.log)
+
+    def test_resumen_que_no_se_reconoce_no_aprueba(self):
+        self.rutas["p5"] = self.ruta("5.xlsx")
+        guardar(self.rutas["p5"], {"RESUMEN": {(7, 4): 800.0, (7, 5): 800.0}})
+        r = self.correr("resumen", archivo_b="p5", hoja="RESUMEN",
+                        bloques=[{"tipo": "CRA", "col": "D"}])
+        self.assertEqual(r["estado"], "SIN DATOS")
+
+    def varios(self, texto):
+        self.rutas["pv"] = self.ruta("pagos_varios_2606.csv")
+        self.rutas["pv"].write_text(
+            "Fecha_Hora,CONFIGURACION,Central,Pago,Tipo_pago,Bloque_15min\n" + texto,
+            encoding="utf-8")
+        return self.correr("centrales", archivo_b="pv", tipos=["CRA", "REA"])
+
+    def test_centrales_por_empresa(self):
+        base = "x,,C1,800,CRA,1\nx,,C3,450,REA,1\n"
+        self.assertEqual(self.varios(base)["estado"], "OK", self.log)
+        r = self.varios(base + "x,,C9,5,CRA,1\n")
+        self.assertIn("C9", r["difs"][0][0])
+
+    def test_planilla1_sin_los_edac(self):
+        c, f = {}, 9
+        for tipo, emps in PAGOS.items():
+            for e, (r, p) in emps.items():
+                c.update({(f, 2): tipo, (f, 3): e, (f, 4): r, (f, 5): -p})
+                f += 1
+        c.update({(f, 2): "EDAC-BF", (f, 3): "EMP_A", (f, 5): 777.0})
+        self.rutas["p1"] = self.ruta("1.xlsx")
+        guardar(self.rutas["p1"], {"01.SSCC_Recurso_Técnico": c})
+        self.assertEqual(self.correr("cuadro1", archivo_b="p1")["estado"], "OK", self.log)
+
+    def test_falta_un_archivo(self):
+        r = self.correr("retiros", archivo_b="p9")
+        self.assertEqual(r["estado"], "SIN DATOS")
+
+
+class DefinicionTests(unittest.TestCase):
+    def test_las_comprobaciones_del_revisor_usan_modos_que_existen(self):
+        fuente = (RAIZ / "Revisor_Reliquidacion_15min.py").read_text(encoding="utf-8")
+        modos = [n.args[0].value for n in ast.walk(ast.parse(fuente))
+                 if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_p4"]
+        self.assertEqual(set(modos), set(p4.MODOS))
+
+
+if __name__ == "__main__":
+    unittest.main()

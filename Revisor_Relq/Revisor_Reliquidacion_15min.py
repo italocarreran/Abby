@@ -90,6 +90,11 @@ UMBRAL_DESCUADRE_CPRT = 1000.0
 # pesos sobre 664 pares.
 TOL_PAGO_EMPRESA = 150.0
 
+# La misma diferencia, en proporcion al monto, para la planilla 4 de 15 minutos.
+# En 2606 la suma por retiro queda 5e-8 bajo la suma por suministrador: 230 pesos
+# en los 4.800 millones que paga la empresa mas grande.
+TOL_PAGO_REL = 1e-7
+
 # Las filas de prorrata suman el 100%, escrito como 1 o como 100 segun la
 # planilla. Se aceptan los dos y se avisa si un mismo archivo mezcla ambos.
 TOTALES_PRORRATA = (1.0, 100.0)
@@ -272,12 +277,6 @@ VALORES = {
         "excluir_filtro": ["SCMT", "OTRO"],
         "etiqueta": "Planilla 9 (csv): Pago (J) sin SCMT ni OTRO (H)",
     },
-    # 4_REMUNERACION_SC_CO_CCA  (en 00 Entregables)
-    "P4_K6": {"tipo": "excel", "archivo": "a_4_rem", "hoja": "VERIFICADORES",
-              "celda": "K6", "etiqueta": "Planilla 4  VERIFICADORES!K6"},
-    "P4_L6": {"tipo": "excel", "archivo": "a_4_rem", "hoja": "VERIFICADORES",
-              "celda": "L6", "etiqueta": "Planilla 4  VERIFICADORES!L6"},
-
     # 1_CUADROS_PAGO_SSCC, hoja RESUMEN
     "P1_C10": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C10",
                "etiqueta": "1_CUADROS_PAGO  C10"},
@@ -285,8 +284,6 @@ VALORES = {
                "etiqueta": "1_CUADROS_PAGO  C11"},
     "P1_C12": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C12",
                "etiqueta": "1_CUADROS_PAGO  C12"},
-    "P1_C13": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C13",
-               "etiqueta": "1_CUADROS_PAGO  C13"},
     "P1_C14": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C14",
                "etiqueta": "1_CUADROS_PAGO  C14"},
     "P1_C15": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C15",
@@ -305,7 +302,7 @@ VALORES = {
 #
 #   igualdad  izq / der : listas de claves de VALORES; se suma cada lado y se
 #                         comparan con TOLERANCIA. Una clave con '-' delante
-#                         entra con signo cambiado: der=["-P4_L6"] es K6 = -L6
+#                         entra con signo cambiado: der=["-P5_E7"]
 #                         "absoluto": True compara sin importar el signo. Usarlo
 #                         solo donde el signo sea una convencion del archivo, NO
 #                         donde el signo sea justamente lo que se verifica.
@@ -322,11 +319,25 @@ VALORES = {
 #   ultimo_igual el ultimo dato util de dos columnas debe coincidir (omite
 #             vacios, ceros y errores tipo #REF!)
 #
+#   planilla4 modo      : la planilla 4 contra sus origenes (revisor/planilla4.py)
+#
 #   Cualquier comprobacion acepta "activa": False para apagarla sin borrarla.
 #
 #   depende       : archivos cuya fecha de modificacion invalida la verificacion
 #   verif_previas : verificadores que deberian estar OK antes de este
 # =============================================================================
+
+# Tipos de pago de la planilla 4 que salen de la planilla 3.
+_P4_SUBASTAS = ["CPF(+)", "CPF(-)", "CSF(+)", "CSF(-)", "CTF(+)", "CTF(-)"]
+
+
+def _p4(modo, desc, **extra):
+    """Una comprobacion de la planilla 4 (revisor/planilla4.py). La planilla 4
+    reparte por retiro y las demas por suministrador: el redondeo de la
+    prorrata crece con el monto, por eso la tolerancia relativa."""
+    return {"tipo": "planilla4", "modo": modo, "desc": desc, "archivo": "a_4_rem",
+            "tolerancia": TOL_PAGO_EMPRESA, "tolerancia_rel": TOL_PAGO_REL, **extra}
+
 
 VERIFICADORES = {
     # V8 (Calculo_SobrecostosSSCC: 'SOBRECOSTOS TOTAL'!H1 = 0 y marcas) se saco
@@ -511,18 +522,64 @@ VERIFICADORES = {
     },
     # V13 (planilla 9: total general A/B = D/E) se saco: en 15 minutos la
     # planilla 9 es un csv, sin esa hoja de totales.
+    # -------------------------------------------------------------------------
+    # V14 - LA PLANILLA 4 CONTRA SUS ORIGENES (Italo, 2026-12-26). En 15 minutos
+    # la 4 no tiene la hoja VERIFICADORES (era K6 = -L6): trae una hoja
+    # PAGO_EMPRESAS_* por tipo de pago. Se compara por empresa lo que RECIBE cada
+    # una y lo que PAGA cada suministrador. Lo lee revisor/planilla4.py.
+    # La 7 y la 8 no entran: no aportan ningun tipo de pago a la 4 (el EDAC-BF de
+    # la 8 va directo a la planilla 1). El BESS sale de la 11.
+    # -------------------------------------------------------------------------
     "V14": {
         "archivo": "a_4_rem",
-        "titulo": "Planilla 4: K6 = -L6",
-        # Antes la L6 se comparaba con la suma del 03b ENTRADA_SOB_SSCC.mdb, que
-        # en el modo 15 minutos ya no existe. Las dependencias que tenia por ese
-        # .mdb (Calculo SSCC + Calculo CO, via V4) pasan directo aca. Sin V8
-        # (sacado el 2026-10-30), V14 es el fondo de la cadena del cuadro cero.
-        "depende": ["a_calc_sscc_01", "a_reporte_cra"],
-        "verif_previas": [],
+        "titulo": "Planilla 4: recibe por empresa y paga por suministrador = planillas 3, 5, 6, 9 y 11",
+        "depende": ["a_3_p9", "a_5_p9", "a_6_p9", "a_pagos_varios", "a_9_pagos",
+                    "a_11_bess"],
+        "verif_previas": ["V12"],
         "comprobaciones": [
-            {"tipo": "igualdad", "desc": "K6 = -L6",
-             "izq": ["P4_K6"], "der": ["-P4_L6"]},
+            _p4("mes", "los retiros de PAGO_RETIRO son del mes del archivo"),
+            _p4("totales", "cada tipo de pago: RECIBE = PAGA = fila TOTAL"),
+            _p4("retiros", "PAGA por suministrador = suma de PAGO_RETIRO",
+                nombre="PAGO_RETIRO"),
+            _p4("configuracion",
+                "SC_SSCC + CO: RECIBE por empresa = PAGO_Configuracion",
+                nombre="PAGO_Configuracion"),
+            _p4("retiros", "PAGA por suministrador y tipo = planilla 9",
+                archivo_b="a_9_pagos", nombre="P9", excluir=["SCMT", "OTRO"]),
+            _p4("centrales",
+                "Subastas, CRA, CO_ERNC y REA: RECIBE por empresa = pagos_varios",
+                archivo_b="a_pagos_varios", nombre="pagos_varios",
+                tipos=[*_P4_SUBASTAS, "CRA", "CO_ERNC", "REA"]),
+            # "col": la columna del total que ya miran V9, V10 y V11 (fila 7).
+            # El cuadro RESUMEN de la 3, la 5 y la 6 es el de la horaria (Italo,
+            # 2026-12-26). La tabla "fija" sigue la forma de la 11: total en la
+            # fila 7, empresas desde la 9 y la empresa a la izquierda del recibe.
+            _p4("resumen", "Subastas por empresa = planilla 3 (RESUMEN)",
+                archivo_b="a_3_p9", nombre="P3", hoja="RESUMEN",
+                bloques=[{"tipo": "Subastas", "col": "U", "suma": _P4_SUBASTAS,
+                          "fija": {"empresa": "T", "recibe": "U", "paga": "V",
+                                   "fila": 9}}]),
+            _p4("resumen", "CRA por empresa = planilla 5 (RESUMEN)",
+                archivo_b="a_5_p9", nombre="P5", hoja="RESUMEN",
+                bloques=[{"tipo": "CRA", "col": "D",
+                          "fija": {"empresa": "C", "recibe": "D", "paga": "E",
+                                   "fila": 9}}]),
+            _p4("resumen", "REA y CO_ERNC por empresa = planilla 6 (RESUMEN)",
+                archivo_b="a_6_p9", nombre="P6", hoja="RESUMEN",
+                bloques=[{"tipo": "REA", "col": "E",
+                          "fija": {"empresa": "D", "recibe": "E", "paga": "F",
+                                   "fila": 9}},
+                         {"tipo": "CO_ERNC", "col": "L",
+                          "fija": {"empresa": "K", "recibe": "L", "paga": "M",
+                                   "fila": 9}}]),
+            _p4("resumen", "BESS por empresa = planilla 11 (Resumen)",
+                archivo_b="a_11_bess", nombre="P11", hoja="Resumen",
+                # Desde el formato de Balance_BESS (octubre 2026, aprox.): B
+                # empresa, C recibe, D paga, desde la fila 4; se ubica por los
+                # encabezados. Antes: N, O y P desde la 9 (Italo, 2026-12-26).
+                bloques=[{"tipo": "BESS",
+                          "fija": {"empresa": "N", "recibe": "O", "paga": "P",
+                                   "fila": 9}}]),
         ],
     },
     "V15": {
@@ -533,9 +590,6 @@ VERIFICADORES = {
         "depende": ["a_4_rem", "a_9_pagos"],
         "verif_previas": ["V14", "V12"],
         "comprobaciones": [
-            {"tipo": "igualdad", "absoluto": True,
-             "desc": "C10 + C11 + C13 = planilla 4 (L6)",
-             "izq": ["P1_C10", "P1_C11", "P1_C13"], "der": ["P4_L6"]},
             # 15 minutos (usuaria, 2026-11-23): la 9 trae tambien CO (C11),
             # C.Frec (= SC_SSCC, C10) y BESS (C16); SCMT y OTRO quedan fuera.
             # En la horaria era C12 + C14 + C15 + C17:C25 contra todo la 9.
@@ -598,18 +652,9 @@ VERIFICADORES = {
                          "fila_inicio": 9, "nombre": "P1",
                          "col_concepto": "B", "col_monto": "E"},
              "tolerancia": TOLERANCIA},
-            {"tipo": "pago_por_empresa",
-             "desc": "pago por empresa y concepto: planilla 4 = planilla 1",
-             "detalle": {"archivo": "a_4_rem", "hoja": "PAGO_RETIRO",
-                         "fila_inicio": 2, "nombre": "P4",
-                         "col_concepto": "A", "col_empresa": "G",
-                         "col_monto": "H"},
-             "resumen": {"archivo": "a_1_cuadros",
-                         "hoja": "01.SSCC_Recurso_Técnico",
-                         "fila_inicio": 9, "nombre": "P1",
-                         "col_concepto": "B", "col_empresa": "C",
-                         "col_monto": "E"},
-             "tolerancia": TOL_PAGO_EMPRESA},
+            # La 1 se arma pegando las hojas PAGO_EMPRESAS_* de la 4.
+            _p4("cuadro1", "recibe y paga por empresa y tipo: planilla 4 = planilla 1",
+                archivo_b="a_1_cuadros", nombre="P1"),
         ],
     },
     # -------------------------------------------------------------------------
@@ -777,7 +822,7 @@ NODOS = [
          carpeta=["00 Entregables"], patron=r"^1_cuadros", ext=XL, espejo=None),
     dict(id="a_3_ent", tipo="archivo", pref="│   ├── ", texto="3_REMUNERACIÓN_SUBASTAS_E_ID_AAMM_*.xlsm",
          carpeta=["00 Entregables"], patron=r"^3_remuneracion_subastas", ext=XL, espejo="a_3_p9"),
-    dict(id="a_4_rem", tipo="archivo", pref="│   ├── ", texto="4_REMUNERACIÓN_SC_CO_CCA_Y_Pagos_Retiros_AAMM_*.xlsx",
+    dict(id="a_4_rem", tipo="archivo", pref="│   ├── ", texto="4_REMUNERACIÓN_SC_CO_Y_Pagos_Retiros_AAMM_*.xlsx",
          carpeta=["00 Entregables"], patron=r"^4_remuneracion_sc", ext=XL, espejo=None),
     dict(id="a_5_ent", tipo="archivo", pref="│   ├── ", texto="5_REMUNERACIÓN_CRA_AAMM_*.xlsx",
          carpeta=["00 Entregables"], patron=r"^5_remuneracion_cra", ext=XL, espejo="a_5_p9"),
@@ -790,8 +835,11 @@ NODOS = [
          carpeta=["00 Entregables"], patron=r"^8_remuneracion_control", ext=XL,
          espejo=None),
     # 15 minutos: la planilla 9 es un csv.
-    dict(id="a_9_pagos", tipo="archivo", pref="│   └── ", texto="9_Pagos_Retiros_AAMM_*.csv",
-         carpeta=["00 Entregables"], patron=r"^9_pagos_retiros", ext=(".csv",), espejo=None),
+    dict(id="a_9_pagos", tipo="archivo", pref="│   ├── ", texto="9_Pagos_Retiros_AAMM_*.csv",
+         carpeta=["00 Entregables"], patron=r"^9_pagos_retiros(?!_plabacom)", ext=(".csv",), espejo=None),
+    # Origen del BESS de la planilla 4 (lo compara V14).
+    dict(id="a_11_bess", tipo="archivo", pref="│   └── ", texto="11_PAGOS_BESS_AAMM_*.xlsx",
+         carpeta=["00 Entregables"], patron=r"^11_pagos_bess", ext=XL, espejo=None),
 
     dict(id="c_sob", tipo="carpeta", pref="├── ", texto="01 Sobrecostos/          « MAESTRO »"),
     dict(id="a_calc_sscc_01", tipo="archivo", pref="│   ├── ", texto="Cálculo_SobrecostosSSCC_AAMM_*.xlsm  (maestro)",
@@ -1848,6 +1896,7 @@ try:
     from revisor import verificaciones as _verificaciones
     from revisor import lanzamiento as _lanzamiento
     from revisor import embalses as _embalses
+    from revisor import planilla4 as _planilla4
 except ImportError as e:
     _morir_import(
         "No se pudieron cargar los motores internos del Revisor.\n\n"
@@ -3354,6 +3403,15 @@ class Revisor:
                         out.append(f"        falta en la planilla 1: {x}")
                     for x in c.get("faltan_detalle") or []:
                         out.append(f"        falta en el detalle: {x}")
+                elif c["tipo"] == "planilla4":
+                    if c.get("estado") != "SIN DATOS":
+                        out.append(f"        {c.get('n_ok')} cuadran, "
+                                   f"{c.get('n_difs')} con diferencia")
+                    for etq, a, b, d in c.get("difs") or []:
+                        out.append(f"        {etq}: {fmt_monto(a)} vs "
+                                   f"{fmt_monto(b)}   dif {fmt_monto(d)}")
+                    if c.get("n_difs", 0) > len(c.get("difs") or []):
+                        out.append(f"        ... y {c['n_difs'] - len(c['difs'])} más")
                 elif c["tipo"] == "pago_por_concepto":
                     out.append(f"        {c.get('n_ok')} tipo(s) de pago cuadran, "
                                f"{c.get('n_difs')} con diferencia")
@@ -3623,6 +3681,7 @@ class Revisor:
         usar_cache = not self.var_releer.get()
         if not usar_cache:
             CACHE_COLUMNAS.clear()
+            _planilla4.limpiar_cache()
             CACHE.descartar()
             self.cola.put(("log", "  (releyendo todo: se descartó lo ya calculado)"))
         try:
