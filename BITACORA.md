@@ -77,6 +77,23 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-26 — Claude — 15 min: V14 en amarillo, «APROBADO MANUAL»
+
+Italo pidió que lo aprobado saltando casos se vea en amarillo, y tiene un cambio
+de suministrador que quiere saltar.
+
+- Fila, leyenda, detalle y log dicen «APROBADO MANUAL».
+- Los cambios de suministrador (PAGA) también son casos cuando el suministrador
+  conserva parte de sus retiros; antes solo si desaparecía entero. Es un caso
+  por cambio, aunque se repita en varias planillas.
+- Italo aclaró que el caso es AES_GENER → Empresa Electrica Ventanas, y que el
+  dueño lo corrige en el cuadro de pago (la 1), porque la 4 es solo un reporte.
+  Por eso V15 ya no marca esa diferencia si se saltó en V14, y avisa si falta
+  corregirla en la 1.
+- **Probado** con pruebas y la ventana en Linux. El caso real de Italo no se vio.
+
+---
+
 ## 2026-12-26 — Claude — 15 min: botón «Saltar casos» en V14
 
 Italo pidió que V14 no apruebe sola, pero que se pueda pasar igual, central por

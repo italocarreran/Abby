@@ -490,6 +490,44 @@ def _resumen(c, ruta, otra, log):
     return n_ok, difs
 
 
+def descontar_saltados(mio, suyo, que, saltados, tol, log):
+    """La planilla 4 con los cambios de dueno que se saltaron en V14 y que ya
+    estan corregidos en la planilla 1. Mueve de la empresa vieja a la nueva solo
+    lo que en la 1 ya cambio, por tipo y sin pasar del monto saltado; lo que
+    falta corregir se avisa."""
+    r = Pagos()
+    r.tipos, r.montos = dict(mio.tipos), dict(mio.montos)
+    r.empresas = {**suyo.empresas, **mio.empresas}
+    for s in saltados:
+        if s["que"] != que:
+            continue
+        movidos = {}
+        for t in s["tipos"]:
+            a, b = (t, s["a"]), (t, s["b"])
+            sobra = abs(r.montos.get(a, 0.0)) - abs(suyo.montos.get(a, 0.0))
+            falta = abs(suyo.montos.get(b, 0.0)) - abs(r.montos.get(b, 0.0))
+            if falta > tol and sobra >= falta - tol:
+                movidos[t] = min(sobra, falta)
+        total, holgura = sum(movidos.values()), tol * max(1, len(s["tipos"]))
+        if total > s["monto"] + holgura:
+            log(f"        {'; '.join(s['textos'])}: en la planilla 1 cambió más de lo que "
+                "se saltó en V14, no se descuenta.")
+            continue
+        for t, m in movidos.items():
+            a, b = (t, s["a"]), (t, s["b"])
+            signo = -1.0 if r.montos[a] < 0 else 1.0
+            r.montos[a] -= signo * m
+            r.montos[b] = r.montos.get(b, 0.0) + signo * m
+        resta = s["monto"] - total
+        if resta > holgura:
+            log(f"        OJO, saltado en V14 y falta corregirlo en la planilla 1 "
+                f"({fmt_monto(resta)}): {'; '.join(s['textos'])}")
+        else:
+            log(f"        Saltado en V14 y ya corregido en la planilla 1: "
+                f"{'; '.join(s['textos'])}")
+    return r
+
+
 def _cuadro1(c, ruta, otra, log):
     recibe, paga, _ = leer_empresas(ruta, log)
     o_recibe, o_paga = leer_cuadro1(otra, log)
@@ -497,7 +535,10 @@ def _cuadro1(c, ruta, otra, log):
     # Lo que la planilla 1 trae de la 8 (EDAC-BF) no esta en la 4.
     tipos = list(recibe.tipos.values())
     for que, mio, suyo in (("RECIBE", recibe, o_recibe), ("PAGA", paga, o_paga)):
-        n, d = comparar(mio, suyo.solo(tipos), que, c["nombre"], c["tolerancia"],
+        suyo = suyo.solo(tipos)
+        mio = descontar_saltados(mio, suyo, que, c.get("saltados") or (),
+                                 c["tolerancia"], log)
+        n, d = comparar(mio, suyo, que, c["nombre"], c["tolerancia"],
                         c["tolerancia_rel"], log)
         n_ok += n
         difs += d
