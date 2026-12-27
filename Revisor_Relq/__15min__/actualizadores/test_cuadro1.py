@@ -11,6 +11,7 @@ import importlib.util
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -133,6 +134,27 @@ class Cuadro1(unittest.TestCase):
         c1.guardar_anterior(Hoja, lambda *_: None)
         self.assertEqual(celdas["E10:E28"], [[float(f)] for f in range(10, 29)])
         self.assertEqual(celdas["F10:F28"], "=E10-C10")   # Excel la corre por fila
+
+    def avisos(self, antes, nuevo):
+        col = {"B": ["CO", "CO ERNC"] + [None] * 17,
+               "C": nuevo + [None] * 17, "E": antes + [None] * 17}
+
+        class Hoja:
+            name = "RESUMEN"
+
+            @staticmethod
+            def range(ref):
+                rango = types.SimpleNamespace(value=col[ref[0]])
+                rango.options = lambda **_: rango
+                return rango
+
+        return c1.revisar_resumen(Hoja, lambda *_: None)
+
+    def test_avisa_si_el_resumen_quedo_en_cero(self):
+        self.assertEqual(self.avisos([100.0, 50.0], [120.0, 50.0]), [])
+        # Actualizado dos veces copiando: E quedo igual a C.
+        self.assertIn("da 0 en todas", self.avisos([100.0, 50.0], [100.0, 50.0])[0])
+        self.assertIn("CO ERNC (C11)", self.avisos([100.0, 50.0], [120.0, 0.0])[0])
 
 
 if __name__ == "__main__":

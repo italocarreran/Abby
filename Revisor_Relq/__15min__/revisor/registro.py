@@ -234,4 +234,12 @@ def resumen_final(corridas):
                 for e in fallas(reg["comprobaciones"], ancla)]
     if bien:
         out.append(f"  OK {', '.join(bien)}")
+    for vid, reg, _, ancla in corridas:
+        revision = (reg or {}).get("revision_saltados") or {}
+        faltan = sum(not x["ok"] for x in revision.values())
+        if faltan:
+            out.append(Enlace(f"  OJO: {faltan} caso(s) saltado(s) sin corregir según {vid}",
+                              ancla("saltados")))
+        elif revision and reg["resultado"] == "OK":
+            out.append(f"  OK casos saltados: {vid} confirma que quedaron corregidos")
     return out

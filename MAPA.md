@@ -615,7 +615,9 @@ y el paquete `revisor/`, salvo lo indicado).
   `I9:K` hacia abajo para que derramen. `F3:G5` también al largo de la tabla.
 - **Hoja `RESUMEN` (2026-12-27, `guardar_anterior`):** antes de traer los datos,
   `C10:C28` se copia como valor en `E10:E28` y `F10:F28` queda con `=E-C`
-  (anterior menos nuevo). Actualizar dos veces con lo mismo deja `F` en 0.
+  (anterior menos nuevo). Una segunda copia dejaría `F` en 0, así que la ventana
+  obliga a elegir entre copiar y no tocar `E` ni `F`. Al final `revisar_resumen`
+  avisa si `F` da 0 en todas las filas o si un tipo con monto quedó en 0.
 - **4 y 8 por separado:** ventana chica con dos casillas. La que no se marca
   se conserva de la planilla 1, reconociendo sus filas por el tipo (columna B)
   contra los tipos de la planilla 4 (sus `B1`) y de la 8 (su columna C),
@@ -724,6 +726,11 @@ y el paquete `revisor/`, salvo lo indicado).
   cambio de nombre, o hasta un cuarto de las empresas y se compensan entre ellas).
   V15 (`cuadro1`) descuenta lo saltado que ya se corrigió en la planilla 1 y avisa
   con OJO lo que falta (`descontar_saltados`); el aviso no bloquea.
+  V16 revisa si el cuadro 0 corrige lo saltado (`revisor/saltados.py`, clave
+  `revisa_saltados_de` del verificador): las dos empresas del caso terminan en la
+  misma y el reemplazo no arrastra plata que no se saltó. Queda en
+  `revision_saltados` del registro de V16; con V16 aprobada y todo corregido, la
+  fila de V14 pasa a verde. «ver nota» lo explica. Tampoco bloquea.
 - **«Traer maestro»**: si la copia no existe copia sin preguntar ni avisar; si
   pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
   reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).

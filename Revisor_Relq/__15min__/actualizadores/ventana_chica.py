@@ -161,6 +161,16 @@ class VentanaChica:
             tk.Label(fr, text=nota, font=(FUENTE, 8), fg=GRIS).pack(side="left", padx=4)
         return fr
 
+    def opcion(self, parent, texto, var, valor, nota=None):
+        """Una de varias excluyentes: las que comparten ``var``."""
+        fr = tk.Frame(parent)
+        fr.pack(fill="x")
+        tk.Radiobutton(fr, text=texto, variable=var, value=valor,
+                       font=(FUENTE, 9)).pack(side="left")
+        if nota:
+            tk.Label(fr, text=nota, font=(FUENTE, 8), fg=GRIS).pack(side="left", padx=4)
+        return fr
+
     def nota(self, parent, texto):
         l = tk.Label(parent, text=texto, font=(FUENTE, 8), fg=GRIS, anchor="w",
                      justify="left", wraplength=self._ancho - 40)

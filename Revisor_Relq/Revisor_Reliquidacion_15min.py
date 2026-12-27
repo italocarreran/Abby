@@ -683,6 +683,9 @@ VERIFICADORES = {
         "titulo": "0_CUADROS_RELIQUIDACION: el cuadro que se va a pago",
         "depende": ["a_1_cuadros"],
         "verif_previas": ["V15"],
+        # Los cambios de empresa que se saltan en V14 se corrigen aca, con un
+        # reemplazo (Italo, 2026-12-27). Ver revisor/saltados.py.
+        "revisa_saltados_de": "V14",
         "comprobaciones": [
             # 1) La tabla que se copia del cuadro 1 al cuadro 0. Al ser copiar y
             #    pegar tienen que ser identicas; el orden puede cambiar, asi que
@@ -1817,6 +1820,7 @@ try:
     from revisor import planilla4 as _planilla4
     from revisor import diagnostico_planilla4 as _diagnostico_p4
     from revisor import registro as _registro
+    from revisor import saltados as _saltados
 except ImportError as e:
     _morir_import(
         "No se pudieron cargar los motores internos del Revisor.\n\n"
@@ -2120,6 +2124,11 @@ class Revisor:
                           anchor="w", width=30)
             lv.pack(side="left")
             widgets["lbl_ver"] = lv
+            if "btn_saltar" in widgets:
+                # Aparece cuando el cuadro 0 ya reviso los casos saltados.
+                widgets["btn_nota"] = tk.Button(
+                    fr, text="ver nota", font=("Segoe UI", 7), **BAJO,
+                    command=lambda v=vid: self.ver_nota_saltados(v))
 
         self.filas[nodo["id"]] = widgets
 
@@ -2944,6 +2953,15 @@ class Revisor:
                 motivos.append(f"la previa {prev} está {est}")
         return motivos
 
+    def _revision_saltados(self, vid):
+        """(registro del verificador que revisa lo saltado en ``vid``, su id). El
+        registro es None si no esta aprobado y vigente."""
+        otro = next((k for k, v in VERIFICADORES.items()
+                     if v.get("revisa_saltados_de") == vid), None)
+        if otro is None or self.estado_verificador(otro) != "OK":
+            return None, otro
+        return ESTADO.vigente(otro), otro
+
     def _actualizar_verificaciones(self):
         for vid, vspec in VERIFICADORES.items():
             w = self.filas.get(vspec["archivo"])
@@ -2957,6 +2975,9 @@ class Revisor:
                     text=f"Saltar casos ({len(ya)}/{len(casos)})" if casos else "Saltar casos",
                     state="normal" if casos and not self.trabajando else "disabled")
 
+            if "btn_nota" in w:
+                w["btn_nota"].pack_forget()
+
             if not reg:
                 lv.config(text=f"{vid}: SIN VERIFICAR", fg=C_GRIS, bg=C_NEUTRO)
                 continue
@@ -2964,8 +2985,16 @@ class Revisor:
             marca = datetime.fromtimestamp(reg.get("fecha_ts", 0)).strftime("%d-%m %H:%M")
             est = self.estado_verificador(vid)
             if est == "OK" and reg.get("resultado") != "OK":
-                lv.config(text=f"✔ {vid} APROBADO MANUAL ({len(reg['casos'])})",
-                          fg="black", bg=C_AMARILLO)
+                revision, _ = self._revision_saltados(vid)
+                bien, todos = _saltados.corregidos(reg, revision)
+                if todos:
+                    lv.config(text=f"✔ {vid} OK, corregido",
+                              fg=C_OK, bg=C_NEUTRO)
+                else:
+                    lv.config(text=f"✔ {vid} APROBADO MANUAL ({len(reg['casos']) - len(bien)})",
+                              fg="black", bg=C_AMARILLO)
+                if revision and revision.get("revision_saltados"):
+                    w["btn_nota"].pack(side="left", padx=(0, 4), before=lv)
             elif est == "OK":
                 lv.config(text=f"✔ {vid} OK  {marca}", fg=C_OK, bg=C_NEUTRO)
             elif est == "VENCIDA":
@@ -3210,6 +3239,32 @@ class Revisor:
         t.config(state="disabled")
         return top
 
+    def _lineas_saltados(self, vid, reg):
+        """Los casos que se saltaron: quien, cuando y si ya se corrigieron."""
+        revision, otro = self._revision_saltados(vid)
+        dicho = (revision or {}).get("revision_saltados") or {}
+        out = [f"Casos saltados en {vid}:"]
+        for c in reg.get("casos") or []:
+            quien = (reg.get("saltados") or {}).get(c["clave"])
+            if quien is None:
+                continue
+            r = dicho.get(c["clave"])
+            out += [f"  - {c['texto']}",
+                    f"        Se lo saltó {quien.get('usuario')} el {quien.get('fecha')}."]
+            if r is None:
+                out.append(f"        ? Falta confirmar la corrección: verifica {otro}.")
+            else:
+                out.append(f"        {'OK' if r['ok'] else 'OJO:'} {r['texto']}"
+                           f"   ({otro}, {revision.get('fecha')})")
+        return out
+
+    def ver_nota_saltados(self, vid):
+        """La nota chica de la fila: que se salto y como quedo corregido."""
+        reg = ESTADO.vigente(vid)
+        if reg:
+            self._ventana_texto(f"Casos saltados de {vid}",
+                                self._lineas_saltados(vid, reg), "1150x260")
+
     def ver_detalle_verificacion(self, vid):
         """Totales, comprobaciones y bitácora de la última corrida."""
         v = VERIFICADORES[vid]
@@ -3253,12 +3308,8 @@ class Revisor:
 
         if reg.get("resumen"):
             out += reg["resumen"] + [""]
-        saltados = reg.get("saltados") or {}
-        if saltados:
-            out += ["Casos saltados, falta corregirlos en la planilla final:"]
-            out += [f"  - {c['texto']}   ({saltados[c['clave']].get('usuario')}, "
-                    f"{saltados[c['clave']].get('fecha')})"
-                    for c in reg.get("casos") or [] if c["clave"] in saltados] + [""]
+        if reg.get("saltados"):
+            out += self._lineas_saltados(vid, reg) + [""]
 
         comps = reg.get("comprobaciones") or []
         enlaces = _registro.fallas(comps, "comp{}".format)
@@ -3550,7 +3601,7 @@ class Revisor:
             if not reg:
                 out += [f"{vid}  SIN VERIFICAR", f"      {titulo}", ""]
                 continue
-            nota = (f", APROBADO MANUAL con {len(reg['casos'])} caso(s) por corregir"
+            nota = (f", APROBADO MANUAL con {len(reg['casos'])} caso(s) saltado(s)"
                     if _diagnostico_p4.aprobado_igual(reg) else "")
             out += [f"{vid}  {reg.get('resultado')}{nota}   ({reg.get('fecha')}"
                     f"  por {reg.get('usuario')})",
@@ -3768,6 +3819,11 @@ class Revisor:
             L(f"  Casos que puedes saltarte con «Saltar casos»: {len(casos)} "
               f"({len(saltados)} ya saltado(s)).")
 
+        revision = {}
+        if v.get("revisa_saltados_de"):
+            self.cola.put(("log", _registro.Ancla(ancla("saltados"))))
+            revision = self._revisar_saltados(v["revisa_saltados_de"], vid, resultado, L)
+
         mtimes = {}
         for aid in [v["archivo"]] + list(v["depende"]):
             r = self.rutas.get(aid)
@@ -3786,11 +3842,39 @@ class Revisor:
             "casos": casos,
             "impide": impide,
             "saltados": saltados,
+            "revision_saltados": revision,
             "previas": previas,
             "log": lineas,
         }
         self.cola.put(("ver_guardar", (vid, registro)))
         return registro
+
+    def _revisar_saltados(self, origen, vid, resultado, L):
+        """Si lo que se salto en ``origen`` quedo corregido en el cuadro 0:
+        {clave del caso: {"ok", "texto"}}. No cambia el resultado de ``vid``."""
+        cambios = _diagnostico_p4.cambios_saltados(ESTADO.get(origen))
+        if not cambios:
+            return {}
+        L("")
+        L(f"  .. casos que te saltaste en {origen}")
+        comps = [c for c in VERIFICADORES[origen]["comprobaciones"]
+                 if c.get("modo") == "resumen"]
+        tipos = [t for c in comps for b in c["bloques"] for t in b.get("suma") or (b["tipo"],)]
+        try:
+            revision = _saltados.revisar(
+                self.rutas["a_0_cuadros"], self.rutas["a_1_cuadros"], self.rutas["a_4_rem"],
+                cambios, tipos, TOL_PAGO_EMPRESA, L)
+        except Exception as e:
+            L(f"  ! No se pudo revisar lo saltado: {type(e).__name__}: {e}")
+            return {}
+        for s in cambios:
+            for k, texto in zip(s["claves"], s["textos"]):
+                r = revision[k]
+                L(f"        {'OK' if r['ok'] else 'OJO:'} {texto}: {r['texto']}")
+        if all(r["ok"] for r in revision.values()):
+            L(f"        {origen} pasa a verde" + ("." if resultado == "OK" else
+                                                  f" cuando {vid} quede aprobada."))
+        return revision
 
     def saltar_casos(self, vid):
         """Ventana para saltarse, central por central, los cambios de dueno que
