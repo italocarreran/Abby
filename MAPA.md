@@ -615,7 +615,9 @@ y el paquete `revisor/`, salvo lo indicado).
   `I9:K` hacia abajo para que derramen. `F3:G5` también al largo de la tabla.
 - **Hoja `RESUMEN` (2026-12-27, `guardar_anterior`):** antes de traer los datos,
   `C10:C28` se copia como valor en `E10:E28` y `F10:F28` queda con `=E-C`
-  (anterior menos nuevo). Actualizar dos veces con lo mismo deja `F` en 0.
+  (anterior menos nuevo). Una segunda copia dejaría `F` en 0, así que la ventana
+  obliga a elegir entre copiar y no tocar `E` ni `F`. Al final `revisar_resumen`
+  avisa si `F` da 0 en todas las filas o si un tipo con monto quedó en 0.
 - **4 y 8 por separado:** ventana chica con dos casillas. La que no se marca
   se conserva de la planilla 1, reconociendo sus filas por el tipo (columna B)
   contra los tipos de la planilla 4 (sus `B1`) y de la 8 (su columna C),

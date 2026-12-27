@@ -28,6 +28,10 @@
 #  HOJA RESUMEN (Italo, 2026-12-27): antes de traer los datos, C10:C28 se copia
 #  como valor en E10:E28 y F10:F28 queda con =E-C. Asi E es lo que habia antes
 #  de actualizar y F, cuanto cambio (anterior menos nuevo).
+#  Se hace una sola vez por proceso: la segunda copiaria lo recien actualizado y
+#  F daria 0. Por eso la ventana obliga a elegir si se copia o no se toca, y no
+#  trae ninguna marcada. Al final se avisa si F da 0 en todas las filas o si un
+#  tipo de pago que antes tenia monto quedo en 0.
 #
 #  PLANILLA 4 Y PLANILLA 8, POR SEPARADO
 #  ----------------------------------------------------------------------------
@@ -488,14 +492,37 @@ def guardar_anterior(sh, log):
         f"en {ant}; {res} = {ant} - {act}")
 
 
-def ejecutar(rutas, hacer_p4, hacer_p8, log, progreso):
-    """Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen)."""
+def revisar_resumen(sh, log):
+    """Lo raro del RESUMEN ya recalculado: [aviso], vacio si esta bien."""
+    ini, fin = FILAS_RESUMEN
+    def columna(col):
+        vals = sh.range(f"{col}{ini}:{col}{fin}").options(ndim=1).value
+        return [v if isinstance(v, (int, float)) else 0.0 for v in vals]
+    nuevo, antes = (columna(COLS_RESUMEN[k]) for k in ("actual", "anterior"))
+    tipos = sh.range(f"B{ini}:B{fin}").options(ndim=1).value
+    avisos = []
+    if all(abs(a - n) < 1 for a, n in zip(antes, nuevo)):
+        avisos.append("La resta (F) da 0 en todas las filas: lo anterior (E) es igual "
+                      "a lo nuevo (C).")
+    en_cero = [f"{t or '(sin nombre)'} (C{f})" for f, (t, a, n) in
+               enumerate(zip(tipos, antes, nuevo), start=ini) if abs(a) >= 1 > abs(n)]
+    if en_cero:
+        avisos.append("Antes tenían monto y ahora quedaron en 0: " + ", ".join(en_cero) + ".")
+    for a in avisos:
+        log(f"  OJO {sh.name}: {a}")
+    if not avisos:
+        log(f"  {sh.name}: hay cambios contra lo anterior y ningún tipo quedó en 0.")
+    return avisos
+
+
+def ejecutar(rutas, hacer_p4, hacer_p8, copiar_resumen, log, progreso):
+    """Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen, avisos)."""
     try:
         import pythoncom
         import xlwings as xw
     except ImportError as e:
         log(f"ERROR: falta una librería: {e}")
-        return False, str(e)
+        return False, str(e), []
     pythoncom.CoInitialize()
     app = None
     try:
@@ -513,7 +540,10 @@ def ejecutar(rutas, hacer_p4, hacer_p8, log, progreso):
                         if normalizar(s.name) == normalizar(HOJA_RESUMEN)), None)
         if resumen is None:
             raise RuntimeError(f"No está la hoja '{HOJA_RESUMEN}' en el destino.")
-        guardar_anterior(resumen, log)
+        if copiar_resumen:
+            guardar_anterior(resumen, log)
+        else:
+            log(f"  {resumen.name}: E y F no se tocan.")
         n, n4, n8, n_emp = actualizar_en_libro(sh, rutas, hacer_p4, hacer_p8,
                                                log, progreso)
         progreso(85, 100, "Recalculando...")
@@ -521,6 +551,7 @@ def ejecutar(rutas, hacer_p4, hacer_p8, log, progreso):
         t0 = time.time()
         app.calculate()
         log(f"  recálculo: {time.time() - t0:.1f} s")
+        avisos = revisar_resumen(resumen, log)
         log("  Guardando...")
         wb.save()
         log("  Guardado.")
@@ -529,7 +560,7 @@ def ejecutar(rutas, hacer_p4, hacer_p8, log, progreso):
         app.display_alerts = True
         sh.activate()
         progreso(100, 100, "Listo")
-        return True, f"{n4} de la 4 + {n8} de la 8 = {n} filas, {n_emp} empresas"
+        return True, f"{n4} de la 4 + {n8} de la 8 = {n} filas, {n_emp} empresas", avisos
     except Exception as e:
         log(f"\nERROR: {e}")
         log(traceback.format_exc())
@@ -540,7 +571,7 @@ def ejecutar(rutas, hacer_p4, hacer_p8, log, progreso):
                 app.display_alerts = True
         except Exception:
             pass
-        return False, str(e)
+        return False, str(e), []
     finally:
         pythoncom.CoUninitialize()
 
@@ -555,7 +586,7 @@ def main():
 
     v = VentanaChica("Planilla 1 — 01.SSCC_Recurso_Técnico",
                      "Trae los pagos por empresa. La planilla que no se marca se "
-                     "conserva como está.", traspaso, alto=360)
+                     "conserva como está.", traspaso, alto=430)
     var_carpeta = tk.StringVar(
         value=(traspaso or {}).get("carpeta_reliq") or cfg.get("carpeta_reliq", ""))
     vars_r = {k: tk.StringVar(value="[pendiente]") for k in ("cuadro_1", "p4", "p8")}
@@ -569,6 +600,14 @@ def main():
     v.archivo(fr, "", vars_r["p4"], sangria=24)
     v.casilla(fr, "Planilla 8", sel_p8, "RESUMEN (control de contingencias)")
     v.archivo(fr, "", vars_r["p8"], sangria=24)
+    # Sin marcar a proposito: copiar de mas borra lo anterior y no copiar lo
+    # pierde. "-" y no "", que en tkinter se ve como si estuvieran las dos.
+    sel_resumen = tk.StringVar(value="-")
+    fs = v.seccion("RESUMEN: versión anterior (columna E)")
+    v.opcion(fs, "Copiar lo de ahora a E", sel_resumen, "copiar",
+             "ahora está la preliminar; pasa a E y queda fija")
+    v.opcion(fs, "No tocar E ni F", sel_resumen, "dejar",
+             "la preliminar ya está en E; solo cambia la definitiva")
     fd = v.seccion("Destino")
     v.archivo(fd, "Planilla 1", vars_r["cuadro_1"])
 
@@ -599,6 +638,10 @@ def main():
         if not (h4 or h8):
             messagebox.showwarning("Sin selección", "Marca la planilla 4, la 8 o las dos.")
             return
+        if sel_resumen.get() not in ("copiar", "dejar"):
+            messagebox.showwarning("Falta elegir", "En RESUMEN, elige si copias lo de "
+                                                   "ahora a la columna E o no la tocas.")
+            return
         rutas = {k: x.get() for k, x in vars_r.items()
                  if not x.get().startswith("[") and Path(x.get()).is_file()}
         if "cuadro_1" not in rutas:
@@ -626,15 +669,20 @@ def main():
               f"Planilla 8: {'ACTUALIZAR' if h8 else 'se conserva'}")
 
         def fin(r):
-            ok, msg = r
-            if ok:
+            ok, msg, avisos = r
+            if ok and avisos:
+                v.var_estado.set("Listo, pero revisa el RESUMEN")
+                messagebox.showwarning("Revisa el RESUMEN", "\n\n".join(avisos)
+                                       + f"\n\nSe actualizó y guardó igual: {msg}")
+            elif ok:
                 v.var_estado.set(f"Listo — {msg}")
                 messagebox.showinfo("Listo", f"{msg}\n\nLa planilla 1 quedó abierta en Excel.")
             else:
                 v.var_estado.set("Terminó con errores — revisa el log")
                 messagebox.showerror("Error", f"Falló.\n\n{msg}")
 
-        v.correr(lambda: ejecutar(rutas, h4, h8, v.log, v.progreso), fin, boton=btn)
+        v.correr(lambda: ejecutar(rutas, h4, h8, sel_resumen.get() == "copiar",
+                                  v.log, v.progreso), fin, boton=btn)
 
     btn = v.boton("ACTUALIZAR", lanzar, principal=True)
     v.boton("Carpeta…", sel_carpeta)

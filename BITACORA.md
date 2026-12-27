@@ -79,6 +79,20 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-27 — Claude — 15 min: el actualizador de la planilla 1 pregunta por el RESUMEN
+
+Italo: al actualizar la planilla 1 la resta del RESUMEN queda en cero. Pasa al
+actualizar más de una vez: la segunda copia a E lo recién actualizado.
+
+- La ventana pide elegir «Copiar lo de ahora a E» o «No tocar E ni F». No trae
+  ninguna marcada, porque las dos equivocaciones pierden lo anterior.
+- Después de recalcular avisa si la resta da 0 en todas las filas o si un tipo de
+  pago que tenía monto quedó en 0 (como pasó con CO ERNC en C12).
+
+Probado con pruebas unitarias y la ventana en Linux. Sin probar con Excel.
+
+---
+
 ## 2026-12-27 — Claude — 15 min: V16 confirma si el cuadro 0 corrige lo saltado en V14
 
 Italo corrige los cambios de empresa que se salta en V14 con un reemplazo en el
