@@ -681,8 +681,9 @@ def main():
                 v.var_estado.set("Terminó con errores — revisa el log")
                 messagebox.showerror("Error", f"Falló.\n\n{msg}")
 
-        v.correr(lambda: ejecutar(rutas, h4, h8, sel_resumen.get() == "copiar",
-                                  v.log, v.progreso), fin, boton=btn)
+        # Se lee antes: tkinter no se toca desde el hilo que trabaja.
+        copiar = sel_resumen.get() == "copiar"
+        v.correr(lambda: ejecutar(rutas, h4, h8, copiar, v.log, v.progreso), fin, boton=btn)
 
     btn = v.boton("ACTUALIZAR", lanzar, principal=True)
     v.boton("Carpeta…", sel_carpeta)
