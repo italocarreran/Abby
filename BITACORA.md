@@ -17,8 +17,8 @@
 
 ## Pendientes abiertos ahora mismo
 
-- [ ] **pagos_varios de junio con las Subastas repartidas** (2026-12-27). Italo
-      tiene que volver a generarlo, correr el prorrateo y ver V12 y V14 en su PC.
+- [ ] **RESUMEN de la planilla 1, columnas E y F** (2026-12-27). Falta verlo en
+      el Excel de Italo: que en E y F de las filas 10 a 28 no hubiera otra cosa.
 - [ ] **V14 (planilla 4) — de qué archivo sale el RECIBE de SC_SSCC y CO**
       (2026-12-26). Hoy se compara solo con `PAGO_Configuracion`, que es de la
       misma 4. Con las 3, 5, 6, 9 y 11 reales ya se probó: se leen bien.
@@ -77,6 +77,19 @@
 - [ ] Confirmar si el `1_CUADROS_PAGO` que busca `ActualizaRemplazos.py` en
       `T:\Facturacion\<mes>\<versión>` es el mismo archivo que el
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
+---
+
+## 2026-12-27 — Claude — Planilla 1: el RESUMEN guarda lo anterior y la resta
+
+Italo pidió que al actualizar la planilla 1, `RESUMEN!C10:C28` se copie como
+valor en `E10:E28` y `F10:F28` sea `E - C`. Se copia **antes** de traer los datos
+(si no, la resta daría siempre 0): E es lo que había y F, cuánto cambió. Si se
+actualiza dos veces seguidas, E pasa a ser lo de la primera y F queda en 0.
+
+Probado con una hoja simulada, sin Excel. También: Italo corrió junio con el
+pagos_varios nuevo (entrada de abajo): V12 OK con las 3, 5 y 6 reales, y en V14
+solo queda el cambio de dueño de Ventanas, ya saltado.
+
 ---
 
 ## 2026-12-27 — Claude — pagos_varios: las Subastas por hora se reparten en sus 4 cuartos
