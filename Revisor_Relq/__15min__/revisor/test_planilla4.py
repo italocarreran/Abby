@@ -357,6 +357,25 @@ class DiagnosticoTests(Base):
         self.assertEqual(diag.heredar_saltados(casos, antes), {"a|100": {"usuario": "x"}})
         self.assertEqual(diag.heredar_saltados(casos, None), {})
 
+    def cambio(self, **k):
+        x = {"tol": 150.0, "rel": 1e-7, "empresas": 90}
+        return diag.cambios_de_suministrador(dict(x, **k))
+
+    def test_retiros_que_pasan_a_otro_suministrador(self):
+        # A conserva parte de sus retiros: no es un cambio de nombre.
+        uno = {"A": (9000.0, 5000.0), "B": (1000.0, 5000.0)}
+        self.assertEqual(self.cambio(difs=uno), [("A", "B", 4000.0)])
+        dos = {"A": (9000.0, 5000.0), "B": (0.0, 3000.0), "C": (100.0, 1100.0)}
+        self.assertEqual(self.cambio(difs=dos), [("A", "B + C", 4000.0)])
+
+    def test_otra_prorrata_no_es_cambio_de_suministrador(self):
+        uno = {"A": (9000.0, 5000.0), "B": (1000.0, 5000.0)}
+        self.assertIsNone(self.cambio(difs=uno, empresas=7))
+        muchas = {f"E{i}": (1000.0 * i, 1000.0 * i + (-1) ** i * (500 + 200 * i))
+                  for i in range(1, 11)}
+        self.assertIsNone(self.cambio(difs=muchas))
+        self.assertIsNone(self.cambio(difs={"A": (9000.0, 5000.0), "B": (0.0, 1000.0)}))
+
     def test_central_sola_o_combinada_no_se_adivina(self):
         self.assertEqual(diag.centrales_del_monto({"A": 1000, "B": 600, "C": 400}, 1000), [])
         self.assertEqual(diag.centrales_del_monto({"A": 1000, "B": 600, "C": 300}, 900),
@@ -384,6 +403,8 @@ class DiagnosticoTests(Base):
     def test_suministrador_con_otro_nombre(self):
         t = self.resumen(cra={"EMP_A": (800.0, 300.0), "EMP_Z": (0.0, 500.0)})
         self.assertIn("$500 que PAGA EMP_B en la 4 y EMP_Z en la planilla 5", t)
+        self.assertEqual([c["texto"] for c in self.diag.casos],
+                         ["$500 de CRA, los paga EMP_B en la 4 y EMP_Z en la planilla 5"])
         self.assertNotIn("Cambia lo que PAGA", t)
 
     def test_total_distinto(self):

@@ -702,7 +702,9 @@ y el paquete `revisor/`, salvo lo indicado).
   «Saltar casos» en la fila de V14. El `resultado` guardado sigue en NO CUADRA;
   `aprobado_igual` hace que `estado_verificador` dé OK solo si están todos en
   `saltados` y no hay otra causa (`impide`). Al volver a verificar se heredan los
-  que no cambiaron, monto incluido.
+  que no cambiaron, monto incluido. La fila queda en amarillo, «APROBADO MANUAL».
+  En PAGA es caso un suministrador que cambia por otro (`cambios_de_suministrador`:
+  cambio de nombre, o hasta un cuarto de las empresas y se compensan entre ellas).
 - **«Traer maestro»**: si la copia no existe copia sin preguntar ni avisar; si
   pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
   reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).

@@ -77,6 +77,19 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-26 — Claude — 15 min: V14 en amarillo, «APROBADO MANUAL»
+
+Italo pidió que lo aprobado saltando casos se vea en amarillo, y tiene un cambio
+de suministrador que quiere saltar.
+
+- Fila, leyenda, detalle y log dicen «APROBADO MANUAL».
+- Los cambios de suministrador (PAGA) también son casos cuando el suministrador
+  conserva parte de sus retiros; antes solo si desaparecía entero. Es un caso
+  por cambio, aunque se repita en varias planillas.
+- **Probado** con pruebas y la ventana en Linux. El caso real de Italo no se vio.
+
+---
+
 ## 2026-12-26 — Claude — 15 min: botón «Saltar casos» en V14
 
 Italo pidió que V14 no apruebe sola, pero que se pueda pasar igual, central por

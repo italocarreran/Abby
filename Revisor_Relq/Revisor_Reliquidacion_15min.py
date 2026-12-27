@@ -1298,7 +1298,7 @@ _PALABRAS_MALO = (
 _PALABRAS_DUDA = (
     "OJO", "AMARILLO", "ADVERTENCIA", "SIN DATOS", "desactualizado",
     "no se pudo", "No se pudo", "ya no está vigente",
-    "Problemas al leer", "sin verificar",
+    "Problemas al leer", "sin verificar", "APROBADO MANUAL",
 )
 
 
@@ -2078,6 +2078,7 @@ class Revisor:
         for txt, bg, fg in [("desactualizado (copia ≠ maestro)", C_AMARILLO, "black"),
                             ("falta el archivo", C_NEUTRO, C_FALTA),
                             ("verificación vigente", C_NEUTRO, C_OK),
+                            ("aprobado manual (casos saltados)", C_AMARILLO, "black"),
                             ("verificación vencida", C_VENCIDA, "black"),
                             ("sin verificar", C_NEUTRO, C_GRIS)]:
             tk.Label(leyenda, text=" " + txt + " ", bg=bg, fg=fg,
@@ -3045,8 +3046,8 @@ class Revisor:
             marca = datetime.fromtimestamp(reg.get("fecha_ts", 0)).strftime("%d-%m %H:%M")
             est = self.estado_verificador(vid)
             if est == "OK" and reg.get("resultado") != "OK":
-                lv.config(text=f"✔ {vid} OK, {len(reg['casos'])} por corregir",
-                          fg=C_LOG_DUDA, bg=C_NEUTRO)
+                lv.config(text=f"✔ {vid} APROBADO MANUAL ({len(reg['casos'])})",
+                          fg="black", bg=C_AMARILLO)
             elif est == "OK":
                 lv.config(text=f"✔ {vid} OK  {marca}", fg=C_OK, bg=C_NEUTRO)
             elif est == "VENCIDA":
@@ -3303,7 +3304,8 @@ class Revisor:
 
         out += [f"Mes            : {ESTADO.aamm}",
                 f"Resultado      : {reg.get('resultado')}",
-                f"Estado actual  : {self.estado_verificador(vid)}",
+                f"Estado actual  : {self.estado_verificador(vid)}"
+                + (" (APROBADO MANUAL)" if _diagnostico_p4.aprobado_igual(reg) else ""),
                 f"Verificado el  : {reg.get('fecha')}",
                 f"Por            : {reg.get('usuario')}", ""]
 
@@ -3623,7 +3625,7 @@ class Revisor:
             if not reg:
                 out += [f"{vid}  SIN VERIFICAR", f"      {titulo}", ""]
                 continue
-            nota = (f", aprobado igual con {len(reg['casos'])} caso(s) por corregir"
+            nota = (f", APROBADO MANUAL con {len(reg['casos'])} caso(s) por corregir"
                     if _diagnostico_p4.aprobado_igual(reg) else "")
             out += [f"{vid}  {reg.get('resultado')}{nota}   ({reg.get('fecha')}"
                     f"  por {reg.get('usuario')})",
@@ -3896,7 +3898,7 @@ class Revisor:
             win.destroy()
             self.log(f"  {vid}: {len(nuevos)} de {len(casos)} caso(s) saltado(s) por "
                      f"{get_usuario()}."
-                     + (" Aprobado igual, falta corregirlos en la planilla final."
+                     + (" APROBADO MANUAL, falta corregirlos en la planilla final."
                         if _diagnostico_p4.aprobado_igual(reg) else ""))
             self._actualizar_verificaciones()
 

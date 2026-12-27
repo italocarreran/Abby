@@ -91,6 +91,32 @@ def emparejar(difs, tol, tol_rel, solo_completas=False):
     return pares, resto
 
 
+def cambios_de_suministrador(x):
+    """[(empresas en la 4, empresas en la otra, monto)] si el PAGA difiere solo
+    por retiros que pasaron de un suministrador a otro; None si es otro reparto.
+
+    Vale si cada empresa solo cambio de nombre, o si las que cambian son pocas
+    (hasta un cuarto) y se compensan entre ellas. Con otra prorrata cambian
+    casi todas y los montos iguales son casualidad."""
+    pares, resto = emparejar(x["difs"], x["tol"], x["rel"], solo_completas=True)
+    if not resto:
+        return pares
+    if len(x["difs"]) * 4 > x["empresas"]:
+        return None
+    pares, resto = emparejar(x["difs"], x["tol"], x["rel"])
+    if len(resto) > 4:
+        return None
+    if resto:
+        d = {e: abs(a) - abs(b) for e, (a, b) in resto.items()}
+        suben, bajan = [sorted(e for e in d if (d[e] > 0) == s) for s in (True, False)]
+        if not suben or not bajan or p4.se_pasa(
+                sum(d[e] for e in suben), -sum(d[e] for e in bajan),
+                x["tol"] * len(d), x["rel"]):
+            return None
+        pares.append((" + ".join(suben), " + ".join(bajan), sum(d[e] for e in suben)))
+    return pares
+
+
 def centrales_del_monto(montos, monto, tol=TOL_CENTRAL):
     """Las centrales que suman ``monto``: todas, o la unica combinacion de hasta
     tres. [] si no hay o si hay mas de una posible (no se adivina)."""
@@ -110,8 +136,10 @@ def _caso(que, tipo, nombre, a, b, monto, central=None):
     return {"clave": "|".join((que, tipo, nombre, clave(a), clave(b),
                                clave(central or ""), str(round(abs(monto))))),
             "texto": (f"{central}: " if central else "")
-            + f"{_pesos(monto)} de {tipo}, {a} en la 4 y {b} en la {_planilla(nombre)}"
-            + (" (PAGA)" if que == "PAGA" else "")}
+            + f"{_pesos(monto)} de {tipo}, "
+            + ("los paga " if que == "PAGA" else "")
+            + f"{a} en la 4 y {b} en "
+            + ", ".join(f"la {_planilla(n)}" for n in nombre.split(", "))}
 
 
 def _dueno(par, filas, montos):
@@ -156,6 +184,8 @@ def _comparaciones(comps, rutas, ruta):
             o = sum(abs(v) for v in suyo.montos.values())
             yield {"que": que, "tipo": b["tipo"], "nombre": c["nombre"], "clave": t,
                    "tipos": b.get("suma") or (b["tipo"],), "difs": difs,
+                   "empresas": len({k for p in (mio, suyo)
+                                    for k, v in p.montos.items() if v}),
                    "total": (a, o), "tol": tol, "rel": rel,
                    "otro_total": p4.se_pasa(a, o, tol, rel)}
 
@@ -201,9 +231,8 @@ def diagnosticar(comprobaciones, detalle, rutas):
     for x in paga:
         if x["otro_total"]:
             continue
-        pares, resto = emparejar(x["difs"], x["tol"], x["rel"], solo_completas=True)
-        # Con otra prorrata, dos montos iguales son casualidad.
-        if resto:
+        pares = cambios_de_suministrador(x)
+        if pares is None:
             reparto.append(x)
         else:
             for a, b, monto in pares:
@@ -271,10 +300,13 @@ def diagnosticar(comprobaciones, detalle, rutas):
             raros.append((x, resto))
     for (a, b), veces in sorted(renombres.items()):
         monto = sum(m for _, m in veces)
-        casos += [_caso("PAGA", x["tipo"], x["nombre"], a, b, m) for x, m in veces]
+        # Un solo caso por cambio, aunque se repita en varias planillas.
+        nombres = list(dict.fromkeys(x["nombre"] for x, _ in veces))
+        casos.append(_caso("PAGA", ", ".join(dict.fromkeys(x["tipo"] for x, _ in veces)),
+                           ", ".join(nombres), a, b, monto))
         lineas.append(f"- {_pesos(monto)} que PAGA {a} en la 4 y {b} en "
                       + _lista(f"la {_planilla(n)}"
-                               for n in sorted({x['nombre'] for x, _ in veces})) + ".")
+                               for n in nombres) + ".")
         total += monto
     if lineas:
         lineas.insert(0, f"Son {_pesos(total)} que están en las dos planillas, con distinta "
