@@ -103,6 +103,13 @@ class Cuadro1(unittest.TestCase):
         self.assertEqual([f[1] for f in quedan], ["B", "D"])
         self.assertEqual(n, 2)
 
+    def test_co_ernc_se_pega_con_espacio(self):
+        filas = [["CO_ERNC", "A", 1, 0, 1], ["CO ERNC", "B", 1, 0, 1],
+                 ["SC_SSCC", "A", 1, 0, 1], ["CO", "A", 1, 0, 1]]
+        self.assertEqual([f[0] for f in c1.nombres_de_la_1(filas)],
+                         ["CO ERNC", "CO ERNC", "SC_SSCC", "CO"])
+        self.assertEqual(c1.nombres_de_la_1(filas)[0][1:], ["A", 1, 0, 1])
+
     def test_guardar_anterior(self):
         celdas = {"C10:C28": [[float(f)] for f in range(10, 29)]}
 

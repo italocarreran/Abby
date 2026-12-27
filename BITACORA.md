@@ -88,7 +88,9 @@ mismo el total de RESUMEN contra la 9 (1.073 pesos en 27.730 millones).
 
 Lo que sí está malo, en su archivo: `RESUMEN!C12` da 0, igual que en 2601 (ver
 2026-11-23): busca «CO ERNC» y la tabla dice «CO_ERNC» ($191.021.378). También
-falta corregir ahí el dueño de Ventanas, y la planilla 8 que toma el Revisor se
+falta corregir ahí el dueño de Ventanas. Italo pidió que `Actualiza_Cuadro1.py`
+pegue ese tipo como «CO ERNC», con espacio, en la columna B: queda hecho
+(`nombres_de_la_1`), y B12 no se toca. Sin probar en su Excel. Además, la planilla 8 que toma el Revisor se
 llama `..._may26_Definitivo`. Avisado a Italo.
 
 ---

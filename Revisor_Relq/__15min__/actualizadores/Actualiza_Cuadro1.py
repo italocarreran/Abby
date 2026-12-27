@@ -15,6 +15,8 @@
 #      B  tipo de pago        C  Empresa      D  RECIBE      E  PAGA     F  SEN
 #      A y G son formula: se estiran o se cortan al largo de la tabla.
 #      Las filas con RECIBE y PAGA en 0 no se pegan (se ve mas limpio).
+#      El tipo CO_ERNC de la planilla 4 se pega como "CO ERNC" (Italo,
+#      2026-12-27): asi lo busca RESUMEN, que si no queda en 0 (C12).
 #      I:K  Empresa | Paga | Recibe, la SUMA por empresa (todos los tipos):
 #           tres formulas de matriz dinamica en I9, J9 y K9 que se derraman
 #           solas. I9 = UNICOS de C sin vacios y sin las empresas cuyo total da
@@ -210,6 +212,8 @@ def leer_traspaso(argv):
 # =============================================================================
 normalizar = _texto.suave
 clave_tipo = _texto.clave_mayusculas     # "CO ERNC" == "CO_ERNC"
+# Tipos que la planilla 1 escribe distinto que la 4.
+TIPOS_P1 = {clave_tipo(t): t for t in ("CO ERNC",)}
 
 
 def col_num(letra):
@@ -342,6 +346,12 @@ def combinar(existentes, tipos_p4, tipos_p8, nuevas_p4, nuevas_p8,
     return bloque4 + bloque8, len(bloque4), len(bloque8)
 
 
+def nombres_de_la_1(filas):
+    """Las filas con el tipo escrito como lo busca la planilla 1 (TIPOS_P1),
+    vengan de los origenes o conservadas de antes."""
+    return [[TIPOS_P1.get(clave_tipo(f[0]), f[0]), *f[1:]] for f in filas]
+
+
 def _num(v):
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else 0.0
 
@@ -414,6 +424,7 @@ def actualizar_en_libro(sh, rutas, hacer_p4, hacer_p8, log, progreso=lambda *a: 
 
     filas, n4, n8 = combinar(existentes, tipos_p4, tipos_p8, nuevas_p4 or [],
                              nuevas_p8 or [], hacer_p4, hacer_p8, log)
+    filas = nombres_de_la_1(filas)
     f4, c4 = sin_ceros(filas[:n4])
     f8, c8 = sin_ceros(filas[n4:])
     filas, n4, n8, n_cero = f4 + f8, len(f4), len(f8), c4 + c8

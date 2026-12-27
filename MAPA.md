@@ -606,7 +606,8 @@ y el paquete `revisor/`, salvo lo indicado).
   elige, de la **planilla 8** (`8_REMUNERACIÓN_CONTROL_CONTINGENCIAS`, hoja
   `RESUMEN` desde la fila 9: C tipo, D empresa, E recibe, F paga, G neto).
 - **Destino** desde la fila 9: `B` tipo, `C:F` empresa / recibe / paga / SEN,
-  **sin las filas con RECIBE y PAGA en 0**; `A` y `G` fórmula, estiradas o
+  **sin las filas con RECIBE y PAGA en 0** y con CO_ERNC escrito `CO ERNC`
+  (`nombres_de_la_1`, 2026-12-27: así lo busca `RESUMEN!C12`); `A` y `G` fórmula, estiradas o
   cortadas; **`I:K`** empresa / paga / recibe (suma de todos los tipos) con
   tres fórmulas de matriz dinámica en `I9`, `J9`, `K9` (`UNIQUE`/`FILTER`/
   `SUMIF` sobre `I9#`, escritas con `Formula2`), sin vacíos ni empresas con
