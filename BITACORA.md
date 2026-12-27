@@ -79,6 +79,24 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-27 — Claude — 15 min: el log pinta solo lo que falla y termina con un resumen con enlaces
+
+Italo: con una falla se pintaban de rojo muchas líneas que cuadraban (por
+ejemplo la 4 contra la 1 con diferencia 0,00) y costaba encontrar el error.
+Causa: una comprobación nueva heredaba el rojo de la anterior hasta saberse su
+resultado, y todo el detalle de una que fallaba iba en rojo.
+
+- `revisor/registro.py` (nuevo, sin tkinter; sale del archivo de la ventana):
+  colores, `Ancla`/`Enlace` y `resumen_final`. VENCIDA pasa de rojo a ámbar.
+- Al terminar de verificar, el log muestra «QUÉ FALLÓ»: una línea por
+  comprobación, con su diferencia, que al hacer clic salta a esa parte y la
+  destaca. Lo mismo arriba en la ventana «detalle».
+
+Probado en la ventana real en Linux, con resultados simulados. Sin probar en
+Windows. El Revisor horario sigue como estaba.
+
+---
+
 ## 2026-12-27 — Claude — V15: el redondeo de la 9 no descuadra los totales
 
 Primera V15 de junio en el PC de Italo. El total por tipo (9 contra 1) fallaba en

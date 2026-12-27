@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4064 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3996 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 647 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -59,6 +59,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
 - [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 674 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
+- [`Revisor_Relq/__15min__/revisor/registro.py`](#revisor_relq__15min__revisorregistropy) — 222 líneas — La bitacora de la ventana (modo 15 minutos): colores, resumen de lo que fallo
 - [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1561 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/__Horario__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__horario__reemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Access_P9.py`](#revisor_relq__horario__actualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
@@ -1962,11 +1963,6 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
 | `CACHE` | `CacheValores()` |  |
 | `ESTADO` | `Estado()` |  |
-| `C_LOG_MALO` | `'#c00000'` | Coloreado del log y del detalle Los mensajes ya vienen rotulados: ">>" es fallo, "OK" es bien, "?" es sin datos y ".." es "trabajando". |
-| `C_LOG_DUDA` | `'#b45309'` |  |
-| `C_LOG_BIEN` | `'#1d6b1d'` |  |
-| `_PALABRAS_MALO` | `tupla de 13 elementos: 'FALTA ', 'FALTA EL ARCHIVO', 'NO CUADRA', …` | Palabras que pintan la linea sin importar el bloque en que caiga. |
-| `_PALABRAS_DUDA` | `tupla de 11 elementos: 'OJO', 'AMARILLO', 'ADVERTENCIA', …` | Ojo: aca NO van "omitidas" ni "descartadas". |
 | `HOJA_CPRT` | `'CPRT'` | Exportar el CPRT a csv El cuadro cero trae en su hoja "CPRT" el cuadro de pago ya armado. |
 | `CPRT_FILAS_META` | `5` |  |
 | `CPRT_FILA_ENCABEZADO` | `6` |  |
@@ -2074,22 +2070,6 @@ columna o el filtro, la huella cambia y el cache no aplica.
 
 Lee el estado de cualquier balance ('2601_Definitivo', o '2601' sin
 proceso) sin tocar el estado en uso.
-
-#### `def configurar_tags_log(widget)`
-
-Deja el widget listo para recibir lineas con color.
-
-#### `def clasificar_linea(linea, bloque=None)`
-
-(tag, bloque_nuevo) para una linea del log.
-
-bloque recuerda si venimos de un ">>" o de un "OK", para que las lineas
-indentadas que siguen hereden el color. Devolver el bloque permite pintar
-de a una linea (log en vivo) o una lista entera (ventana de detalle).
-
-#### `def insertar_con_color(widget, lineas, bloque=None)`
-
-Inserta lineas ya coloreadas. Devuelve el bloque en que quedo.
 
 #### `def exportar_cprt(ruta_xlsm, ruta_csv, log)`
 
@@ -3992,6 +3972,85 @@ suministradores hasta la primera vacia (mas a la derecha hay montos).
 
 Corre una comprobacion ``planilla4`` y devuelve su resultado (sin
 ``tipo`` ni ``desc``, que los pone el motor).
+
+
+---
+
+## `Revisor_Relq/__15min__/revisor/registro.py`
+
+> La bitacora de la ventana (modo 15 minutos): colores, resumen de lo que fallo
+> y enlaces a la parte del log donde fallo.
+>
+> No importa tkinter: recibe el ``Text`` y le habla. Un renglon es un ``str``, un
+> ``Ancla`` (un lugar al que se puede saltar, no se ve) o un ``Enlace`` (un texto
+> en el que se hace clic).
+>
+> Que se pinta de rojo (Italo, 2026-12-27: pintaba tambien lo que cuadraba):
+>   * lo que empieza con ">>" y el detalle de una comprobacion que fallo;
+>   * NO la fila que cuadra dentro de una comprobacion que fallo, ni lo que se
+>     escribe despues de un ".." (todavia no se sabe si falla).
+
+**Importa:** `re`, `revisor`, `typing`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `C_LOG_MALO` | `'#c00000'` |  |
+| `C_LOG_DUDA` | `'#b45309'` |  |
+| `C_LOG_BIEN` | `'#1d6b1d'` |  |
+| `C_LOG_AQUI` | `'#fff2a8'` |  |
+| `_PALABRAS_MALO` | `tupla de 12 elementos: 'FALTA ', 'FALTA EL ARCHIVO', 'NO CUADRA', …` | Palabras que pintan la linea sin importar el bloque en que caiga. |
+| `_PALABRAS_DUDA` | `tupla de 13 elementos: 'OJO', 'AMARILLO', 'ADVERTENCIA', …` | Ojo: aca NO van "omitidas" ni "descartadas". |
+| `_RE_CUADRA` | `re.compile('dif +-?0,00(?!\\d)\|cuadran dentro\|convención de la planilla\|^(izq\|der\|total i…` | Detalle que no es el problema aunque cuelgue de una comprobacion que fallo. |
+| `SANGRIA_TITULO` | `4` | El titulo de una comprobacion va con a lo mas esta sangria; mas adentro, un ">>" o un "OK" es una fila de su detalle. |
+| `_RE_VEREDICTO` | `'^ {0,%d}(>>\|\\?\|OK)' % SANGRIA_TITULO` |  |
+
+### Clases
+
+#### `class Ancla(NamedTuple)`
+
+
+#### `class Enlace(NamedTuple)`
+
+
+### Funciones
+
+#### `def configurar_tags_log(widget)`
+
+Deja el widget listo para recibir lineas con color.
+
+#### `def clasificar_linea(linea, bloque=None)`
+
+(tag, bloque_nuevo) para una linea del log.
+
+bloque recuerda como termino la comprobacion en curso ("malo", "duda",
+"bien" o None), para que su detalle herede el color. Devolverlo permite
+pintar de a una linea (log en vivo) o una lista entera (el detalle).
+
+#### `def poner(widget, item, bloque=None)`
+
+Agrega un renglon al final. Devuelve el bloque en que quedo.
+
+#### `def ir_a(widget, ancla)`
+
+Muestra la comprobacion de esa ancla y destaca su titulo. Si el ancla ya
+no esta (se limpio el log), no hace nada.
+
+#### `def que_fallo(r)`
+
+En pocas palabras, el resultado de una comprobacion que no paso.
+
+#### `def fallas(comprobaciones, ancla)`
+
+[Enlace] de las comprobaciones que no pasaron, con lo que dio cada una.
+``ancla(i)`` da el nombre del lugar de la comprobacion i.
+
+#### `def resumen_final(corridas)`
+
+Lo que va al final del log despues de verificar.
+
+corridas: [(vid, registro o None si se cayo, aprobado_manual, ancla(i))].
 
 
 ---

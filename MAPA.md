@@ -693,6 +693,11 @@ y el paquete `revisor/`, salvo lo indicado).
   + C17:C25` = `P9_TOTAL_P1` (la 9 sin SCMT ni OTRO). `excel_col` acepta
   `excluir_filtro`: suma todo menos esos valores, para que un tipo nuevo de la
   9 entre igual. La horaria sigue con `C12 + C14 + C15 + C17:C25`.
+- **Bitácora de la ventana (2026-12-27, `revisor/registro.py`):** qué se pinta
+  (`clasificar_linea`: el título de una comprobación va con ≤ 4 espacios; más
+  adentro, `>>` y `OK` son filas de su detalle y las que cuadran van sin color),
+  el resumen «QUÉ FALLÓ» del final y los enlaces a cada comprobación. Pruebas:
+  `revisor/test_registro.py`.
 - **V14 (2026-12-26, `revisor/planilla4.py`, tipo `planilla4`):** la planilla 4
   contra sus orígenes, por empresa y tipo de pago. La 4 de 15 min no tiene
   VERIFICADORES: trae `PAGO_EMPRESAS_<tipo>` (B1 tipo; A empresa, B RECIBE,

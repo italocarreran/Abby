@@ -956,7 +956,7 @@ def comprobar(self, c, valores, L):
         ok = bool(comunes) and n_ok == len(comunes)
         L(f"  {'OK ' if ok else '>> '}{c['desc']}   (en valor absoluto)")
         for nom, vd, vr, d, bien in filas:
-            L(f"        {'  ' if bien else '>>'} {nom:<10} "
+            L(f"        {'OK' if bien else '>>'} {nom:<10} "
               f"{det['nombre']} {fmt_monto(vd):>18}  vs  "
               f"{res['nombre']} {fmt_monto(vr):>18}   dif {fmt_monto(d)}")
         if not comunes:
