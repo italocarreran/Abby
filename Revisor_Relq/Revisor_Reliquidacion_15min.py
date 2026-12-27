@@ -3790,6 +3790,10 @@ class Revisor:
                 detalle.append({"tipo": c["tipo"], "desc": c.get("desc"),
                                 "estado": "DESACTIVADA"})
                 continue
+            if c.get("modo") == "cuadro1":
+                # Los duenos saltados en V14 se corrigen en el cuadro de pago
+                # (Italo, 2026-12-26): esa diferencia con la 4 es la esperada.
+                c = dict(c, saltados=_diagnostico_p4.cambios_saltados(ESTADO.get("V14")))
             r = self._comprobar(c, valores, L)
             detalle.append(r)
             if r["estado"] not in ("OK", "DESACTIVADA"):

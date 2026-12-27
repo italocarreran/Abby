@@ -705,6 +705,8 @@ y el paquete `revisor/`, salvo lo indicado).
   que no cambiaron, monto incluido. La fila queda en amarillo, «APROBADO MANUAL».
   En PAGA es caso un suministrador que cambia por otro (`cambios_de_suministrador`:
   cambio de nombre, o hasta un cuarto de las empresas y se compensan entre ellas).
+  V15 (`cuadro1`) descuenta lo saltado que ya se corrigió en la planilla 1 y avisa
+  con OJO lo que falta (`descontar_saltados`); el aviso no bloquea.
 - **«Traer maestro»**: si la copia no existe copia sin preguntar ni avisar; si
   pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
   reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).

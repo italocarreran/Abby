@@ -357,6 +357,50 @@ class DiagnosticoTests(Base):
         self.assertEqual(diag.heredar_saltados(casos, antes), {"a|100": {"usuario": "x"}})
         self.assertEqual(diag.heredar_saltados(casos, None), {})
 
+    def cuadro_de_pago(self, mover, saltar=True):
+        """V15 con U1 (500 de CRA) saltada de EMP_A a EMP_N en V14 y ``mover``
+        pesos ya corregidos en la planilla 1."""
+        self.resumen(cra={"EMP_A": (300.0, 300.0), "EMP_B": (0.0, 500.0),
+                          "EMP_N": (500.0, 0.0)},
+                     varios="x,,C1,300,CRA,1\nx,,U1,500,CRA,1\n",
+                     centrales=[("U1", "EMP_A")])
+        reg = self.registro(saltados={c["clave"]: {} for c in self.diag.casos}
+                            if saltar else {})
+        pagos = dict(PAGOS, CRA={"EMP_A": (800.0 - mover, 300.0), "EMP_B": (0.0, 500.0),
+                                 "EMP_N": (mover, 0.0)})
+        c, f = {}, 9
+        for tipo, emps in pagos.items():
+            for e, (r, p) in emps.items():
+                c.update({(f, 2): tipo, (f, 3): e, (f, 4): r, (f, 5): -p})
+                f += 1
+        self.rutas["p1"] = self.ruta(f"1_{mover}.xlsx")
+        guardar(self.rutas["p1"], {"01.SSCC_Recurso_Técnico": c})
+        self.log.clear()
+        return p4.comprobar({"modo": "cuadro1", "desc": "1", "archivo": "p4",
+                             "archivo_b": "p1", "nombre": "P1", "tolerancia": 150.0,
+                             "tolerancia_rel": 1e-7,
+                             "saltados": diag.cambios_saltados(reg)},
+                            self.rutas, self.log.append)["estado"]
+
+    def test_v15_acepta_lo_saltado_ya_corregido(self):
+        self.assertEqual(self.cuadro_de_pago(500.0), "OK", self.log)
+        self.assertIn("ya corregido en la planilla 1: U1", "\n".join(self.log))
+
+    def test_v15_avisa_lo_saltado_sin_corregir(self):
+        self.assertEqual(self.cuadro_de_pago(0.0), "OK", self.log)
+        self.assertIn("OJO, saltado en V14 y falta corregirlo", "\n".join(self.log))
+
+    def test_si_cambian_las_partes_es_otro_caso(self):
+        a, b = (diag._caso("PAGA", "CRA, REA", "P5, P6", "A", "B", 3000.0, partes=p)["clave"]
+                for p in ((1000.0, 2000.0), (2000.0, 1000.0)))
+        self.assertNotEqual(a, b)
+        s = diag.cambios_saltados({"casos": [{"clave": a, "texto": "x"}], "saltados": {a: {}}})
+        self.assertEqual((s[0]["monto"], s[0]["tipos"]), (3000.0, {"CRA", "REA"}))
+
+    def test_v15_no_acepta_lo_que_no_se_salto(self):
+        self.assertEqual(self.cuadro_de_pago(500.0, saltar=False), "NO CUADRA")
+        self.assertEqual(self.cuadro_de_pago(780.0), "NO CUADRA")
+
     def cambio(self, **k):
         x = {"tol": 150.0, "rel": 1e-7, "empresas": 90}
         return diag.cambios_de_suministrador(dict(x, **k))

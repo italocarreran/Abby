@@ -131,10 +131,12 @@ def centrales_del_monto(montos, monto, tol=TOL_CENTRAL):
     return list(hay[0]) if len(hay) == 1 else []
 
 
-def _caso(que, tipo, nombre, a, b, monto, central=None):
-    """La clave lleva el monto: si cambia, es otro caso y se vuelve a preguntar."""
+def _caso(que, tipo, nombre, a, b, monto, central=None, partes=()):
+    """La clave lleva el monto: si cambia, es otro caso y se vuelve a preguntar.
+    partes: los montos que se juntaron en este caso, por la misma razon."""
     return {"clave": "|".join((que, tipo, nombre, clave(a), clave(b),
-                               clave(central or ""), str(round(abs(monto))))),
+                               clave(central or ""), str(round(abs(monto))),
+                               *(str(round(abs(m))) for m in partes))),
             "texto": (f"{central}: " if central else "")
             + f"{_pesos(monto)} de {tipo}, "
             + ("los paga " if que == "PAGA" else "")
@@ -303,7 +305,8 @@ def diagnosticar(comprobaciones, detalle, rutas):
         # Un solo caso por cambio, aunque se repita en varias planillas.
         nombres = list(dict.fromkeys(x["nombre"] for x, _ in veces))
         casos.append(_caso("PAGA", ", ".join(dict.fromkeys(x["tipo"] for x, _ in veces)),
-                           ", ".join(nombres), a, b, monto))
+                           ", ".join(nombres), a, b, monto,
+                           partes=[m for _, m in veces] if len(veces) > 1 else ()))
         lineas.append(f"- {_pesos(monto)} que PAGA {a} en la 4 y {b} en "
                       + _lista(f"la {_planilla(n)}"
                                for n in nombres) + ".")
@@ -366,6 +369,26 @@ def heredar_saltados(casos, reg_anterior):
     """Los que ya se habian saltado y siguen iguales: {clave: {usuario, fecha}}."""
     antes = (reg_anterior or {}).get("saltados") or {}
     return {c["clave"]: antes[c["clave"]] for c in casos if c["clave"] in antes}
+
+
+def cambios_saltados(reg):
+    """Lo que la persona se salto, para que V15 lo descuente al comparar la 4
+    con la 1: [{"que", "tipos", "a", "b", "monto", "textos"}], uno por par de
+    empresas. a y b son claves; sale todo de la clave del caso."""
+    juntos = {}
+    for c in (reg or {}).get("casos") or []:
+        if c["clave"] not in ((reg or {}).get("saltados") or {}):
+            continue
+        que, tipo, _planillas, a, b, _central, monto = (
+            c["clave"].split("|")[:7])
+        tipos = {p4.clave_tipo(x) for t in tipo.split(", ")
+                 for x in (p4.SUBASTAS if t == "Subastas" else (t,))}
+        s = juntos.setdefault((que, a, b), {"que": que, "a": a, "b": b, "tipos": set(),
+                                            "monto": 0.0, "textos": []})
+        s["tipos"] |= tipos
+        s["monto"] += float(monto)
+        s["textos"].append(c["texto"])
+    return list(juntos.values())
 
 
 def aprobado_igual(reg):
