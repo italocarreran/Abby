@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4061 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4064 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 636 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -59,7 +59,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
 - [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 674 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
-- [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1553 líneas — Motor de las comprobaciones V4…V17 del Revisor.
+- [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1561 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/__Horario__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__horario__reemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Access_P9.py`](#revisor_relq__horario__actualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__horario__actualizadoresactualiza_cuadro0py) — 1002 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)

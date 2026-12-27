@@ -679,7 +679,8 @@ y el paquete `revisor/`, salvo lo indicado).
 - **V15, total por tipo de pago (2026-11-23, `pago_por_concepto`):** la
   planilla 9 (csv, H tipo, J pago) sumada por tipo contra
   `01.SSCC_Recurso_Técnico` del 1_CUADROS (B concepto, E PAGA) sumada por
-  concepto, en magnitud y con `TOLERANCIA`. Es la pareja de
+  concepto, en magnitud y con la tolerancia de V14 (`TOL_PAGO_EMPRESA` o
+  `TOL_PAGO_REL` del monto, 2026-12-27; también el total de RESUMEN). Es la pareja de
   `pago_por_empresa`: las dos planillas prorratean distinto, así que por
   empresa pueden diferir y el total de cada tipo igual tiene que coincidir.
   Nombres con `clave_concepto` (`CO ERNC` = `CO_ERNC`); `equivalencias`:
