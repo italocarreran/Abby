@@ -79,6 +79,14 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-27 — Claude — 15 min: «Actualizar RESUMEN» es una sola casilla
+
+Italo prefirió una casilla como las de arriba en vez de las dos opciones. Parte
+sin marcar: marcada, C pasa a E antes de actualizar; sin marcar, E y F no se
+tocan. El aviso final si algo queda en 0 sigue igual.
+
+---
+
 ## 2026-12-27 — Claude — 15 min: el actualizador de la planilla 1 pregunta por el RESUMEN
 
 Italo: al actualizar la planilla 1 la resta del RESUMEN queda en cero. Pasa al

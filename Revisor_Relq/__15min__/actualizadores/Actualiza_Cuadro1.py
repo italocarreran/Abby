@@ -29,8 +29,8 @@
 #  como valor en E10:E28 y F10:F28 queda con =E-C. Asi E es lo que habia antes
 #  de actualizar y F, cuanto cambio (anterior menos nuevo).
 #  Se hace una sola vez por proceso: la segunda copiaria lo recien actualizado y
-#  F daria 0. Por eso la ventana obliga a elegir si se copia o no se toca, y no
-#  trae ninguna marcada. Al final se avisa si F da 0 en todas las filas o si un
+#  F daria 0. Por eso es una casilla aparte, «Actualizar RESUMEN», que parte sin
+#  marcar; sin ella E y F no se tocan. Al final se avisa si F da 0 en todas las filas o si un
 #  tipo de pago que antes tenia monto quedo en 0.
 #
 #  PLANILLA 4 Y PLANILLA 8, POR SEPARADO
@@ -586,7 +586,7 @@ def main():
 
     v = VentanaChica("Planilla 1 — 01.SSCC_Recurso_Técnico",
                      "Trae los pagos por empresa. La planilla que no se marca se "
-                     "conserva como está.", traspaso, alto=430)
+                     "conserva como está.", traspaso, alto=380)
     var_carpeta = tk.StringVar(
         value=(traspaso or {}).get("carpeta_reliq") or cfg.get("carpeta_reliq", ""))
     vars_r = {k: tk.StringVar(value="[pendiente]") for k in ("cuadro_1", "p4", "p8")}
@@ -594,20 +594,14 @@ def main():
     # por lo general no se actualiza.
     sel_p4 = tk.BooleanVar(value=not modo["traspaso"])
     sel_p8 = tk.BooleanVar(value=False)
+    sel_resumen = tk.BooleanVar(value=False)
 
     fr = v.seccion("Qué actualizar")
     v.casilla(fr, "Planilla 4", sel_p4, "hojas PAGO_EMPRESAS_*")
     v.archivo(fr, "", vars_r["p4"], sangria=24)
     v.casilla(fr, "Planilla 8", sel_p8, "RESUMEN (control de contingencias)")
     v.archivo(fr, "", vars_r["p8"], sangria=24)
-    # Sin marcar a proposito: copiar de mas borra lo anterior y no copiar lo
-    # pierde. "-" y no "", que en tkinter se ve como si estuvieran las dos.
-    sel_resumen = tk.StringVar(value="-")
-    fs = v.seccion("RESUMEN: versión anterior (columna E)")
-    v.opcion(fs, "Copiar lo de ahora a E", sel_resumen, "copiar",
-             "ahora está la preliminar; pasa a E y queda fija")
-    v.opcion(fs, "No tocar E ni F", sel_resumen, "dejar",
-             "la preliminar ya está en E; solo cambia la definitiva")
+    v.casilla(fr, "Actualizar RESUMEN", sel_resumen, "copia C en E")
     fd = v.seccion("Destino")
     v.archivo(fd, "Planilla 1", vars_r["cuadro_1"])
 
@@ -634,13 +628,9 @@ def main():
             refrescar()
 
     def lanzar():
-        h4, h8 = sel_p4.get(), sel_p8.get()
+        h4, h8, copiar = sel_p4.get(), sel_p8.get(), sel_resumen.get()
         if not (h4 or h8):
             messagebox.showwarning("Sin selección", "Marca la planilla 4, la 8 o las dos.")
-            return
-        if sel_resumen.get() not in ("copiar", "dejar"):
-            messagebox.showwarning("Falta elegir", "En RESUMEN, elige si copias lo de "
-                                                   "ahora a la columna E o no la tocas.")
             return
         rutas = {k: x.get() for k, x in vars_r.items()
                  if not x.get().startswith("[") and Path(x.get()).is_file()}
@@ -665,6 +655,7 @@ def main():
         except OSError:
             pass
         v.limpiar_log()
+        v.log(f"RESUMEN: {'ACTUALIZAR (C pasa a E)' if copiar else 'E y F no se tocan'}")
         v.log(f"Planilla 4: {'ACTUALIZAR' if h4 else 'se conserva'}   |   "
               f"Planilla 8: {'ACTUALIZAR' if h8 else 'se conserva'}")
 
@@ -681,8 +672,6 @@ def main():
                 v.var_estado.set("Terminó con errores — revisa el log")
                 messagebox.showerror("Error", f"Falló.\n\n{msg}")
 
-        # Se lee antes: tkinter no se toca desde el hilo que trabaja.
-        copiar = sel_resumen.get() == "copiar"
         v.correr(lambda: ejecutar(rutas, h4, h8, copiar, v.log, v.progreso), fin, boton=btn)
 
     btn = v.boton("ACTUALIZAR", lanzar, principal=True)
