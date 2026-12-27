@@ -601,8 +601,7 @@ def main():
     v.archivo(fr, "", vars_r["p4"], sangria=24)
     v.casilla(fr, "Planilla 8", sel_p8, "RESUMEN (control de contingencias)")
     v.archivo(fr, "", vars_r["p8"], sangria=24)
-    v.casilla(fr, "Actualizar RESUMEN", sel_resumen,
-              "pasa C a E (la preliminar). Solo la primera vez")
+    v.casilla(fr, "Actualizar RESUMEN", sel_resumen, "copia C en E")
     fd = v.seccion("Destino")
     v.archivo(fd, "Planilla 1", vars_r["cuadro_1"])
 
