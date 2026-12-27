@@ -1287,99 +1287,6 @@ except ImportError as e:
 
 
 # =============================================================================
-#  Coloreado del log y del detalle
-# =============================================================================
-# Los mensajes ya vienen rotulados: ">>" es fallo, "OK" es bien, "?" es sin
-# datos y ".." es "trabajando". Pero las lineas de detalle van indentadas y sin
-# rotulo, asi que el color se HEREDA del bloque al que pertenecen: todo lo que
-# cuelga de un ">>" se pinta igual que el ">>".
-C_LOG_MALO = "#c00000"      # rojo: algo no cuadra
-C_LOG_DUDA = "#b45309"      # ambar: aviso, o no se pudo comprobar
-C_LOG_BIEN = "#1d6b1d"      # verde: cuadra
-
-# Palabras que pintan la linea sin importar el bloque en que caiga.
-_PALABRAS_MALO = (
-    "FALTA ", "FALTA EL ARCHIVO", "NO CUADRA", "NO SE LANZÓ", "NO SE LANZO",
-    "ERROR", "REPETIDA", "VENCIDA", "SOBRAN", "FALTAN", "descuadrada",
-    "no encontrada:", "sin ninguna fórmula",
-)
-# Ojo: aca NO van "omitidas" ni "descartadas". Aparecen en toda corrida sana
-# (siempre hay una fila vacia al final de una tabla), y pintar de ambar algo que
-# sale siempre le ensena al usuario a ignorar el ambar.
-_PALABRAS_DUDA = (
-    "OJO", "AMARILLO", "ADVERTENCIA", "SIN DATOS", "desactualizado",
-    "no se pudo", "No se pudo", "ya no está vigente",
-    "Problemas al leer", "sin verificar", "APROBADO MANUAL",
-)
-
-
-def configurar_tags_log(widget):
-    """Deja el widget listo para recibir lineas con color."""
-    widget.tag_config("malo", foreground=C_LOG_MALO)
-    widget.tag_config("duda", foreground=C_LOG_DUDA)
-    widget.tag_config("bien", foreground=C_LOG_BIEN)
-
-
-def clasificar_linea(linea, bloque=None):
-    """(tag, bloque_nuevo) para una linea del log.
-
-    bloque recuerda si venimos de un ">>" o de un "OK", para que las lineas
-    indentadas que siguen hereden el color. Devolver el bloque permite pintar
-    de a una linea (log en vivo) o una lista entera (ventana de detalle).
-    """
-    txt = str(linea)
-    pelado = txt.strip()
-    if not pelado:
-        return None, bloque
-
-    # Separadores y encabezados cierran el bloque anterior.
-    if set(pelado) <= set("=-_") and len(pelado) > 3:
-        return None, None
-
-    if pelado.startswith(">>"):
-        return "malo", "malo"
-    if pelado.startswith("OK"):
-        return "bien", "bien"
-    if pelado.startswith("?"):
-        return "duda", "duda"
-    if pelado.startswith(".."):
-        # "trabajando en esto": todavia no se sabe, no cambia el bloque.
-        return None, bloque
-
-    indentada = txt[:1].isspace()
-
-    # "Resumen: 3 archivo(s) faltante(s)" tiene que decidir por si misma y no
-    # heredar el color del bloque anterior, que puede ser cualquiera.
-    m_res = re.search(r"Resumen:\s*(\d+)\s*archivo", txt)
-    if m_res:
-        return ("malo" if int(m_res.group(1)) else None), None
-
-    # Una palabra fuerte manda por sobre la herencia.
-    for p in _PALABRAS_MALO:
-        if p in txt:
-            return "malo", (bloque if indentada else "malo")
-    for p in _PALABRAS_DUDA:
-        if p in txt:
-            return "duda", (bloque if indentada else "duda")
-
-    if indentada and bloque in ("malo", "duda"):
-        # Detalle de un bloque que fallo: se pinta igual que el bloque.
-        return bloque, bloque
-    if indentada:
-        # Detalle de un bloque bueno: sin color, para que el rojo resalte.
-        return None, bloque
-    return None, None
-
-
-def insertar_con_color(widget, lineas, bloque=None):
-    """Inserta lineas ya coloreadas. Devuelve el bloque en que quedo."""
-    for l in lineas:
-        tag, bloque = clasificar_linea(l, bloque)
-        widget.insert("end", str(l) + "\n", (tag,) if tag else ())
-    return bloque
-
-
-# =============================================================================
 #  Exportar el CPRT a csv
 # =============================================================================
 # El cuadro cero trae en su hoja "CPRT" el cuadro de pago ya armado. Hay que
@@ -1909,6 +1816,7 @@ try:
     from revisor import embalses as _embalses
     from revisor import planilla4 as _planilla4
     from revisor import diagnostico_planilla4 as _diagnostico_p4
+    from revisor import registro as _registro
 except ImportError as e:
     _morir_import(
         "No se pudieron cargar los motores internos del Revisor.\n\n"
@@ -2029,7 +1937,7 @@ class Revisor:
         marco_log = tk.LabelFrame(root, text="Bitácora")
         marco_log.pack(side="bottom", fill="x", padx=12, pady=(0, 4))
         self.txt_log = tk.Text(marco_log, height=9, font=("Consolas", 9), wrap="none")
-        configurar_tags_log(self.txt_log)
+        _registro.configurar_tags_log(self.txt_log)
         self._bloque_log = None
         sb_log = tk.Scrollbar(marco_log, command=self.txt_log.yview)
         self.txt_log.configure(yscrollcommand=sb_log.set)
@@ -2219,8 +2127,7 @@ class Revisor:
     def log(self, msg=""):
         # El bloque se guarda entre llamadas porque el log llega de a una linea:
         # asi las lineas indentadas heredan el color del ">>" que las encabeza.
-        tag, self._bloque_log = clasificar_linea(msg, getattr(self, "_bloque_log", None))
-        self.txt_log.insert("end", str(msg) + "\n", (tag,) if tag else ())
+        self._bloque_log = _registro.poner(self.txt_log, msg, self._bloque_log)
         self.txt_log.see("end")
         self.root.update_idletasks()
 
@@ -3290,14 +3197,16 @@ class Revisor:
         top.title(titulo)
         top.geometry(ancho)
         t = tk.Text(top, font=("Consolas", 9), wrap="none")
-        configurar_tags_log(t)
+        _registro.configurar_tags_log(t)
         sy = tk.Scrollbar(top, command=t.yview)
         sx = tk.Scrollbar(top, orient="horizontal", command=t.xview)
         t.configure(yscrollcommand=sy.set, xscrollcommand=sx.set)
         sx.pack(side="bottom", fill="x")
         sy.pack(side="right", fill="y")
         t.pack(fill="both", expand=True)
-        insertar_con_color(t, lineas)
+        bloque = None
+        for linea in lineas:
+            bloque = _registro.poner(t, linea, bloque)
         t.config(state="disabled")
         return top
 
@@ -3352,9 +3261,13 @@ class Revisor:
                     for c in reg.get("casos") or [] if c["clave"] in saltados] + [""]
 
         comps = reg.get("comprobaciones") or []
+        enlaces = _registro.fallas(comps, "comp{}".format)
+        if enlaces:
+            out += ["Qué falló (haz clic en una línea para ir a esa parte):", *enlaces, ""]
         if comps:
             out += ["Comprobaciones:", "-" * 92]
-            for c in comps:
+            for i, c in enumerate(comps):
+                out.append(_registro.Ancla(f"comp{i}"))
                 simbolo = {"OK": "OK  ", "NO CUADRA": ">>> ", "SIN DATOS": " ?  ",
                            "DESACTIVADA": "--  "}.get(c.get("estado"), "    ")
                 out.append(f"{simbolo}{c.get('desc')}"
@@ -3379,7 +3292,8 @@ class Revisor:
                         marca = "  <-- no es 0" if k in (c.get("fuera") or []) else ""
                         etq = VALORES.get(partir_signo(k)[0], {}).get(
                             "etiqueta", partir_signo(k)[0])
-                        out.append(f"        {etq:<52}{fmt_monto(val):>20}{marca}")
+                        out.append(("        " if marca else "     OK ")
+                                   + f"{etq:<52}{fmt_monto(val):>20}{marca}")
                 elif c["tipo"] == "tabla":
                     out.append(f"        {c.get('filas_a')} fila(s) en un lado, "
                                f"{c.get('filas_b')} en el otro")
@@ -3723,6 +3637,7 @@ class Revisor:
         threading.Thread(target=self._worker, args=(vids,), daemon=True).start()
 
     def _worker(self, vids):
+        resumen = None
         usar_cache = not self.var_releer.get()
         if not usar_cache:
             CACHE_COLUMNAS.clear()
@@ -3735,22 +3650,35 @@ class Revisor:
                 pythoncom.CoInitialize()
             except Exception:
                 pass
+            corridas, corrida = [], f"m{time.time_ns()}"
             for i, vid in enumerate(vids, start=1):
+                # Los lugares del log a los que salta el resumen del final.
+                ancla = f"{corrida}_{vid}_{{}}".format
+                self.cola.put(("log", _registro.Ancla(ancla("inicio"))))
+                reg = None
                 try:
-                    self._correr_verificacion(vid, usar_cache)
+                    reg = self._correr_verificacion(vid, usar_cache, ancla)
                 except Exception as e:
                     self.cola.put(("log", f"  ERROR en {vid}: {e}"))
                     self.cola.put(("log", traceback.format_exc()))
+                corridas.append((vid, reg, bool(reg) and _diagnostico_p4.aprobado_igual(reg),
+                                 ancla))
                 self.cola.put(("prog", i))
+            self.cola.put(("log", _registro.Ancla(f"{corrida}_resumen")))
+            for linea in _registro.resumen_final(corridas):
+                self.cola.put(("log", linea))
+            resumen = f"{corrida}_resumen"
         finally:
             try:
                 import pythoncom
                 pythoncom.CoUninitialize()
             except Exception:
                 pass
-            self.cola.put(("fin", None))
+            self.cola.put(("fin", resumen))
 
-    def _correr_verificacion(self, vid, usar_cache=True):
+    def _correr_verificacion(self, vid, usar_cache, ancla):
+        """Corre un verificador y devuelve su registro. ancla(i): el nombre del
+        lugar del log donde empieza la comprobacion i."""
         v = VERIFICADORES[vid]
         lineas = []
 
@@ -3805,6 +3733,7 @@ class Revisor:
                 # Los duenos saltados en V14 se corrigen en el cuadro de pago
                 # (Italo, 2026-12-26): esa diferencia con la 4 es la esperada.
                 c = dict(c, saltados=_diagnostico_p4.cambios_saltados(ESTADO.get("V14")))
+            self.cola.put(("log", _registro.Ancla(ancla(len(detalle)))))
             r = self._comprobar(c, valores, L)
             detalle.append(r)
             if r["estado"] not in ("OK", "DESACTIVADA"):
@@ -3861,6 +3790,7 @@ class Revisor:
             "log": lineas,
         }
         self.cola.put(("ver_guardar", (vid, registro)))
+        return registro
 
     def saltar_casos(self, vid):
         """Ventana para saltarse, central por central, los cambios de dueno que
@@ -4018,6 +3948,8 @@ class Revisor:
                     self.timer["on"] = False
                     self._bloquear(False)
                     self._actualizar_verificaciones()
+                    if dato:
+                        self.txt_log.yview(dato)    # que quede a la vista lo que falló
                     self.var_estado.set(f"Verificación terminada {datetime.now():%H:%M:%S}")
                     if self.sufijo_pendientes:
                         pendientes = list(self.sufijo_pendientes.values())
