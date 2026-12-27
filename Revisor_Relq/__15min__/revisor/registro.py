@@ -151,6 +151,18 @@ def poner(widget, item, bloque=None):
     return bloque
 
 
+def _ancla_siguiente(widget, ancla):
+    """Donde empieza lo que viene despues de esa ancla ("end" si es la ultima)."""
+    marca = widget.mark_next(ancla)
+    while marca:
+        # "insert", "current" y las "tk::..." son de tkinter, no nuestras.
+        if (marca not in ("insert", "current") and not marca.startswith("tk::")
+                and widget.compare(marca, ">", ancla)):
+            return marca
+        marca = widget.mark_next(marca)
+    return "end"
+
+
 def ir_a(widget, ancla):
     """Muestra la comprobacion de esa ancla y destaca su titulo. Si el ancla ya
     no esta (se limpio el log), no hace nada."""
@@ -158,7 +170,10 @@ def ir_a(widget, ancla):
         return
     donde = ancla
     if not ancla.endswith("inicio"):
-        donde = widget.search(_RE_VEREDICTO, ancla, stopindex="end", regexp=True) or ancla
+        # Solo hasta donde empieza la siguiente: una que no se pudo leer sale sin
+        # titulo, y el de mas abajo es de otra.
+        donde = widget.search(_RE_VEREDICTO, ancla, stopindex=_ancla_siguiente(widget, ancla),
+                              regexp=True) or ancla
     widget.tag_remove("aqui", "1.0", "end")
     widget.tag_add("aqui", f"{donde} linestart", f"{donde} lineend +1c")
     widget.yview(f"{donde} linestart")

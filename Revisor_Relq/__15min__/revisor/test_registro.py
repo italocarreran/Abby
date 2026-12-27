@@ -2,6 +2,7 @@
 """Pruebas de la bitácora (modo 15 minutos): qué se pinta y qué falló al final."""
 
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -97,6 +98,63 @@ class ResumenTests(unittest.TestCase):
     def test_verificador_que_se_cayo(self):
         out = reg.resumen_final([("V9", None, False, "V9_{}".format)])
         self.assertEqual(out[-1].destino, "V9_inicio")
+
+
+class _TextoFalso:
+    """Lo justo de un Text para ``ir_a``: renglones y marcas (nombre -> renglon)."""
+
+    def __init__(self):
+        self.lineas, self.marcas, self.destacado = [], {"insert": 0}, None
+
+    def mark_names(self):
+        return tuple(self.marcas)
+
+    def mark_set(self, nombre, _donde):
+        self.marcas[nombre] = len(self.lineas)
+
+    def mark_gravity(self, *_a):
+        pass
+
+    def insert(self, _donde, texto, *_tags):
+        self.lineas.append(texto)
+
+    def mark_next(self, marca):
+        orden = sorted(self.marcas, key=self.marcas.get)
+        resto = orden[orden.index(marca) + 1:]
+        return resto[0] if resto else None
+
+    def compare(self, a, _mayor, b):
+        return self.marcas[a] > self.marcas[b]
+
+    def search(self, patron, desde, stopindex, regexp):
+        hasta = len(self.lineas) if stopindex == "end" else self.marcas[stopindex]
+        for i in range(self.marcas[desde], hasta):
+            if re.search(patron, self.lineas[i]):
+                return f"{i}"
+        return ""
+
+    def tag_remove(self, *_a):
+        pass
+
+    def tag_add(self, _tag, desde, _hasta):
+        donde = desde.split()[0]
+        self.destacado = self.lineas[self.marcas[donde] if donde in self.marcas
+                                     else int(donde)].strip()
+
+    def yview(self, _donde):
+        pass
+
+
+class SaltoTests(unittest.TestCase):
+    def test_salta_al_titulo_y_no_se_pasa_a_la_siguiente(self):
+        t = _TextoFalso()
+        for item in [reg.Ancla("V16_0"), "  .. suma", "  ! no se pudo leer",
+                     reg.Ancla("V16_1"), "  .. umbral", "  OK umbral"]:
+            reg.poner(t, item)
+        reg.ir_a(t, "V16_0")
+        self.assertEqual(t.destacado, ".. suma")
+        reg.ir_a(t, "V16_1")
+        self.assertEqual(t.destacado, "OK umbral")
 
 
 if __name__ == "__main__":
