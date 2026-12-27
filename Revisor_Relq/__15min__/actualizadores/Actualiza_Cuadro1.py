@@ -23,6 +23,10 @@
 #           Formula2: con Formula, Excel les pondria "@" y no se derramarian.
 #      F3:G5  los totales de arriba, tambien con el largo de la tabla.
 #
+#  HOJA RESUMEN (Italo, 2026-12-27): antes de traer los datos, C10:C28 se copia
+#  como valor en E10:E28 y F10:F28 queda con =E-C. Asi E es lo que habia antes
+#  de actualizar y F, cuanto cambio (anterior menos nuevo).
+#
 #  PLANILLA 4 Y PLANILLA 8, POR SEPARADO
 #  ----------------------------------------------------------------------------
 #  Se elige cual actualizar (una, la otra o las dos). La que NO se elige se
@@ -101,6 +105,11 @@ FILA_DESTINO = 9
 COLS_DATOS = ("B", "F")            # tipo, empresa, recibe, paga, sen
 COLS_FORMULA = ("A", "G")          # se estiran desde la fila 9
 COLS_EMPRESAS = ("I", "K")         # empresa, paga, recibe (formulas)
+
+# Resumen de la planilla 1: lo de antes de actualizar, y la resta
+HOJA_RESUMEN = "RESUMEN"
+FILAS_RESUMEN = (10, 28)
+COLS_RESUMEN = {"actual": "C", "anterior": "E", "resta": "F"}
 
 # Planilla 4
 PREFIJO_HOJAS_P4 = "PAGO_EMPRESA"  # PAGO_EMPRESAS_* (con o sin S, por las dudas)
@@ -455,6 +464,19 @@ def actualizar_en_libro(sh, rutas, hacer_p4, hacer_p8, log, progreso=lambda *a: 
     return n, n4, n8, n_emp
 
 
+def guardar_anterior(sh, log):
+    """RESUMEN: C10:C28 como valor en E, y F = E - C. Va ANTES de escribir los
+    datos nuevos: despues, E seria igual a C y la resta daria siempre 0."""
+    ini, fin = FILAS_RESUMEN
+    act, ant, res = (COLS_RESUMEN[k] for k in ("actual", "anterior", "resta"))
+    valores = sh.range(f"{act}{ini}:{act}{fin}").options(ndim=2).value
+    sh.range(f"{ant}{ini}:{ant}{fin}").value = valores
+    # Una sola formula para todo el rango: Excel corre la fila en cada celda.
+    sh.range(f"{res}{ini}:{res}{fin}").formula = f"={ant}{ini}-{act}{ini}"
+    log(f"  {sh.name}: {act}{ini}:{act}{fin} de antes de actualizar copiado como valor "
+        f"en {ant}; {res} = {ant} - {act}")
+
+
 def ejecutar(rutas, hacer_p4, hacer_p8, log, progreso):
     """Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen)."""
     try:
@@ -476,6 +498,11 @@ def ejecutar(rutas, hacer_p4, hacer_p8, log, progreso):
                    if normalizar(s.name) == normalizar(HOJA_DESTINO)), None)
         if sh is None:
             raise RuntimeError(f"No está la hoja '{HOJA_DESTINO}' en el destino.")
+        resumen = next((s for s in wb.sheets
+                        if normalizar(s.name) == normalizar(HOJA_RESUMEN)), None)
+        if resumen is None:
+            raise RuntimeError(f"No está la hoja '{HOJA_RESUMEN}' en el destino.")
+        guardar_anterior(resumen, log)
         n, n4, n8, n_emp = actualizar_en_libro(sh, rutas, hacer_p4, hacer_p8,
                                                log, progreso)
         progreso(85, 100, "Recalculando...")

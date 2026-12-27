@@ -103,5 +103,30 @@ class Cuadro1(unittest.TestCase):
         self.assertEqual([f[1] for f in quedan], ["B", "D"])
         self.assertEqual(n, 2)
 
+    def test_guardar_anterior(self):
+        celdas = {"C10:C28": [[float(f)] for f in range(10, 29)]}
+
+        class Rango:
+            def __init__(self, ref):
+                self.__dict__["ref"] = ref
+
+            def options(self, **_):
+                return self
+
+            def __getattr__(self, _):
+                return celdas[self.ref]
+
+            def __setattr__(self, _, v):
+                celdas[self.ref] = v
+
+        class Hoja:
+            name = "RESUMEN"
+            range = staticmethod(Rango)
+
+        c1.guardar_anterior(Hoja, lambda *_: None)
+        self.assertEqual(celdas["E10:E28"], [[float(f)] for f in range(10, 29)])
+        self.assertEqual(celdas["F10:F28"], "=E10-C10")   # Excel la corre por fila
+
+
 if __name__ == "__main__":
     unittest.main()
