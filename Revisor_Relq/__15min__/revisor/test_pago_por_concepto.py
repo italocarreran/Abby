@@ -101,6 +101,18 @@ class PagoPorConceptoTests(unittest.TestCase):
         self.assertEqual([d[0] for d in res["difs"]], ["CRA"])
         self.assertEqual(res["n_ok"], 3)
 
+    def test_tolerancia_relativa(self):
+        """El redondeo de la 9 (junio 2026) se acepta; un tipo que falta, no."""
+        base = {"tolerancia": 150.0, "tolerancia_rel": 1e-7}
+        self.assertEqual(verificaciones._tolerancia(base, 1000.0, 1000.0, 1.0), 150.0)
+        self.assertEqual(verificaciones._tolerancia({}, 1e12, 1e12, 1.0), 1.0)
+        verificaciones.configurar({"partir_signo": lambda k: (k, 1.0)})
+        c = dict(base, tipo="igualdad", desc="total", absoluto=True, izq=["a"], der=["b"])
+        for p1, estado in ((27729992322.32, "OK"), (27538970944.51, "NO CUADRA")):
+            r = verificaciones.comprobar(None, c, {"a": p1, "b": 27729991249.02},
+                                         lambda *_: None)
+            self.assertEqual(r["estado"], estado)
+
     def test_sin_tipos_en_comun(self):
         res, _ = self.correr("relleno,,,,\n" * 8 + ",CCA,EMP1,0,5\n")
         self.assertEqual(res["estado"], "SIN DATOS")

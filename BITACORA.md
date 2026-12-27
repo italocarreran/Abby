@@ -79,6 +79,22 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-27 — Claude — V15: el redondeo de la 9 no descuadra los totales
+
+Primera V15 de junio en el PC de Italo. El total por tipo (9 contra 1) fallaba en
+9 tipos por redondeo (de 1 a 694 pesos, unas 4 partes en 100 millones), porque
+usaba 1 peso. Ahora usa la tolerancia de V14, `max(150; 1e-7 del monto)`, y lo
+mismo el total de RESUMEN contra la 9 (1.073 pesos en 27.730 millones).
+
+Lo que sí está malo, en su archivo: `RESUMEN!C12` da 0, igual que en 2601 (ver
+2026-11-23): busca «CO ERNC» y la tabla dice «CO_ERNC» ($191.021.378). También
+falta corregir ahí el dueño de Ventanas. Italo pidió que `Actualiza_Cuadro1.py`
+pegue ese tipo como «CO ERNC», con espacio, en la columna B: queda hecho
+(`nombres_de_la_1`), y B12 no se toca. Sin probar en su Excel. Además, la planilla 8 que toma el Revisor se
+llama `..._may26_Definitivo`. Avisado a Italo.
+
+---
+
 ## 2026-12-27 — Claude — Planilla 1: el RESUMEN guarda lo anterior y la resta
 
 Italo pidió que al actualizar la planilla 1, `RESUMEN!C10:C28` se copie como

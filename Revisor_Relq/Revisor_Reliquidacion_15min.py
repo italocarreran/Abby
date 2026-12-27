@@ -606,7 +606,10 @@ VERIFICADORES = {
                      "planilla 9 sin SCMT ni OTRO",
              "izq": ["P1_C10", "P1_C11", "P1_C12", "P1_C14", "P1_C15", "P1_C16",
                      "P1_C17_C25"],
-             "der": ["P9_TOTAL_P1"]},
+             "der": ["P9_TOTAL_P1"],
+             # La 9 va por retiro, redondeada: como en V14, el descuadre crece
+             # con el monto (junio 2026: 1.073 pesos en 27.730 millones).
+             "tolerancia": TOL_PAGO_EMPRESA, "tolerancia_rel": TOL_PAGO_REL},
 
             # --- el pago por empresa y concepto -------------------------------
             # La planilla 1 y las planillas 9 y 4 son dos calculos PARALELOS del
@@ -659,7 +662,7 @@ VERIFICADORES = {
                          "hoja": "01.SSCC_Recurso_Técnico",
                          "fila_inicio": 9, "nombre": "P1",
                          "col_concepto": "B", "col_monto": "E"},
-             "tolerancia": TOLERANCIA},
+             "tolerancia": TOL_PAGO_EMPRESA, "tolerancia_rel": TOL_PAGO_REL},
             # La 1 se arma pegando las hojas PAGO_EMPRESAS_* de la 4.
             _p4("cuadro1", "recibe y paga por empresa y tipo: planilla 4 = planilla 1",
                 archivo_b="a_1_cuadros", nombre="P1"),

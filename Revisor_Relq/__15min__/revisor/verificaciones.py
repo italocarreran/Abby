@@ -17,6 +17,13 @@ def configurar(dependencias):
     globals().update({k: v for k, v in dependencias.items()
                       if not k.startswith("__") and k not in globals()})
 
+def _tolerancia(c, a, b, base):
+    """La tolerancia en pesos o, con ``tolerancia_rel``, la parte del monto si
+    es mayor: el redondeo de la prorrata crece con el total (como en V14)."""
+    return max(float(c.get("tolerancia", base)),
+               float(c.get("tolerancia_rel", 0.0)) * max(abs(a), abs(b)))
+
+
 def comprobar(self, c, valores, L):
     """Corre una comprobacion y devuelve un dict con su resultado."""
     tipo = c["tipo"]
@@ -34,11 +41,13 @@ def comprobar(self, c, valores, L):
         if absoluto:
             izq, der = abs(izq), abs(der)
         dif = izq - der
-        ok = abs(dif) <= TOLERANCIA
+        tol = _tolerancia(c, izq, der, TOLERANCIA)
+        ok = abs(dif) <= tol
         L(f"  {'OK ' if ok else '>> '}{c['desc']}"
           + ("   (en valor absoluto)" if absoluto else ""))
         L(f"        {fmt_monto(izq)}  vs  {fmt_monto(der)}"
-          f"   dif {fmt_monto(dif)}")
+          f"   dif {fmt_monto(dif)}"
+          + (f"   (redondeo aceptado {fmt_monto(tol)})" if tol > TOLERANCIA else ""))
         # Si al cambiarle el signo a un lado la diferencia se hace mucho mas
         # chica, lo que falla es el signo y no los montos. Se avisa para no
         # dejar a la vista un descuadre gigante que en realidad no lo es.
@@ -937,12 +946,11 @@ def comprobar(self, c, valores, L):
             L(f"        solo en {det['nombre']}: {', '.join(solo_det)}"
               f"   (no se comparan)")
 
-        tol = c.get("tolerancia", TOLERANCIA)
         filas, n_ok = [], 0
         for k in comunes:
             vd, vr = tdet[k][0], tres[k][0]
             d = abs(vd) - abs(vr)
-            bien = abs(d) <= tol
+            bien = abs(d) <= _tolerancia(c, vd, vr, TOLERANCIA)
             n_ok += bien
             filas.append((tdet[k][2], vd, vr, d, bien))
         ok = bool(comunes) and n_ok == len(comunes)
