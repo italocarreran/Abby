@@ -724,6 +724,11 @@ y el paquete `revisor/`, salvo lo indicado).
   cambio de nombre, o hasta un cuarto de las empresas y se compensan entre ellas).
   V15 (`cuadro1`) descuenta lo saltado que ya se corrigió en la planilla 1 y avisa
   con OJO lo que falta (`descontar_saltados`); el aviso no bloquea.
+  V16 revisa si el cuadro 0 corrige lo saltado (`revisor/saltados.py`, clave
+  `revisa_saltados_de` del verificador): las dos empresas del caso terminan en la
+  misma y el reemplazo no arrastra plata que no se saltó. Queda en
+  `revision_saltados` del registro de V16; con V16 aprobada y todo corregido, la
+  fila de V14 pasa a verde. «ver nota» lo explica. Tampoco bloquea.
 - **«Traer maestro»**: si la copia no existe copia sin preguntar ni avisar; si
   pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
   reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).

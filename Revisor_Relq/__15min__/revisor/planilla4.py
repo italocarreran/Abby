@@ -494,41 +494,54 @@ def _resumen(c, ruta, otra, log):
     return n_ok, difs
 
 
-def descontar_saltados(mio, suyo, que, saltados, tol, log):
-    """La planilla 4 con los cambios de dueno que se saltaron en V14 y que ya
-    estan corregidos en la planilla 1. Mueve de la empresa vieja a la nueva solo
-    lo que en la 1 ya cambio, por tipo y sin pasar del monto saltado; lo que
-    falta corregir se avisa."""
+def copia_para_mover(mio, suyo):
+    """Copia de ``mio`` para ``mover_corregido``, con los nombres de los dos."""
     r = Pagos()
     r.tipos, r.montos = dict(mio.tipos), dict(mio.montos)
     r.empresas = {**suyo.empresas, **mio.empresas}
+    return r
+
+
+def mover_corregido(s, r, suyo, tol):
+    """Mueve en ``r``, de la empresa vieja a la nueva, lo del cambio ``s`` que en
+    la planilla 1 (``suyo``) ya cambio, por tipo. Devuelve cuanto movio, o None
+    si alla cambio mas de lo que se salto (y entonces no mueve nada)."""
+    movidos = {}
+    for t in s["tipos"]:
+        a, b = (t, s["a"]), (t, s["b"])
+        sobra = abs(r.montos.get(a, 0.0)) - abs(suyo.montos.get(a, 0.0))
+        falta = abs(suyo.montos.get(b, 0.0)) - abs(r.montos.get(b, 0.0))
+        if falta > tol and sobra >= falta - tol:
+            movidos[t] = min(sobra, falta)
+    total = sum(movidos.values())
+    if total > s["monto"] + tol * max(1, len(s["tipos"])):
+        return None
+    for t, m in movidos.items():
+        a, b = (t, s["a"]), (t, s["b"])
+        signo = -1.0 if r.montos[a] < 0 else 1.0
+        r.montos[a] -= signo * m
+        r.montos[b] = r.montos.get(b, 0.0) + signo * m
+    return total
+
+
+def descontar_saltados(mio, suyo, que, saltados, tol, log):
+    """La planilla 4 con los cambios de dueno que se saltaron en V14 y que ya
+    estan corregidos en la planilla 1; lo que falta corregir se avisa."""
+    r = copia_para_mover(mio, suyo)
     for s in saltados:
         if s["que"] != que:
             continue
-        movidos = {}
-        for t in s["tipos"]:
-            a, b = (t, s["a"]), (t, s["b"])
-            sobra = abs(r.montos.get(a, 0.0)) - abs(suyo.montos.get(a, 0.0))
-            falta = abs(suyo.montos.get(b, 0.0)) - abs(r.montos.get(b, 0.0))
-            if falta > tol and sobra >= falta - tol:
-                movidos[t] = min(sobra, falta)
-        total, holgura = sum(movidos.values()), tol * max(1, len(s["tipos"]))
-        if total > s["monto"] + holgura:
-            log(f"        {'; '.join(s['textos'])}: en la planilla 1 cambió más de lo que "
+        textos = "; ".join(s["textos"])
+        total = mover_corregido(s, r, suyo, tol)
+        if total is None:
+            log(f"        {textos}: en la planilla 1 cambió más de lo que "
                 "se saltó en V14, no se descuenta.")
-            continue
-        for t, m in movidos.items():
-            a, b = (t, s["a"]), (t, s["b"])
-            signo = -1.0 if r.montos[a] < 0 else 1.0
-            r.montos[a] -= signo * m
-            r.montos[b] = r.montos.get(b, 0.0) + signo * m
-        resta = s["monto"] - total
-        if resta > holgura:
-            log(f"        OJO, saltado en V14 y falta corregirlo en la planilla 1 "
-                f"({fmt_monto(resta)}): {'; '.join(s['textos'])}")
+        elif s["monto"] - total > tol * max(1, len(s["tipos"])):
+            log(f"        OJO, saltado en V14 y sin corregir en la planilla 1 "
+                f"({fmt_monto(s['monto'] - total)}): {textos}. "
+                "Si va como reemplazo, lo revisa V16 en el cuadro 0.")
         else:
-            log(f"        Saltado en V14 y ya corregido en la planilla 1: "
-                f"{'; '.join(s['textos'])}")
+            log(f"        Saltado en V14 y ya corregido en la planilla 1: {textos}")
     return r
 
 

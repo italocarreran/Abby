@@ -79,6 +79,27 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-27 — Claude — 15 min: V16 confirma si el cuadro 0 corrige lo saltado en V14
+
+Italo corrige los cambios de empresa que se salta en V14 con un reemplazo en el
+cuadro 0 y pidió que, al aprobar V16, esos casos pasen de amarillo a verde, con
+una nota chica y un botón.
+
+- `revisor/saltados.py` (nuevo): al correr V16 revisa cada caso saltado. Está
+  corregido si se arregló en la planilla 1, o si en el cuadro 0 las dos empresas
+  del caso terminan en la misma (A y C de `01.SSCC_Recurso_Técnico`, y
+  `EMPRESAS!H:I` para las que no están en la A).
+- El reemplazo mueve toda la empresa: si le queda plata que no se saltó, el caso
+  sigue en amarillo y dice cuánto se está moviendo de más.
+- V14 queda en verde, «OK, corregido», solo con V16 aprobada y vigente
+  y todos los casos corregidos. «ver nota» muestra quién saltó cada caso y cómo
+  se corrigió. No cambia el resultado de V16 ni el guardado de V14.
+
+Probado con pruebas unitarias y en la ventana en Linux, con archivos inventados.
+Sin probar con el cuadro 0 real ni en Windows.
+
+---
+
 ## 2026-12-27 — Claude — 15 min: el log pinta solo lo que falla y termina con un resumen con enlaces
 
 Italo: con una falla se pintaban de rojo muchas líneas que cuadraban (por

@@ -373,8 +373,8 @@ def heredar_saltados(casos, reg_anterior):
 
 def cambios_saltados(reg):
     """Lo que la persona se salto, para que V15 lo descuente al comparar la 4
-    con la 1: [{"que", "tipos", "a", "b", "monto", "textos"}], uno por par de
-    empresas. a y b son claves; sale todo de la clave del caso."""
+    con la 1: [{"que", "tipos", "a", "b", "monto", "textos", "claves"}], uno por
+    par de empresas. a y b son claves; sale todo de la clave del caso."""
     juntos = {}
     for c in (reg or {}).get("casos") or []:
         if c["clave"] not in ((reg or {}).get("saltados") or {}):
@@ -384,10 +384,12 @@ def cambios_saltados(reg):
         tipos = {p4.clave_tipo(x) for t in tipo.split(", ")
                  for x in (p4.SUBASTAS if t == "Subastas" else (t,))}
         s = juntos.setdefault((que, a, b), {"que": que, "a": a, "b": b, "tipos": set(),
-                                            "monto": 0.0, "textos": []})
+                                            "monto": 0.0, "textos": [],
+                                            "claves": []})
         s["tipos"] |= tipos
         s["monto"] += float(monto)
         s["textos"].append(c["texto"])
+        s["claves"].append(c["clave"])
     return list(juntos.values())
 
 

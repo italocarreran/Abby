@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3996 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4080 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 647 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -53,13 +53,14 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/actualizadores/ventana_chica.py`](#revisor_relq__15min__actualizadoresventana_chicapy) — 286 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/revisor/archivos.py`](#revisor_relq__15min__revisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
-- [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 400 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
+- [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 402 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
-- [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 674 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
-- [`Revisor_Relq/__15min__/revisor/registro.py`](#revisor_relq__15min__revisorregistropy) — 237 líneas — La bitacora de la ventana (modo 15 minutos): colores, resumen de lo que fallo
+- [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 687 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
+- [`Revisor_Relq/__15min__/revisor/registro.py`](#revisor_relq__15min__revisorregistropy) — 245 líneas — La bitacora de la ventana (modo 15 minutos): colores, resumen de lo que fallo
+- [`Revisor_Relq/__15min__/revisor/saltados.py`](#revisor_relq__15min__revisorsaltadospy) — 123 líneas — V16 (modo 15 minutos): ¿el cuadro 0 corrige los casos que se saltaron en V14?
 - [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1561 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/__Horario__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__horario__reemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Access_P9.py`](#revisor_relq__horario__actualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
@@ -1998,6 +1999,7 @@ Compatibilidad histórica con las dependencias del punto de entrada.
 - `def estado_verificador(self, vid, _visitados=None)` — OK | VENCIDA | NO CUADRA | NO SE PUDO | SIN VERIFICAR.
 - `def configurar_valores(self)` — Ventana para indicar donde esta cada valor, sin editar el codigo.
 - `def reiniciar_mes(self)` — Borra el estado y los valores guardados del balance ABIERTO, para partir limpio.
+- `def ver_nota_saltados(self, vid)` — La nota chica de la fila: que se salto y como quedo corregido.
 - `def ver_detalle_verificacion(self, vid)` — Totales, comprobaciones y bitácora de la última corrida.
 - `def ver_estado_mes(self)` — Abre el estado guardado del balance elegido en las casillas.
 - `def verificar(self, vid)`
@@ -3543,8 +3545,8 @@ Los que ya se habian saltado y siguen iguales: {clave: {usuario, fecha}}.
 #### `def cambios_saltados(reg)`
 
 Lo que la persona se salto, para que V15 lo descuente al comparar la 4
-con la 1: [{"que", "tipos", "a", "b", "monto", "textos"}], uno por par de
-empresas. a y b son claves; sale todo de la clave del caso.
+con la 1: [{"que", "tipos", "a", "b", "monto", "textos", "claves"}], uno por
+par de empresas. a y b son claves; sale todo de la clave del caso.
 
 #### `def aprobado_igual(reg)`
 
@@ -3949,12 +3951,20 @@ del BESS puede traer retiros del mes anterior (v12 del prorrateador).
 
 (RECIBE o PAGA, bloque, planilla 4, la otra), ya filtrados por tipo.
 
+#### `def copia_para_mover(mio, suyo)`
+
+Copia de ``mio`` para ``mover_corregido``, con los nombres de los dos.
+
+#### `def mover_corregido(s, r, suyo, tol)`
+
+Mueve en ``r``, de la empresa vieja a la nueva, lo del cambio ``s`` que en
+la planilla 1 (``suyo``) ya cambio, por tipo. Devuelve cuanto movio, o None
+si alla cambio mas de lo que se salto (y entonces no mueve nada).
+
 #### `def descontar_saltados(mio, suyo, que, saltados, tol, log)`
 
 La planilla 4 con los cambios de dueno que se saltaron en V14 y que ya
-estan corregidos en la planilla 1. Mueve de la empresa vieja a la nueva solo
-lo que en la 1 ya cambio, por tipo y sin pasar del monto saltado; lo que
-falta corregir se avisa.
+estan corregidos en la planilla 1; lo que falta corregir se avisa.
 
 #### `def leer_pagos_bloque(ruta, log)`
 
@@ -4051,6 +4061,57 @@ En pocas palabras, el resultado de una comprobacion que no paso.
 Lo que va al final del log despues de verificar.
 
 corridas: [(vid, registro o None si se cayo, aprobado_manual, ancla(i))].
+
+
+---
+
+## `Revisor_Relq/__15min__/revisor/saltados.py`
+
+> V16 (modo 15 minutos): ¿el cuadro 0 corrige los casos que se saltaron en V14?
+>
+> Un caso saltado es un pago que la planilla 4 deja en la empresa «a» y deberia
+> estar en la «b». Italo lo arregla al final con un reemplazo en el cuadro 0
+> (Italo, 2026-12-27): la hoja 01.SSCC_Recurso_Técnico trae en A la empresa como
+> viene de la planilla 1 y en C la que se paga, segun EMPRESAS!H:I.
+>
+> El reemplazo mueve TODO lo de la empresa, no una central. Por eso no basta con
+> que «a» pase a «b»: si a «a» le queda en la planilla 1 plata que no se salto, el
+> reemplazo tambien se la lleva y el caso no se da por corregido.
+>
+> Solo informa: no cambia el resultado de V16.
+
+**Importa:** `__comun__`, `revisor`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `HOJA_SSCC` | `'01.SSCC_Recurso_Técnico'` |  |
+| `HOJA_REEMPLAZOS` | `'EMPRESAS'` |  |
+
+### Clases
+
+#### `class Reemplazos`
+
+La empresa a la que se paga cada una, segun el cuadro 0.
+
+- `def __init__(self, cuadro0, log)`
+- `def final(self, empresa)` — El nombre final de esa clave; la misma clave si no se reemplaza.
+- `def juntas(self, claves)` — True si todas terminan en la misma empresa.
+
+### Funciones
+
+#### `def revisar(cuadro0, cuadro1, planilla4, cambios, tipos, tol, log)`
+
+{clave del caso: {"ok", "texto"}}.
+
+cambios: los de ``diagnostico_planilla4.cambios_saltados``. tipos: los que
+V14 compara por empresa con las planillas de origen.
+
+#### `def corregidos(reg_verificado, reg_cuadro0)`
+
+Los casos saltados que el cuadro 0 ya revisado deja corregidos, y True si
+son todos. ``reg_cuadro0`` es el de V16, o None si no esta vigente.
 
 
 ---
@@ -5610,6 +5671,7 @@ Cada una es un punto donde un cambio hay que hacerlo en varios lados a la vez. C
 | `FUENTES` | `Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/__Horario__/actualizadores/Actualiza_Data_Access.py`, `Revisor_Relq/__Horario__/actualizadores/Actualiza_SC_CO.py` |
 | `HOJAS_PROPIAS_FIJAS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `HOJA_DESTINO` | `Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py` |
+| `HOJA_SSCC` | `Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/__15min__/revisor/saltados.py` |
 | `INSTRUCCIONES` | `Revisor_Relq/Herramientas/Consolidado_tabulado.py`, `Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`, `Revisor_Relq/__Horario__/actualizadores/Actualiza_datos.py` |
 | `LARGO_TEXTO` | `Revisor_Relq/__Horario__/actualizadores/Carga_Retiros.py`, `Revisor_Relq/__Horario__/actualizadores/Prorratear.py` |
 | `LIMITE_FILAS_HOJA` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
