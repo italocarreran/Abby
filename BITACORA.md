@@ -17,6 +17,8 @@
 
 ## Pendientes abiertos ahora mismo
 
+- [ ] **pagos_varios de junio con las Subastas repartidas** (2026-12-27). Italo
+      tiene que volver a generarlo, correr el prorrateo y ver V12 y V14 en su PC.
 - [ ] **V14 (planilla 4) — de qué archivo sale el RECIBE de SC_SSCC y CO**
       (2026-12-26). Hoy se compara solo con `PAGO_Configuracion`, que es de la
       misma 4. Con las 3, 5, 6, 9 y 11 reales ya se probó: se leen bien.
@@ -75,6 +77,29 @@
 - [ ] Confirmar si el `1_CUADROS_PAGO` que busca `ActualizaRemplazos.py` en
       `T:\Facturacion\<mes>\<versión>` es el mismo archivo que el
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
+---
+
+## 2026-12-27 — Claude — pagos_varios: las Subastas por hora se reparten en sus 4 cuartos
+
+En junio la V14 dejaba 76 suministradores con PAGA de Subastas distinto entre la
+4 y la 3, con el mismo total. Italo sospechó del pagos_varios y de la V12, y tenía
+razón en las dos. Corrió en su PC un revisor sobre los archivos reales: la `DB`
+de 2606 trae una fila por hora con el pago completo en el primer cuarto (bloques
+1, 5, 9… 2877; 720 en total), y la planilla 3 cobra cada hora pareja en sus 4
+cuartos. Con ese reparto el csv calza con la 3 en 0,00; tal como salía, difería
+en 1.028.386. En el 2609 de referencia cada hora ya venía en sus 4 cuartos, por
+eso no se vio en octubre.
+
+- `Actualiza_Pagos_Varios.repartir_horas`: si todos los bloques de Subastas son
+  primeros cuartos, cada fila sale como 4 con un cuarto del pago.
+- **V12** suma tres comprobaciones, una por planilla: el csv repartido con la
+  prorrata pegada contra el PAGA por suministrador del RESUMEN.
+
+Probado con planillas sintéticas; el reparto de Subastas, además, con el
+resultado del revisor sobre los archivos reales. **Sin probar en su PC:** el csv
+nuevo, y V12 sobre las 5 y 6 reales. Los meses 15 min ya entregados cuya `DB`
+venga por hora tienen la misma diferencia.
+
 ---
 
 ## 2026-12-26 — Claude — 15 min: V14 en amarillo, «APROBADO MANUAL»

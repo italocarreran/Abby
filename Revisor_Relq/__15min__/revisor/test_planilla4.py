@@ -479,5 +479,64 @@ class DefinicionTests(unittest.TestCase):
         self.assertEqual(set(modos), set(p4.MODOS))
 
 
+class RepartoTests(Base):
+    """V12: el pagos_varios repartido con la prorrata contra el RESUMEN."""
+
+    BLOQUES = [{"tipo": "Subastas", "col": "U", "suma": SUB, "horaria": True}]
+
+    def armar(self, pagos, prorrata, paga, mes=2606):
+        """pagos: [(fecha, bloque, monto)]; prorrata: {bloque: (EMP_A, EMP_B)}."""
+        self.rutas["pv"] = self.ruta(f"pagos_varios_{mes}.csv")
+        self.rutas["pv"].write_text(
+            "Fecha_Hora,CONFIGURACION,Central,Pago,Tipo_pago,Bloque_15min\n"
+            + "".join(f"{f},,C1,{v},CPF(+),{b}\n" for f, b, v in pagos)
+            + "01/06/2026 00:00,,C1,999,CRA,1\n", encoding="utf-8-sig")
+        self.rutas["p3"] = self.ruta("3_REMUNERACION_SUBASTAS.xlsx")
+        # A la derecha de la prorrata, tras una vacía, van montos que no son de ella.
+        c = {(8, 2): "Hora", (8, 3): "EMP_A", (8, 4): "EMP_B", (8, 6): "EMP_A"}
+        for f, (b, (x, y)) in enumerate(sorted(prorrata.items()), start=9):
+            c.update({(f, 2): b, (f, 3): x, (f, 4): y, (f, 6): 5000.0})
+        total = sum(paga)
+        guardar(self.rutas["p3"], {"PRORRATA_RETIROS": c, "RESUMEN": bloque(8, 21, {
+            "EMP_A": (total, paga[0]), "EMP_B": (0.0, paga[1])})})
+        p4.limpiar_cache()
+
+    def reparto(self):
+        c = {"modo": "reparto", "desc": "reparto", "archivo": "pv", "archivo_b": "p3",
+             "nombre": "P3", "hoja": "RESUMEN", "bloques": self.BLOQUES,
+             "tolerancia": 150.0, "tolerancia_rel": 1e-7}
+        return p4.comprobar(c, self.rutas, self.log.append)
+
+    PRORRATA = {1: (1.0, 0.0), 2: (0.5, 0.5), 3: (0.5, 0.5), 4: (0.0, 1.0)}
+
+    def test_hora_repartida_en_sus_cuartos_cuadra(self):
+        self.armar([("01/06/2026 00:00", b, 1000.0) for b in (1, 2, 3, 4)],
+                   self.PRORRATA, (2000.0, 2000.0))
+        self.assertEqual(self.reparto()["estado"], "OK")
+
+    def test_hora_en_el_primer_cuarto_no_cuadra_aunque_el_total_calce(self):
+        self.armar([("01/06/2026 00:00", 1, 4000.0)], self.PRORRATA, (2000.0, 2000.0))
+        r = self.reparto()
+        self.assertEqual((r["estado"], r["n_difs"]), ("NO CUADRA", 2))
+        self.assertTrue(any("primer cuarto" in x for x in self.log))
+
+    def test_pago_en_un_bloque_sin_prorrata(self):
+        self.armar([("01/06/2026 00:00", b, 1000.0) for b in (1, 2, 3, 9)],
+                   self.PRORRATA, (2000.0, 1000.0))
+        self.assertIn("sin prorrata", self.reparto()["difs"][0][0])
+
+    def test_septiembre_descuenta_la_hora_que_no_existe(self):
+        # El 06/09/2026 parte a la 01:00: su primer cuarto es el 481, no el 485.
+        self.armar([("06/09/2026 01:00", 485, 4000.0)],
+                   {481: (1.0, 0.0), 485: (0.0, 1.0)}, (4000.0, 0.0), mes=2609)
+        self.assertEqual(self.reparto()["estado"], "OK")
+
+    def test_sin_prorrata_pegada(self):
+        self.armar([("01/06/2026 00:00", 1, 1.0)], self.PRORRATA, (1.0, 0.0))
+        guardar(self.rutas["p3"], {"PRORRATA_RETIROS": {(1, 1): "x"}})
+        p4.limpiar_cache()
+        self.assertEqual(self.reparto()["estado"], "SIN DATOS")
+
+
 if __name__ == "__main__":
     unittest.main()

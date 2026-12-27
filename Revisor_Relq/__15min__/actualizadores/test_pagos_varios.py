@@ -184,6 +184,26 @@ class PagosVarios(unittest.TestCase):
         self.assertTrue(any("calzaron 2 tablas" in l for l in log))
         self.assertTrue(any("2 central(es) en D11:E11" in l for l in log))
 
+    def test_subastas_por_hora_se_reparten_en_sus_cuartos(self):
+        """Como la DB de junio: con fecha y solo el primer cuarto de cada hora."""
+        col = {"fecha": "BD", "central": "BF", "pago": "BG", "tipo": "BH", "bloque": "BI"}
+        escribir_xlsx(self.rutas["p3"], {"DB": bloque(col, 2, [
+            {"fecha": SERIE_0109_1800, "central": "C", "pago": 100.0, "tipo": "CPF(+)",
+             "bloque": 73},
+            {"fecha": SERIE_0109_1800 + 1 / 24, "central": "C", "pago": 8.0,
+             "tipo": "CTF(-)", "bloque": 77}])})
+        fte = pv.FUENTES_POR_NOMBRE["SUBASTAS"]
+        filas, av = pv.leer_fuente(self.rutas["p3"], fte, (2026, 9), lambda *_: None)
+        self.assertEqual(filas, [
+            [f"01/09/2026 {h}:{m:02d}", "", "C", p, t, b + i]
+            for h, p, t, b in ((18, 25.0, "CPF(+)", 73), (19, 2.0, "CTF(-)", 77))
+            for i, m in enumerate((0, 15, 30, 45))])
+        self.assertEqual(av, [])
+
+    def test_subastas_ya_en_cuartos_no_se_tocan(self):
+        filas = [["01/09/2026 00:00", "", "C", 1.0, "CPF(+)", b] for b in (1, 2, 3, 4)]
+        self.assertIs(pv.repartir_horas(filas), filas)
+
     def test_enie_bien_y_mal_escrita(self):
         """Sale CABAÑA, venga bien o ya dañada (CABAÃ‘A) en la planilla."""
         escribir_xlsx(self.rutas["p6"], {

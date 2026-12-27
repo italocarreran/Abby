@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
+Tambien el reparto por suministrador del pagos_varios (V12, ver ``_reparto``).
 
 La planilla 4 de 15 minutos no se parece a la horaria: no tiene la hoja
 VERIFICADORES. Trae
@@ -17,12 +18,14 @@ Una tabla de pagos es ``{(clave_tipo, clave_empresa): monto}``; los nombres tal
 como vienen se guardan aparte para los mensajes.
 """
 
+import datetime
 from pathlib import Path
 import re
 
 from __comun__ import excel_xml as _excel_xml
 from __comun__.texto import clave_mayusculas as clave
 from __comun__.texto import suave
+from revisor import cambio_hora as _cambio_hora
 from revisor.archivos import fmt_monto, mtime
 from revisor.lectores import (
     col_letra, col_letra_a_num, leer_columnas_rapido, ubicar_hoja_xml,
@@ -31,6 +34,7 @@ from revisor.lectores import (
 PREFIJO_EMPRESAS = "PAGO_EMPRESA"
 HOJA_RETIRO = "PAGO_RETIRO"
 HOJA_CONFIG = "PAGO_Configuracion"
+HOJA_PRORRATA = "PRORRATA_RETIROS"
 HOJA_CENTRALES = "Configuracion Empresa"
 # El mismo pago se llama C.Frec en la 9 y SC_SSCC en la 4.
 RENOMBRES = {"C.FREC": "SC_SSCC"}
@@ -353,7 +357,7 @@ def se_pasa(a, b, tol, tol_rel):
     return abs(a - b) > max(tol, tol_rel * max(abs(a), abs(b)))
 
 
-def comparar(p4, otro, que, nombre, tol, tol_rel, log):
+def comparar(p4, otro, que, nombre, tol, tol_rel, log, mio="P4"):
     """Compara dos ``Pagos`` empresa por empresa y tipo por tipo, en magnitud.
     Lo que esta en un solo lado cuenta como 0 en el otro. Devuelve (n_ok, difs),
     con difs = [(tipo / empresa, planilla 4, otro, diferencia)]."""
@@ -374,7 +378,7 @@ def comparar(p4, otro, que, nombre, tol, tol_rel, log):
             n_ok += 1
     for t, (a, b, malos) in sorted(por_tipo.items()):
         log(f"        {'>>' if malos else '  '} {que:<6} {p4.tipos.get(t, otro.tipos.get(t, t)):<9}"
-            f" P4 {fmt_monto(a):>18}  vs  {nombre} {fmt_monto(b):>18}"
+            f" {mio} {fmt_monto(a):>18}  vs  {nombre} {fmt_monto(b):>18}"
             f"   dif {fmt_monto(a - b)}" + (f"   ({malos} empresa(s))" if malos else ""))
     difs.sort(key=lambda x: -abs(x[3]))
     return n_ok, difs
@@ -545,7 +549,97 @@ def _cuadro1(c, ruta, otra, log):
     return n_ok, difs
 
 
-MODOS = {"mes": _mes, "totales": _totales, "retiros": _retiros,
+# =============================================================================
+#  V12: EL REPARTO DEL PAGOS_VARIOS
+# =============================================================================
+def leer_pagos_bloque(ruta, log):
+    """{clave_tipo: (tipo, {bloque: monto})} del pagos_varios.
+
+    El bloque es el de la prorrata: en septiembre no existen los 4 del dia que
+    parte a la 01:00, y el prorrateador los descuenta desde la fecha."""
+    def leer():
+        d = _columnas(ruta, "(csv)", ["A", "D", "E", "F"], 2, log)
+        cambio = None
+        mes = mes_del_nombre(ruta)
+        if mes and 1 <= int(mes[2:]) <= 12:
+            cambio = next((x for x in _cambio_hora.cambios_del_periodo(mes)
+                           if x.tipo == "adelanta"), None)
+        out = {}
+        for f, v in d["D"].items():
+            tipo, b = d["E"].get(f), d["F"].get(f)
+            if not _num(v) or not _texto(tipo) or not _num(b):
+                continue
+            b = int(b)
+            if cambio:
+                b = _bloque_septiembre(d["A"].get(f), b, cambio.fecha)
+            t = out.setdefault(clave_tipo(tipo), (tipo, {}))[1]
+            t[b] = t.get(b, 0.0) + v
+        return out
+    return _recordar("bloques", ruta, leer)
+
+
+def _bloque_septiembre(fecha, bloque, dia_cambio):
+    try:
+        f = datetime.datetime.strptime(str(fecha), "%d/%m/%Y %H:%M")
+    except ValueError:
+        return bloque
+    reloj = (f.day - 1) * 96 + f.hour * 4 + f.minute // 15 + 1
+    return reloj - 4 if f.date() >= dia_cambio else reloj
+
+
+def leer_prorrata_pegada(ruta, log):
+    """{bloque: {suministrador: parte}} de PRORRATA_RETIROS: B8 «Hora» y los
+    suministradores hasta la primera vacia (mas a la derecha hay montos)."""
+    def leer():
+        enc = _excel_xml.leer_columnas_rapido(
+            ruta, HOJA_PRORRATA, _excel_xml.expandir_columnas("B:EC"), 8, log, fila_fin=8)
+        nombres = {}
+        for n in range(3, col_letra_a_num("EC") + 1):
+            nombre = (enc or {}).get(col_letra(n), {}).get(8)
+            if not _texto(nombre):
+                break
+            nombres[col_letra(n)] = nombre
+        if not nombres:
+            raise SinDatos(f"{Path(ruta).name} no trae la prorrata en {HOJA_PRORRATA}")
+        d = _columnas(ruta, HOJA_PRORRATA, ["B", *nombres], 9, log)
+        return {int(b): {s: d[c][f] for c, s in nombres.items()
+                         if _num(d[c].get(f)) and d[c][f]}
+                for f, b in d["B"].items() if _num(b)}
+    return _recordar("prorrata", ruta, leer)
+
+
+def _reparto(c, ruta, otra, log):
+    """PAGA por suministrador: el pagos_varios repartido con la prorrata de la
+    planilla contra su RESUMEN. El total no basta: un pago puesto en otro cuarto
+    de hora lo deja igual y cambia lo que paga cada uno."""
+    pagos, prorrata = leer_pagos_bloque(ruta, log), leer_prorrata_pegada(otra, log)
+    _, o_paga = leer_resumen(otra, c["hoja"], c["bloques"], log)
+    n_ok, difs = 0, []
+    for b in c["bloques"]:
+        calculo, perdido, bloques = Pagos(), 0.0, set()
+        for t in b.get("suma") or (b["tipo"],):
+            for bl, v in pagos.get(clave_tipo(t), (t, {}))[1].items():
+                partes = prorrata.get(bl, {})
+                suma = sum(partes.values())
+                bloques.add(bl)
+                if not suma:
+                    perdido += v
+                    continue
+                for s, x in partes.items():
+                    calculo.sumar(b["tipo"], s, v * x / suma)
+        n, d = comparar(calculo, o_paga.solo((b["tipo"],)), "PAGA", c["nombre"],
+                        c["tolerancia"], c["tolerancia_rel"], log, mio="csv")
+        n_ok += n
+        if perdido:
+            d.insert(0, (f"{b['tipo']}: pagos en bloques sin prorrata", perdido, 0.0, perdido))
+        if d and b.get("horaria") and all((x - 1) % 4 == 0 for x in bloques):
+            log("        El csv trae cada hora completa en su primer cuarto. Falta "
+                "actualizar pagos_varios: ahora reparte la hora en sus 4 cuartos.")
+        difs += d
+    return n_ok, difs
+
+
+MODOS = {"reparto": _reparto, "mes": _mes, "totales": _totales, "retiros": _retiros,
          "configuracion": _configuracion, "centrales": _centrales,
          "resumen": _resumen, "cuadro1": _cuadro1}
 
@@ -555,7 +649,7 @@ def comprobar(c, rutas, log):
     ``tipo`` ni ``desc``, que los pone el motor)."""
     ruta, otra = rutas.get(c["archivo"]), None
     if ruta is None:
-        log(f"  ? {c['desc']}: falta la planilla 4")
+        log(f"  ? {c['desc']}: falta el archivo que se revisa")
         return {"estado": "SIN DATOS"}
     if c.get("archivo_b"):
         otra = rutas.get(c["archivo_b"])
