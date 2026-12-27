@@ -36,6 +36,13 @@
 #  cercana a las columnas de la tabla de abajo. Si no se encuentra ninguna, se
 #  usan esas columnas fijas y se avisa.
 #
+#  SUBASTAS POR HORA (Italo, 2026-12-27): las Subastas son horarias. En junio la
+#  DB trae una fila por hora, con el pago completo en el primer cuarto (bloques
+#  1, 5, 9...); en septiembre ya traia los 4 cuartos. La planilla 3 cobra cada
+#  hora pareja en sus 4 cuartos, asi que si TODOS los bloques son primeros
+#  cuartos, cada fila se escribe como 4, con un cuarto del pago cada una. Sin
+#  eso el total calza igual, pero cambia lo que paga cada suministrador.
+#
 #  REGLAS
 #  ----------------------------------------------------------------------------
 #  * CONFIGURACION va vacia (asi viene el pagos_varios de referencia).
@@ -113,6 +120,7 @@ ENCABEZADO_CSV = ["Fecha_Hora", "CONFIGURACION", "Central", "Pago",
 FORMATO_FECHA = "%d/%m/%Y %H:%M"
 ENCODING_CSV = "utf-8-sig"          # con BOM: Excel lo abre bien (Ñ, tildes)
 BLOQUES_POR_DIA = 96
+BLOQUES_POR_HORA = 4
 EPS_CERO = 1e-12
 FILAS_BUSCAR_ENCABEZADO = 20
 
@@ -131,7 +139,7 @@ ORDEN_PL = ["p3", "p5", "p6"]
 # la Fecha_Hora se arma desde el bloque. "fila_datos" tambien es respaldo.
 FUENTES = [
     {"nombre": "SUBASTAS", "planilla": "p3", "hoja": "DB", "fila_datos": 3,
-     "fecha": None, "central": "BF", "pago": "BH", "tipo": "BE", "bloque": "BG"},
+     "horaria": True, "fecha": None, "central": "BF", "pago": "BH", "tipo": "BE", "bloque": "BG"},
     {"nombre": "CRA", "planilla": "p5", "hoja": "CÁLCULO_CRA", "fila_datos": 9,
      "fecha": "AV", "central": "AX", "pago": "AY", "tipo": "AZ", "bloque": "BA"},
     {"nombre": "CO_ERNC", "planilla": "p6", "hoja": "ENERGIA_Y_CALCULO_CO_ERNC",
@@ -569,6 +577,22 @@ def leer_matriz(ruta, fte, anio_mes, log):
     return salida, avisos
 
 
+def repartir_horas(filas):
+    """Las filas de una fuente horaria, con cada hora repartida en sus 4 cuartos.
+
+    Solo si todas caen en el primer cuarto de su hora; si no, la planilla ya
+    viene en 15 minutos y se devuelven las mismas filas."""
+    if any((r[5] - 1) % BLOQUES_POR_HORA for r in filas):
+        return filas
+    salida = []
+    for fecha, conf, central, pago, tipo, bloque in filas:
+        inicio = datetime.strptime(fecha, FORMATO_FECHA)
+        for i in range(BLOQUES_POR_HORA):
+            salida.append([(inicio + timedelta(minutes=15 * i)).strftime(FORMATO_FECHA),
+                           conf, central, pago / BLOQUES_POR_HORA, tipo, bloque + i])
+    return salida
+
+
 def leer_fuente(ruta, fte, anio_mes, log):
     """Las filas de una fuente, ya en el formato del CSV, y los avisos."""
     if fte.get("matriz"):
@@ -652,6 +676,12 @@ def leer_fuente(ruta, fte, anio_mes, log):
 
     log(f"    {len(salida)} fila(s) con pago; descartadas {ceros} con pago 0 o "
         f"vacío y {sin_central} sin central")
+    if fte.get("horaria") and salida:
+        repartidas = repartir_horas(salida)
+        if repartidas is not salida:
+            log(f"    vienen por hora: cada pago se reparte en los {BLOQUES_POR_HORA} "
+                f"cuartos de su hora ({len(repartidas)} filas)")
+            salida = repartidas
     if malas:
         avisos.append(f"{fte['nombre']}: {malas} fila(s) omitidas (ver el log)")
     if no_calza:

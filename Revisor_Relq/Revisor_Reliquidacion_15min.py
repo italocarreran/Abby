@@ -339,6 +339,20 @@ def _p4(modo, desc, **extra):
             "tolerancia": TOL_PAGO_EMPRESA, "tolerancia_rel": TOL_PAGO_REL, **extra}
 
 
+# Las tablas del RESUMEN de la 3, la 5 y la 6 (Italo, 2026-12-26: son las de la
+# horaria). "col": la columna del total que ya miran V9, V10 y V11 (fila 7).
+# "fija": donde esta la tabla si los encabezados no bastan. "horaria": el pago
+# es por hora y se reparte parejo en sus 4 cuartos.
+_RES_P3 = [{"tipo": "Subastas", "col": "U", "suma": _P4_SUBASTAS, "horaria": True,
+            "fija": {"empresa": "T", "recibe": "U", "paga": "V", "fila": 9}}]
+_RES_P5 = [{"tipo": "CRA", "col": "D",
+            "fija": {"empresa": "C", "recibe": "D", "paga": "E", "fila": 9}}]
+_RES_P6 = [{"tipo": "REA", "col": "E",
+            "fija": {"empresa": "D", "recibe": "E", "paga": "F", "fila": 9}},
+           {"tipo": "CO_ERNC", "col": "L",
+            "fija": {"empresa": "K", "recibe": "L", "paga": "M", "fila": 9}}]
+
+
 VERIFICADORES = {
     # V8 (Calculo_SobrecostosSSCC: 'SOBRECOSTOS TOTAL'!H1 = 0 y marcas) se saco
     # (usuaria, 2026-10-30): en 15 minutos esa hoja no trae la informacion y
@@ -518,6 +532,13 @@ VERIFICADORES = {
             {"tipo": "igualdad",
              "desc": "REA del csv = planilla 6 RESUMEN!E7 (total REA)",
              "izq": ["PV_REA"], "der": ["P6_E7"]},
+            # El total calza aunque un pago quede en otro cuarto de hora, y eso
+            # cambia lo que paga cada suministrador (junio 2026, Subastas).
+            *(_p4("reparto", f"{que} del csv con la prorrata: PAGA por suministrador = "
+                  f"planilla {n} (RESUMEN)", archivo="a_pagos_varios",
+                  archivo_b=f"a_{n}_p9", nombre=f"P{n}", hoja="RESUMEN", bloques=bloques)
+              for que, n, bloques in (("Subastas", 3, _RES_P3), ("CRA", 5, _RES_P5),
+                                      ("REA y CO_ERNC", 6, _RES_P6))),
         ],
     },
     # V13 (planilla 9: total general A/B = D/E) se saco: en 15 minutos la
@@ -550,28 +571,15 @@ VERIFICADORES = {
                 "Subastas, CRA, CO_ERNC y REA: RECIBE por empresa = pagos_varios",
                 archivo_b="a_pagos_varios", nombre="pagos_varios",
                 tipos=[*_P4_SUBASTAS, "CRA", "CO_ERNC", "REA"]),
-            # "col": la columna del total que ya miran V9, V10 y V11 (fila 7).
-            # El cuadro RESUMEN de la 3, la 5 y la 6 es el de la horaria (Italo,
-            # 2026-12-26). La tabla "fija" sigue la forma de la 11: total en la
-            # fila 7, empresas desde la 9 y la empresa a la izquierda del recibe.
             _p4("resumen", "Subastas por empresa = planilla 3 (RESUMEN)",
                 archivo_b="a_3_p9", nombre="P3", hoja="RESUMEN",
-                bloques=[{"tipo": "Subastas", "col": "U", "suma": _P4_SUBASTAS,
-                          "fija": {"empresa": "T", "recibe": "U", "paga": "V",
-                                   "fila": 9}}]),
+                bloques=_RES_P3),
             _p4("resumen", "CRA por empresa = planilla 5 (RESUMEN)",
                 archivo_b="a_5_p9", nombre="P5", hoja="RESUMEN",
-                bloques=[{"tipo": "CRA", "col": "D",
-                          "fija": {"empresa": "C", "recibe": "D", "paga": "E",
-                                   "fila": 9}}]),
+                bloques=_RES_P5),
             _p4("resumen", "REA y CO_ERNC por empresa = planilla 6 (RESUMEN)",
                 archivo_b="a_6_p9", nombre="P6", hoja="RESUMEN",
-                bloques=[{"tipo": "REA", "col": "E",
-                          "fija": {"empresa": "D", "recibe": "E", "paga": "F",
-                                   "fila": 9}},
-                         {"tipo": "CO_ERNC", "col": "L",
-                          "fija": {"empresa": "K", "recibe": "L", "paga": "M",
-                                   "fila": 9}}]),
+                bloques=_RES_P6),
             _p4("resumen", "BESS por empresa = planilla 11 (Resumen)",
                 archivo_b="a_11_bess", nombre="P11", hoja="Resumen",
                 # Desde el formato de Balance_BESS (octubre 2026, aprox.): B

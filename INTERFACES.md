@@ -41,11 +41,11 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4053 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4061 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 609 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
-- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 846 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
+- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 876 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`](#revisor_relq__15min__actualizadoresactualiza_sc_copy) — 970 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Sobrecostos.py`](#revisor_relq__15min__actualizadoresactualiza_sobrecostospy) — 149 líneas — Actualiza Cálculo_SobrecostosSSCC — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py`](#revisor_relq__15min__actualizadoresactualiza_datospy) — 1323 líneas
@@ -58,7 +58,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
-- [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 580 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
+- [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 674 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
 - [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1553 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/__Horario__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__horario__reemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Access_P9.py`](#revisor_relq__horario__actualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
@@ -1937,6 +1937,9 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 | `CENTRALES_IGNORADAS` | `set()` | Las que se agregaron o descartaron desde la ventana que abre V10 al ver una central "-numero" nueva (revisor/embalses.py, __config__/ centrales_embalse_15min.json). |
 | `VALORES` | `dict de 38 claves: 'PV_SUBASTAS', 'PV_CRA', 'PV_CO_ERNC', …` |  |
 | `_P4_SUBASTAS` | `['CPF(+)', 'CPF(-)', 'CSF(+)', 'CSF(-)', 'CTF(+)', 'CTF(-)']` | Tipos de pago de la planilla 4 que salen de la planilla 3. |
+| `_RES_P3` | `lista de 1 elementos: {'tipo': 'Subastas', 'col': 'U', 'suma': _P4_SUBASTAS, 'horaria': True, 'fija': {'empresa': 'T', 'recibe': 'U', 'paga': 'V', 'fila': 9}}, …` | Las tablas del RESUMEN de la 3, la 5 y la 6 (Italo, 2026-12-26: son las de la horaria). |
+| `_RES_P5` | `lista de 1 elementos: {'tipo': 'CRA', 'col': 'D', 'fija': {'empresa': 'C', 'recibe': 'D', 'paga': 'E', 'fila': 9}}, …` |  |
+| `_RES_P6` | `lista de 2 elementos: {'tipo': 'REA', 'col': 'E', 'fija': {'empresa': 'D', 'recibe': 'E', 'paga': 'F', 'fila': 9}}, {'tipo': 'CO_ERNC', 'col': 'L', 'fija': {'empresa': 'K', 'recibe': 'L', 'paga': 'M', 'fila': 9}}, …` |  |
 | `VERIFICADORES` | `dict de 7 claves: 'V9', 'V10', 'V11', …` |  |
 | `XL` | `('.xlsm', '.xlsx', '.xlsb')` |  |
 | `NODOS` | `lista de 25 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
@@ -2728,11 +2731,12 @@ Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen).
 | `FORMATO_FECHA` | `'%d/%m/%Y %H:%M'` |  |
 | `ENCODING_CSV` | `'utf-8-sig'` |  |
 | `BLOQUES_POR_DIA` | `96` |  |
+| `BLOQUES_POR_HORA` | `4` |  |
 | `EPS_CERO` | `1e-12` |  |
 | `FILAS_BUSCAR_ENCABEZADO` | `20` |  |
 | `PLANILLAS` | `dict de 3 claves: 'p3', 'p5', 'p6', …` |  |
 | `ORDEN_PL` | `['p3', 'p5', 'p6']` |  |
-| `FUENTES` | `lista de 4 elementos: {'nombre': 'SUBASTAS', 'planilla': 'p3', 'hoja': 'DB', 'fila_datos': 3, 'fecha': None, 'central': 'BF', 'pago': 'BH', 'tipo': 'BE', 'bloque': 'BG'}, {'nombre': 'CRA', 'planilla': 'p5', 'hoja': 'CÁLCULO_CRA', 'fila_datos': 9, 'fecha': 'AV', 'central': 'AX', 'pago': 'AY', 'tipo': 'AZ', 'bloque': 'BA'}, {'nombre': 'CO_ERNC', 'planilla': 'p6', 'hoja': 'ENERGIA_Y_CALCULO_CO_ERNC', 'fila_datos': 9, 'fecha': 'BB', 'central': 'BE', 'pago': 'BF', 'tipo': 'BG', 'bloque': 'BD'}, …` | Los cuatro bloques, en el orden en que van en el CSV. |
+| `FUENTES` | `lista de 4 elementos: {'nombre': 'SUBASTAS', 'planilla': 'p3', 'hoja': 'DB', 'fila_datos': 3, 'horaria': True, 'fecha': None, 'central': 'BF', 'pago': 'BH', 'tipo': 'BE', 'bloque': 'BG'}, {'nombre': 'CRA', 'planilla': 'p5', 'hoja': 'CÁLCULO_CRA', 'fila_datos': 9, 'fecha': 'AV', 'central': 'AX', 'pago': 'AY', 'tipo': 'AZ', 'bloque': 'BA'}, {'nombre': 'CO_ERNC', 'planilla': 'p6', 'hoja': 'ENERGIA_Y_CALCULO_CO_ERNC', 'fila_datos': 9, 'fecha': 'BB', 'central': 'BE', 'pago': 'BF', 'tipo': 'BG', 'bloque': 'BD'}, …` | Los cuatro bloques, en el orden en que van en el CSV. |
 | `ENCABEZADOS` | `dict de 5 claves: 'pago', 'central', 'tipo', …` | Encabezados aceptados por campo, en orden de preferencia (se comparan sin tildes, espacios ni guiones bajos). |
 | `CAMPOS_OPCIONALES` | `('fecha',)` |  |
 | `ZONA_ENCABEZADO` | `('A', 'EZ')` |  |
@@ -2813,6 +2817,13 @@ REA como matriz: una fila del CSV por central (columna) y bloque (fila)
 con monto distinto de 0. Orden: central por central, como la tabla de antes.
 Si B viene solo en la primera fila de cada dia (celdas combinadas), se
 arrastra hacia abajo.
+
+#### `def repartir_horas(filas)`
+
+Las filas de una fuente horaria, con cada hora repartida en sus 4 cuartos.
+
+Solo si todas caen en el primer cuarto de su hora; si no, la planilla ya
+viene en 15 minutos y se devuelven las mismas filas.
 
 #### `def leer_fuente(ruta, fte, anio_mes, log)`
 
@@ -3823,6 +3834,7 @@ mismo, devuelve el valor guardado sin abrir el archivo.
 ## `Revisor_Relq/__15min__/revisor/planilla4.py`
 
 > V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
+> Tambien el reparto por suministrador del pagos_varios (V12, ver ``_reparto``).
 >
 > La planilla 4 de 15 minutos no se parece a la horaria: no tiene la hoja
 > VERIFICADORES. Trae
@@ -3836,11 +3848,9 @@ mismo, devuelve el valor guardado sin abrir el archivo.
 > compara por empresa y tipo de pago: lo que RECIBE cada empresa y lo que PAGA
 > cada suministrador. No conoce la ventana: recibe las rutas y devuelve datos.
 >
-> Una tabla de pagos es ``{(clave_tipo, clave_empresa): monto}``; los nombres tal
->
 > *(el encabezado sigue arriba de todo en el archivo)*
 
-**Importa:** `__comun__`, `pathlib`, `re`, `revisor`
+**Importa:** `__comun__`, `datetime`, `pathlib`, `re`, `revisor`
 
 ### Constantes
 
@@ -3849,11 +3859,12 @@ mismo, devuelve el valor guardado sin abrir el archivo.
 | `PREFIJO_EMPRESAS` | `'PAGO_EMPRESA'` |  |
 | `HOJA_RETIRO` | `'PAGO_RETIRO'` |  |
 | `HOJA_CONFIG` | `'PAGO_Configuracion'` |  |
+| `HOJA_PRORRATA` | `'PRORRATA_RETIROS'` |  |
 | `HOJA_CENTRALES` | `'Configuracion Empresa'` |  |
 | `RENOMBRES` | `{'C.FREC': 'SC_SSCC'}` | El mismo pago se llama C.Frec en la 9 y SC_SSCC en la 4. |
 | `SUBASTAS` | `('CPF(+)', 'CPF(-)', 'CSF(+)', 'CSF(-)', 'CTF(+)', 'CTF(-)')` |  |
 | `_CACHE` | `{}` |  |
-| `MODOS` | `dict de 7 claves: 'mes', 'totales', 'retiros', …` |  |
+| `MODOS` | `dict de 8 claves: 'reparto', 'mes', 'totales', …` |  |
 
 ### Clases
 
@@ -3925,7 +3936,7 @@ pedir. Los avisos se repiten siempre en el log.
 
 True si a y b difieren en mas que la tolerancia (pesos o relativa).
 
-#### `def comparar(p4, otro, que, nombre, tol, tol_rel, log)`
+#### `def comparar(p4, otro, que, nombre, tol, tol_rel, log, mio='P4')`
 
 Compara dos ``Pagos`` empresa por empresa y tipo por tipo, en magnitud.
 Lo que esta en un solo lado cuenta como 0 en el otro. Devuelve (n_ok, difs),
@@ -3950,6 +3961,18 @@ La planilla 4 con los cambios de dueno que se saltaron en V14 y que ya
 estan corregidos en la planilla 1. Mueve de la empresa vieja a la nueva solo
 lo que en la 1 ya cambio, por tipo y sin pasar del monto saltado; lo que
 falta corregir se avisa.
+
+#### `def leer_pagos_bloque(ruta, log)`
+
+{clave_tipo: (tipo, {bloque: monto})} del pagos_varios.
+
+El bloque es el de la prorrata: en septiembre no existen los 4 del dia que
+parte a la 01:00, y el prorrateador los descuenta desde la fecha.
+
+#### `def leer_prorrata_pegada(ruta, log)`
+
+{bloque: {suministrador: parte}} de PRORRATA_RETIROS: B8 «Hora» y los
+suministradores hasta la primera vacia (mas a la derecha hay montos).
 
 #### `def comprobar(c, rutas, log)`
 
@@ -5491,6 +5514,7 @@ Cada una es un punto donde un cambio hay que hacerlo en varios lados a la vez. C
 | `APP_TITULO` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `BASE` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `BLOQUES_POR_DIA` | `Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py` |
+| `BLOQUES_POR_HORA` | `Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py` |
 | `CARPETA` | `Revisor_Relq/__comun__/config.py`, `Revisor_Relq/__comun__/salidas.py` |
 | `CARPETA_ANTERIOR` | `Revisor_Relq/__comun__/config.py`, `Revisor_Relq/__comun__/salidas.py` |
 | `CENTRALES_EMBALSE` | `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/__Horario__/actualizadores/Actualiza_SC_CO.py` |

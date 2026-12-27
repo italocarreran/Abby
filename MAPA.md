@@ -573,7 +573,10 @@ y el paquete `revisor/`, salvo lo indicado).
   punto decimal, UTF-8 con BOM (si no, Excel daña la Ñ), CRLF; repara y avisa
   las centrales que vienen como «CABAÃ‘A»; escritura `.tmp` + `os.replace`. Avisa si
   un bloque no calza con su fecha (`(día−1)×96 + hora×4 + min/15 + 1`: cambio
-  de hora) o si una fecha no es del mes. Solo lee: ZIP/XML, con xlwings de
+  de hora) o si una fecha no es del mes. **Subastas por hora (2026-12-27,
+  `repartir_horas`):** si todos los bloques de Subastas son el primer cuarto de
+  su hora (la `DB` de junio), cada fila sale como 4, con un cuarto del pago cada
+  una; si ya vienen en 15 minutos no se tocan. Solo lee: ZIP/XML, con xlwings de
   respaldo.
 - **Revisor 15 min:** nodo `a_pagos_varios` (`crea_salida=True`): en rojo si no
   existe, pero con el botón «Actualizar data» activo, que es el que lo crea.
@@ -585,7 +588,11 @@ y el paquete `revisor/`, salvo lo indicado).
   planilla 6 `L7`, REA = planilla 6 `E7` (los mismos totales con que el V12
   horario cuadraba el `Ocupar_este.mdb`). Previas V9, V10, V11. Las sumas son
   `excel_col` sobre el csv (`PV_*`, hoja `(csv)`), que
-  `lectores.leer_columna_excel` lee con `__comun__/csv_columnas.py`.
+  `lectores.leer_columna_excel` lee con `__comun__/csv_columnas.py`. Además
+  (2026-12-27) el **reparto por suministrador**: `planilla4._reparto` multiplica
+  el csv, bloque por bloque, por la `PRORRATA_RETIROS` pegada en la 3, la 5 y la
+  6 y lo compara con el PAGA de su RESUMEN. El total no veía un pago puesto en
+  otro cuarto de hora.
 - **Validado** contra el `pagos_varios_2609.csv` de la usuaria (planillas
   sintéticas con esos datos): mismas 40.248 filas, orden, centrales, tipos,
   bloques y totales por tipo. Pruebas: `actualizadores/test_pagos_varios.py`.
