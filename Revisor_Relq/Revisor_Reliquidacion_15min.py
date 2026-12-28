@@ -4,9 +4,9 @@ Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 =========================================================
 Ventana que replica la estructura de carpetas de "02 CASO RELIQUIDACION" y permite:
 
-  * ACTUALIZAR  -> ubica todos los archivos, compara copias contra su maestro por
-                   fecha y hora de modificacion (pinta AMARILLO las copias
-                   desactualizadas, ROJO lo que falta) y revisa la vigencia de
+  * ACTUALIZAR  -> ubica todos los archivos, pinta AMARILLO los
+                   entregables que quedaron en la carpeta antigua y ROJO lo
+                   que falta, y revisa la vigencia de
                    las verificaciones de valores.
   * VERIFICAR   -> boton por archivo que compara sumas de sobrecostos entre
                    archivos (.xlsm / .xlsx) y deja registrada la verificacion
@@ -24,7 +24,6 @@ from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 from datetime import datetime
 import json, subprocess, sys, re, socket, os, traceback, unicodedata, time, csv
-import shutil
 import threading, queue
 
 def _morir_import(mensaje, titulo="Falta la carpeta __comun__/"):
@@ -822,7 +821,7 @@ VERIFICADORES = {
 # =============================================================================
 #  Definicion del arbol de carpetas / archivos
 #  tipo: "carpeta" | "archivo"
-#  espejo: id del archivo maestro con el que se compara la fecha de modificacion
+#  antes: carpeta donde estaba el archivo hasta 2026-12 (ver revisor/entregables.py)
 # =============================================================================
 # Modo 15 minutos: ya no existen los detalles diarios, el CCA, el 02
 # Consolidado_Tabulado ni las bases Access (03b ENTRADA_SOB_SSCC, 03b
@@ -845,79 +844,76 @@ NODOS = [
     dict(id="a_sscc_desempeno", tipo="archivo", pref="    └── ",
          texto="SSCC_Desempeno*.xlsx|xlsm   (origen de las hojas FD)",
          carpeta=["FD"], sube=True, solo_info=True,
-         patron=r"^sscc_desempeno", ext=XL, espejo=None),
+         patron=r"^sscc_desempeno", ext=XL),
 
     dict(id="c_ent", tipo="carpeta", pref="├── ", texto="00 Entregables/"),
 
     dict(id="c_ent_sob", tipo="carpeta", pref="│   ├── ", texto="01 Sobrecostos/"),
-    dict(id="a_calc_sscc_ent", tipo="archivo", pref="│   │   └── ", texto="Cálculo_SobrecostosSSCC_AAMM_*.xlsm",
-         carpeta=["00 Entregables", "01 Sobrecostos"],
-         patron=r"^calculo_sobrecostossscc_", ext=XL, espejo="a_calc_sscc_01"),
+    # Cálculo_SobrecostosSSCC y las planillas 3, 5 y 6 se trabajan aca (Italo,
+    # 2026-12-28); antes el maestro estaba afuera, en la carpeta "antes", donde
+    # todavia se buscan por los meses anteriores (revisor/entregables.py). Los id
+    # conservan el "_01" y el "_p9" a proposito: con ellos estan guardadas las
+    # verificaciones de esos meses.
+    dict(id="a_calc_sscc_01", tipo="archivo", pref="│   │   └── ", texto="Cálculo_SobrecostosSSCC_AAMM_*.xlsm",
+         carpeta=["00 Entregables", "01 Sobrecostos"], antes=["01 Sobrecostos"],
+         patron=r"^calculo_sobrecostossscc_", ext=XL),
 
     dict(id="a_0_cuadros", tipo="archivo", pref="│   ├── ", texto="0_CUADROS_RELIQUIDACIÓN SSCC_AAMM_*.xlsm",
-         carpeta=["00 Entregables"], patron=r"^0_cuadros", ext=XL, espejo=None),
+         carpeta=["00 Entregables"], patron=r"^0_cuadros", ext=XL),
     dict(id="a_1_cuadros", tipo="archivo", pref="│   ├── ", texto="1_CUADROS_PAGO_SSCC_AAMM_*.xlsm",
-         carpeta=["00 Entregables"], patron=r"^1_cuadros", ext=XL, espejo=None),
-    # Las 3, 5 y 6 se trabajan aca (Italo, 2026-12-28); antes el maestro estaba en
-    # 04 Planilla 9. "entregable": se busca tambien alla, por los meses
-    # anteriores (revisor/entregables.py). El id conserva el "_p9" a proposito:
-    # con el estan guardadas las verificaciones de esos meses.
+         carpeta=["00 Entregables"], patron=r"^1_cuadros", ext=XL),
     dict(id="a_3_p9", tipo="archivo", pref="│   ├── ", texto="3_REMUNERACIÓN_SUBASTAS_E_ID_AAMM_*.xlsm",
-         carpeta=["00 Entregables"], patron=r"^3_remuneracion_subastas", ext=XL, espejo=None,
-         entregable=True),
+         carpeta=["00 Entregables"], patron=r"^3_remuneracion_subastas", ext=XL,
+         antes=["04 Planilla 9"]),
     dict(id="a_4_rem", tipo="archivo", pref="│   ├── ", texto="4_REMUNERACIÓN_SC_CO_Y_Pagos_Retiros_AAMM_*.xlsx",
-         carpeta=["00 Entregables"], patron=r"^4_remuneracion_sc", ext=XL, espejo=None),
+         carpeta=["00 Entregables"], patron=r"^4_remuneracion_sc", ext=XL),
     dict(id="a_5_p9", tipo="archivo", pref="│   ├── ", texto="5_REMUNERACIÓN_CRA_AAMM_*.xlsx",
-         carpeta=["00 Entregables"], patron=r"^5_remuneracion_cra", ext=XL, espejo=None,
-         entregable=True),
+         carpeta=["00 Entregables"], patron=r"^5_remuneracion_cra", ext=XL,
+         antes=["04 Planilla 9"]),
     dict(id="a_6_p9", tipo="archivo", pref="│   ├── ", texto="6_REMUNERACIÓN_REA_Y_CO_ERNC_AAMM_*.xlsx",
-         carpeta=["00 Entregables"], patron=r"^6_remuneracion_rea", ext=XL, espejo=None,
-         entregable=True),
+         carpeta=["00 Entregables"], patron=r"^6_remuneracion_rea", ext=XL,
+         antes=["04 Planilla 9"]),
     # Origen del pago de control de contingencias (EDAC) de la planilla 1. Por
     # lo general no se actualiza; Actualiza_Cuadro1.py lo deja elegir.
     dict(id="a_8_cc", tipo="archivo", pref="│   ├── ",
          texto="8_REMUNERACIÓN_CONTROL_CONTINGENCIAS_AAMM_*.xlsx",
-         carpeta=["00 Entregables"], patron=r"^8_remuneracion_control", ext=XL,
-         espejo=None),
+         carpeta=["00 Entregables"], patron=r"^8_remuneracion_control", ext=XL),
     # 15 minutos: la planilla 9 es un csv.
     dict(id="a_9_pagos", tipo="archivo", pref="│   ├── ", texto="9_Pagos_Retiros_AAMM_*.csv",
-         carpeta=["00 Entregables"], patron=r"^9_pagos_retiros(?!_plabacom)", ext=(".csv",), espejo=None),
+         carpeta=["00 Entregables"], patron=r"^9_pagos_retiros(?!_plabacom)", ext=(".csv",)),
     # Origen del BESS de la planilla 4 (lo compara V14).
     dict(id="a_11_bess", tipo="archivo", pref="│   └── ", texto="11_PAGOS_BESS_AAMM_*.xlsx",
-         carpeta=["00 Entregables"], patron=r"^11_pagos_bess", ext=XL, espejo=None),
+         carpeta=["00 Entregables"], patron=r"^11_pagos_bess", ext=XL),
 
-    dict(id="c_sob", tipo="carpeta", pref="├── ", texto="01 Sobrecostos/          « MAESTRO »"),
-    dict(id="a_calc_sscc_01", tipo="archivo", pref="│   ├── ", texto="Cálculo_SobrecostosSSCC_AAMM_*.xlsm  (maestro)",
-         carpeta=["01 Sobrecostos"], patron=r"^calculo_sobrecostossscc_", ext=XL, espejo=None),
+    dict(id="c_sob", tipo="carpeta", pref="├── ", texto="01 Sobrecostos/          « ENTRADAS SC_Cfrec »"),
     # 15 minutos: Reorganiza_SC_Cfrec.py arma la salida para Coyailen desde este
     # csv, en la misma carpeta (usuaria, 2026-10-29). La salida es
     # "crea_salida": en rojo si falta, con el boton activo.
     dict(id="a_sc_cfrec", tipo="archivo", pref="│   ├── ",
          texto="SC_CfrecSinFD_AAMM.csv   (entrada para Coyailen)",
          carpeta=["01 Sobrecostos"], patron=r"^sc_cfrecsinfd_(?!.*para_coyailen$)",
-         ext=(".csv",), espejo=None),
+         ext=(".csv",)),
     dict(id="a_sc_cfrec_coyailen", tipo="archivo", pref="│   └── ",
          texto="SC_CfrecSinFD_AAMM_para_coyailen.csv",
          carpeta=["01 Sobrecostos"], patron=r"^sc_cfrecsinfd_.*para_coyailen$",
-         ext=(".csv",), espejo=None, crea_salida=True),
+         ext=(".csv",), crea_salida=True),
 
     dict(id="c_p9", tipo="carpeta", pref="└── ", texto="04 Planilla 9/          « ENTRADAS y pagos_varios »"),
     dict(id="a_prorrata", tipo="archivo", pref="    ├── ", texto="Prorrata_Retiros_AAMM_*.xlsx",
-         carpeta=["04 Planilla 9"], patron=r"^prorrata_retiros", ext=XL, espejo=None),
+         carpeta=["04 Planilla 9"], patron=r"^prorrata_retiros", ext=XL),
     # 15 minutos: el CO de «SC y CO» sale de este csv, que reemplaza al
     # Calculo_CO (la carpeta 02 Costo de Oportunidad ya no se usa). Va en
     # 04 Planilla 9 (confirmado por la usuaria, 2026-10-23).
     dict(id="a_reporte_cra", tipo="archivo", pref="    ├── ",
          texto="Reporte_CRA_15min_AAMM.csv   (origen del CO de «SC y CO»)",
-         carpeta=["04 Planilla 9"], patron=r"^reporte_cra", ext=(".csv",), espejo=None),
+         carpeta=["04 Planilla 9"], patron=r"^reporte_cra", ext=(".csv",)),
     # 15 minutos: reemplaza al Access Ocupar_este_para_Reliquidacion. Lo arma
     # Actualiza_Pagos_Varios.py desde las planillas 3, 5 y 6. "crea_salida": si
     # no existe se pinta en rojo, pero el boton queda activo, porque es
     # justamente el que lo crea.
     dict(id="a_pagos_varios", tipo="archivo", pref="    └── ",
          texto="pagos_varios_AAMM.csv   (Subastas + CRA + CO_ERNC + REA)",
-         carpeta=["04 Planilla 9"], patron=r"^pagos_varios", ext=(".csv",),
-         espejo=None, crea_salida=True),
+         carpeta=["04 Planilla 9"], patron=r"^pagos_varios", ext=(".csv",), crea_salida=True),
 ]
 
 NODO_POR_ID = {n["id"]: n for n in NODOS}
@@ -932,8 +928,7 @@ def _base_de(base, nodo):
 # =============================================================================
 #  Botón "Actualizar data": qué script lanza cada archivo maestro
 # =============================================================================
-# Solo va en los archivos que el usuario edita. La copia de
-# Cálculo_SobrecostosSSCC en "00 Entregables" se actualiza copiando el maestro.
+# Solo va en los archivos que el usuario edita.
 #   script   : ruta relativa a la carpeta del revisor. Puede traer subcarpeta.
 #   planilla : para Actualiza_datos.py, cual radio preseleccionar.
 #   texto    : rotulo del boton (por omision "Actualizar data").
@@ -1573,46 +1568,6 @@ def celdas_de_rango(texto):
     return None
 
 
-# =============================================================================
-#  "Traer maestro": rehacer una copia a partir de su maestro
-# =============================================================================
-# La copia de Cálculo_SobrecostosSSCC en "00 Entregables" no se genera con un
-# script: se copia del maestro a mano. Este boton hace eso mismo.
-#
-# CLAVE: se copia con shutil.copy2, que CONSERVA la fecha de modificacion. Si se
-# copiara con copy() a secas, la copia quedaria con la fecha de ahora y el revisor
-# la seguiria marcando en amarillo, porque compara justamente por fecha.
-
-
-def plan_traer_maestro(nodo, ruta_copia, ruta_maestro, carpeta_copia):
-    """Arma la lista de operaciones, sin tocar el disco.
-
-    Devuelve (acciones, avisos). Cada accion es
-        ("copiar"|"reemplazar"|"borrar", origen_o_None, destino, etiqueta)
-
-    Se separa del ejecutor a proposito: asi se puede mostrar al usuario exactamente
-    que se va a hacer ANTES de hacerlo, y se puede probar sin borrar nada.
-    """
-    acciones, avisos = [], []
-
-    if ruta_maestro is None:
-        avisos.append("No se encontro el archivo maestro.")
-        return [], avisos
-    if carpeta_copia is None:
-        avisos.append("No existe la carpeta de destino.")
-        return [], avisos
-    destino = carpeta_copia / ruta_maestro.name
-    if ruta_copia is None:
-        acciones.append(("copiar", ruta_maestro, destino, ruta_maestro.name))
-    elif iguales_mtime(mtime(ruta_maestro), mtime(ruta_copia)):
-        pass                                       # ya esta al dia
-    else:
-        if ruta_copia.name != ruta_maestro.name:
-            acciones.append(("borrar", None, ruta_copia, ruta_copia.name))
-        acciones.append(("reemplazar", ruta_maestro, destino, ruta_maestro.name))
-    return acciones, avisos
-
-
 def ids_de_verificacion(vid):
     """Nodos del arbol que un verificador necesita leer.
 
@@ -1851,7 +1806,7 @@ class Revisor:
         self.cfg = leer_config()
         aviso_procesos = self._renombrar_procesos()
         self.rutas = {}          # id -> Path | None
-        self.ubicadas = {}       # planillas 3, 5 y 6: id -> (entregables, 04 Planilla 9)
+        self.ubicadas = {}       # nodos con "antes": id -> (entregables, antigua)
         self.filas = {}          # id -> dict de widgets
         self.cola = queue.Queue()
         # Centrales "-numero" fuera de la lista que vio la ultima tanda de
@@ -2022,7 +1977,7 @@ class Revisor:
         # --- leyenda
         leyenda = tk.Frame(contenedor)
         leyenda.pack(fill="x", padx=18, pady=(2, 6))
-        for txt, bg, fg in [("desactualizado (copia ≠ maestro)", C_AMARILLO, "black"),
+        for txt, bg, fg in [("quedó en la carpeta antigua", C_AMARILLO, "black"),
                             ("falta el archivo", C_NEUTRO, C_FALTA),
                             ("verificación vigente", C_NEUTRO, C_OK),
                             ("aprobado manual (casos saltados)", C_AMARILLO, "black"),
@@ -2124,19 +2079,9 @@ class Revisor:
             ba.pack(fill="x")
             widgets.setdefault("btn_act_data", []).append(ba)
 
-        # "Traer maestro": va solo en las filas que SON copia de otra, o sea las
-        # que declaran espejo. No hay que listarlas a mano: el espejo ya dice
-        # cuales son. Va en la misma columna que los otros botones.
-        if nodo.get("espejo"):
-            bm = tk.Button(col, text="Traer maestro", font=("Segoe UI", 8),
-                           bg="#e8eef7", **BAJO,
-                           command=lambda i=nodo["id"]: self._traer_maestro(i))
-            bm.pack(fill="x")
-            widgets.setdefault("btn_acciones", []).append(bm)
-
-        # Planillas 3, 5 y 6 de meses anteriores: _releer lo muestra solo cuando
-        # todavia hay una en 04 Planilla 9.
-        if nodo.get("entregable"):
+        # Entregables de meses anteriores: _releer lo muestra solo cuando todavia
+        # hay uno en la carpeta antigua.
+        if nodo.get("antes"):
             be = tk.Button(col, text="Dejar solo en Entregables", font=("Segoe UI", 8),
                            bg="#fff4c2", **BAJO,
                            command=lambda i=nodo["id"]: self._dejar_en_entregables(i))
@@ -2466,7 +2411,7 @@ class Revisor:
 
     def avisar_si_bloqueado(self):
         """True (y lo avisa) si el caso abierto esta bloqueado. Lo consultan
-        lanzar un actualizador, «Traer maestro» y exportar el CPRT; verificar
+        lanzar un actualizador, «Dejar solo en Entregables» y exportar el CPRT; verificar
         no, porque solo lee."""
         self._actualizar_bloqueo()
         if self.bloqueo is None:
@@ -2475,7 +2420,7 @@ class Revisor:
         messagebox.showwarning(
             "Caso bloqueado",
             "Este caso está bloqueado: no se lanzan actualizadores, no se trae "
-            "ningún maestro ni se exporta el CPRT.\n\n"
+            "ningún archivo a Entregables ni se exporta el CPRT.\n\n"
             + (f"Lo bloqueó {info['quien']} el {info['cuando']}.\n\n"
                if info.get("quien") else "")
             + "Si de verdad hay que correrlo, usa «Desbloquear caso» (arriba, "
@@ -2496,7 +2441,7 @@ class Revisor:
                 if not messagebox.askyesno(
                         "Bloquear caso",
                         f"¿Bloquear {nombre}?\n\n{base}\n\nMientras esté bloqueado "
-                        "no se lanzan actualizadores, no se trae ningún maestro ni "
+                        "no se lanzan actualizadores, no se mueve nada a Entregables ni "
                         "se exporta el CPRT (verificar sí se puede). Queda un "
                         f"archivo {_balance.ARCHIVO_BLOQUEO} en la carpeta: lo ve "
                         "cualquiera que la abra."):
@@ -2587,15 +2532,6 @@ class Revisor:
         parcial = bool(solo_ids) and bool(self.rutas)
         if parcial:
             solo_ids = set(solo_ids)
-            # Los espejos de los nodos pedidos entran igual: se comparan fechas
-            # contra el maestro y hace falta tener resuelta su ruta.
-            for nid in list(solo_ids):
-                esp = NODO_POR_ID.get(nid, {}).get("espejo")
-                if esp:
-                    solo_ids.add(esp)
-            for nodo in NODOS:
-                if nodo.get("espejo") in solo_ids:
-                    solo_ids.add(nodo["id"])
 
         # Al log solo van los problemas (Italo, 2026-12-28): lo que falta, lo
         # desactualizado y lo vencido se ve en el arbol.
@@ -2625,8 +2561,9 @@ class Revisor:
                 continue
             if parcial and nodo["id"] not in solo_ids:
                 continue
-            if nodo.get("entregable"):
-                par = _entregables.ubicar(base, nodo["patron"], nodo["ext"])
+            if nodo.get("antes"):
+                par = _entregables.ubicar(base, (nodo["carpeta"], nodo["antes"]),
+                                          nodo["patron"], nodo["ext"])
                 self.ubicadas[nodo["id"]] = par
                 self.rutas[nodo["id"]] = _entregables.vigente(*par)
                 continue
@@ -2674,7 +2611,7 @@ class Revisor:
                 CACHE.cargar(None)
                 self.log("  Sin AAMM: las verificaciones no se podrán guardar.")
 
-        # 2) pintar archivos y comparar espejos
+        # 2) pintar archivos
         for nodo in NODOS:
             if nodo["tipo"] == "carpeta":
                 continue
@@ -2685,10 +2622,10 @@ class Revisor:
             w["estado"].config(bg=C_NEUTRO, fg="black", text="")
 
             r = self.rutas[nodo["id"]]
-            aviso_p9 = (_entregables.aviso(*self.ubicadas[nodo["id"]])
-                        if nodo.get("entregable") else None)
+            aviso_antes = (_entregables.aviso(*self.ubicadas[nodo["id"]])
+                           if nodo.get("antes") else None)
             if "btn_entregable" in w:
-                if aviso_p9:
+                if aviso_antes:
                     w["btn_entregable"].pack(fill="x")
                 else:
                     w["btn_entregable"].pack_forget()
@@ -2719,24 +2656,11 @@ class Revisor:
                                                  "origen (no se verifica)"),
                                    fg=C_GRIS)
                 continue
-            if aviso_p9:
+            if aviso_antes:
                 w["lbl"].config(bg=C_AMARILLO)
-                w["estado"].config(text=aviso_p9, bg=C_AMARILLO, fg="black")
+                w["estado"].config(text=aviso_antes, bg=C_AMARILLO, fg="black")
                 continue
-            esp = nodo.get("espejo")
-            if not esp:
-                w["estado"].config(text="ok", fg=C_OK)
-                continue
-
-            maestro = self.rutas.get(esp)
-            if maestro is None:
-                w["estado"].config(text="falta el maestro", fg=C_FALTA)
-                continue
-            if iguales_mtime(mtime(r), mtime(maestro)):
-                w["estado"].config(text="igual al maestro", fg=C_OK)
-            else:
-                w["lbl"].config(bg=C_AMARILLO)
-                w["estado"].config(text="DESACTUALIZADO", bg=C_AMARILLO, fg="black")
+            w["estado"].config(text="ok", fg=C_OK)
 
         # 3) vigencia de verificaciones. Es en memoria, no toca el disco.
         self._actualizar_verificaciones()
@@ -2760,134 +2684,24 @@ class Revisor:
     def _lanzar_actualizador(self, nid, indice=0):
         return _lanzamiento.lanzar_actualizador(self, nid, indice=indice)
 
-    def _traer_maestro(self, nid):
-        """Rehace esta copia a partir de su maestro."""
-        if self.avisar_si_bloqueado():
-            return
-        nodo = NODO_POR_ID[nid]
-        esp = nodo.get("espejo")
-        if not esp:
-            return
-        maestro = NODO_POR_ID[esp]
-
-        # Se relee primero: si el maestro cambio recien, hay que copiar el de
-        # ahora y no el que estaba en memoria.
-        if not self.actualizar(motivo=f"previo a traer el maestro de {nid}",
-                               solo_ids={nid, esp}):
-            return
-
-        base = Path(self.var_base.get())
-        carpeta_copia = resolver_carpeta(_base_de(base, nodo), nodo["carpeta"])
-        acciones, avisos = plan_traer_maestro(
-            nodo,
-            self.rutas.get(nid), self.rutas.get(esp),
-            carpeta_copia)
-
-        if avisos:
-            messagebox.showwarning("No se puede traer el maestro",
-                                   "\n".join(avisos))
-            for a in avisos:
-                self.log(f"  {a}")
-            return
-        if not acciones:
-            messagebox.showinfo("Ya está al día",
-                                f"{nodo['texto']}\n\nYa coincide con el maestro. "
-                                "No hay nada que copiar.")
-            return
-
-        n_reemp = sum(1 for a in acciones if a[0] == "reemplazar")
-        n_borrar = sum(1 for a in acciones if a[0] == "borrar")
-
-        # Nada abierto en Excel: si un destino esta tomado, la copia falla a medias
-        # y quedaria la carpeta con una parte vieja y otra nueva.
-        tomados = []
-        for tipo, _, destino, _ in acciones:
-            if destino.exists() and self._bloqueado_para_escritura(destino):
-                tomados.append(destino)
-        if tomados:
-            nombres = "\n".join(f"  • {t.name}" for t in tomados[:10])
-            messagebox.showwarning(
-                "Hay archivos en uso",
-                "No se puede escribir en:\n\n" + nombres +
-                "\n\nCiérralos y volvé a intentar.")
-            self.log(f"  NO se trajo el maestro: {len(tomados)} archivo(s) en uso")
-            for t in tomados:
-                self.log(f"     en uso: {t}")
-            return
-
-        # Si la copia no existe, se copia sin preguntar nada. Solo se confirma
-        # cuando se va a pisar o borrar algo que ya esta, y con una pregunta corta.
-        if n_reemp or n_borrar:
-            pisa = [destino.name for tipo, _, destino, _ in acciones
-                    if tipo == "reemplazar"]
-            borra = [destino.name for tipo, _, destino, _ in acciones
-                     if tipo == "borrar"]
-            if len(acciones) <= 2 and len(pisa) <= 1:
-                # El caso de siempre: un archivo suelto (si cambio de nombre, se
-                # borra el viejo y se copia el nuevo).
-                viejo = borra[0] if borra else (pisa[0] if pisa else "")
-                texto = (f"«{viejo}» ya existe.\n\n¿Seguro que desea reemplazarlo"
-                         + (f" por «{pisa[0]}»" if borra and pisa and pisa[0] != viejo
-                            else "") + "?")
-            else:
-                texto = (f"Ya existen {n_reemp + n_borrar} archivo(s) en el destino "
-                         f"({n_reemp} a reemplazar, {n_borrar} a borrar).\n\n"
-                         "¿Seguro que desea reemplazarlos?")
-            if not messagebox.askyesno("Reemplazar", texto):
-                return
-
-        self.log("-" * 96)
-        self.log(f"TRAER MAESTRO  {datetime.now():%d-%m-%Y %H:%M:%S}")
-        self.log(f"  copia   : {nodo['texto']}")
-        self.log(f"  maestro : {maestro['texto']}")
-        self.log(f"  destino : {carpeta_copia}")
-
-        ok, fallos = 0, []
-        for tipo, origen, destino, etiqueta in acciones:
-            try:
-                if tipo == "borrar":
-                    destino.unlink()
-                    self.log(f"     borrado    {destino.name}")
-                else:
-                    destino.parent.mkdir(parents=True, exist_ok=True)
-                    # copy2 conserva la fecha de modificacion, que es lo que el
-                    # revisor compara. Con copy() a secas quedaria en amarillo.
-                    shutil.copy2(str(origen), str(destino))
-                    self.log(f"     {'copiado ' if tipo == 'copiar' else 'reemplazado'}"
-                             f"  {destino.name}   ({fmt_fecha(mtime(destino))})")
-                ok += 1
-            except Exception as e:
-                fallos.append((etiqueta, e))
-                self.log(f"     ERROR en {etiqueta}: {e}")
-
-        self.log(f"  {ok} de {len(acciones)} operación(es) sin problemas.")
-        # Se relee para que el árbol muestre el resultado al toque.
-        self.actualizar(motivo="después de traer el maestro", solo_ids={nid, esp})
-
-        # Si salio bien no se avisa nada: queda en la bitacora y el arbol ya
-        # lo muestra. Solo se avisa si algo fallo.
-        if fallos:
-            messagebox.showerror(
-                "Terminó con errores",
-                f"{ok} de {len(acciones)} operaciones salieron bien.\n\n"
-                f"Falló en {len(fallos)}; el detalle está en la bitácora.")
-
     def _dejar_en_entregables(self, nid):
-        """Planilla 3, 5 o 6 que quedo en 04 Planilla 9: deja una sola, la mas
-        nueva, en 00 Entregables. Siempre pregunta antes: puede borrar."""
+        """Entregable que quedo en la carpeta antigua: deja uno solo, el mas
+        nuevo, en 00 Entregables. Siempre pregunta antes: puede borrar."""
         if self.avisar_si_bloqueado():
             return
-        if not self.actualizar(motivo="previo a dejarla solo en Entregables",
+        if not self.actualizar(motivo="previo a dejarlo solo en Entregables",
                                solo_ids={nid}):
             return
         ent, antigua = self.ubicadas[nid]
+        nodo, base = NODO_POR_ID[nid], Path(self.var_base.get())
         try:
-            mover, borrar = _entregables.plan(Path(self.var_base.get()), ent, antigua)
+            mover, borrar = _entregables.plan(
+                base, (nodo["carpeta"], nodo["antes"]), ent, antigua)
         except ValueError as e:
             messagebox.showwarning("Dejar solo en Entregables", str(e))
             return
         if not mover and not borrar:
-            return                      # ya la sacaron: el arbol recien se releyo
+            return                      # ya lo sacaron: el arbol recien se releyo
 
         tomados = [r for r in (ent, antigua) if r is not None
                    and self._bloqueado_para_escritura(r)]
@@ -2895,11 +2709,12 @@ class Revisor:
             messagebox.showwarning(
                 "El archivo está en uso",
                 "Ciérralo y vuelve a intentar:\n\n"
-                + "\n".join(f"{r.parent.name}\\{r.name}" for r in tomados))
+                + "\n".join(str(r.relative_to(base)) for r in tomados))
             return
 
+        # Ruta desde el caso: hay dos carpetas que se llaman 01 Sobrecostos.
         def linea(r):
-            return f"{r.parent.name}\\{r.name}\n    {fmt_fecha(mtime(r))}"
+            return f"{r.relative_to(base)}\n    {fmt_fecha(mtime(r))}"
 
         queda = antigua if mover else ent
         se_borra = ent if mover else antigua      # None: solo se mueve
@@ -2924,7 +2739,7 @@ class Revisor:
                 self.log(f"     a        {mover[1]}")
             if se_borra is not None:
                 self.log(f"     borrado  {se_borra}")
-        self.actualizar(motivo="después de dejarla en Entregables", solo_ids={nid})
+        self.actualizar(motivo="después de dejarlo en Entregables", solo_ids={nid})
 
     def _exportar_cprt(self, nid="a_0_cuadros"):
         """Saca la hoja CPRT del cuadro cero a un .csv listo para mandar a pago."""

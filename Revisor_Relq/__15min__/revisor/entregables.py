@@ -1,12 +1,15 @@
-"""Las planillas 3, 5 y 6 se trabajan directo en ``00 Entregables``.
+"""Los entregables se trabajan directo en ``00 Entregables``.
 
-Pedido de Italo (2026-12-28): el disco T tiene poco espacio y antes cada una
-estaba dos veces, el maestro en ``04 Planilla 9`` y su copia en
-``00 Entregables``. En ``04 Planilla 9`` quedan solo las entradas (prorrata,
-Reporte_CRA) y el pagos_varios.
+Pedido de Italo (2026-12-28): el disco T tiene poco espacio y antes cada uno
+estaba dos veces, el maestro afuera y su copia en ``00 Entregables``:
 
-Los meses anteriores todavia las tienen en ``04 Planilla 9``. Mientras sea asi,
-de las dos vale la mas nueva; si tienen la misma fecha, la de entregables. Asi
+* planillas 3, 5 y 6: antes en ``04 Planilla 9``, donde quedan solo las entradas
+  (prorrata, Reporte_CRA) y el pagos_varios;
+* Cálculo_SobrecostosSSCC: antes en ``01 Sobrecostos``, donde quedan los
+  SC_Cfrec. El entregable va en ``00 Entregables/01 Sobrecostos``.
+
+Los meses anteriores todavia los tienen en la carpeta antigua. Mientras sea asi,
+de los dos vale el mas nuevo; si tienen la misma fecha, el de entregables. Asi
 no se usa en silencio una copia vieja. Unica definicion de esa regla: la usan
 el Revisor y los actualizadores.
 """
@@ -14,22 +17,24 @@ el Revisor y los actualizadores.
 import os
 from pathlib import Path
 
-from .archivos import TOL_MTIME, buscar_archivo, buscar_carpeta, es_copia, mtime
+from .archivos import TOL_MTIME, buscar_archivo, es_copia, mtime, resolver_carpeta
 
 
 CARPETA_ENT = "00 Entregables"
-CARPETA_P9 = "04 Planilla 9"
+# (carpeta del entregable, carpeta antigua), cada una por partes desde el caso.
+PLANILLAS = ([CARPETA_ENT], ["04 Planilla 9"])
+SOBRECOSTOS = ([CARPETA_ENT, "01 Sobrecostos"], ["01 Sobrecostos"])
 EXTENSIONES = (".xlsm", ".xlsx", ".xlsb")
 
 
-def ubicar(base, patron, extensiones=EXTENSIONES):
-    """(la de 00 Entregables, la que quedo en 04 Planilla 9); None la que falte.
+def ubicar(base, carpetas, patron, extensiones=EXTENSIONES):
+    """(el de 00 Entregables, el que quedo en la antigua); None el que falte.
 
     Una copia de Windows ("- copia", "(2)") no compite con el original de la otra
     carpeta: aunque sea mas nueva, no lo reemplaza ni hace que se borre.
     """
-    ent, antigua = (buscar_archivo(buscar_carpeta(base, c), patron, extensiones)
-                    for c in (CARPETA_ENT, CARPETA_P9))
+    ent, antigua = (buscar_archivo(resolver_carpeta(base, c), patron, extensiones)
+                    for c in carpetas)
     if ent is not None and antigua is not None:
         if es_copia(ent.stem) and not es_copia(antigua.stem):
             ent = None
@@ -39,30 +44,31 @@ def ubicar(base, patron, extensiones=EXTENSIONES):
 
 
 def vigente(ent, antigua):
-    """Cual de las dos se usa."""
+    """Cual de los dos se usa."""
     if ent is None or antigua is None:
         return ent or antigua
     return antigua if (mtime(antigua) or 0) > (mtime(ent) or 0) + TOL_MTIME else ent
 
 
-def buscar(base, patron, extensiones=EXTENSIONES):
-    """La planilla que vale para el caso ``base``, o None."""
-    return vigente(*ubicar(base, patron, extensiones))
+def buscar(base, carpetas, patron, extensiones=EXTENSIONES):
+    """El archivo que vale para el caso ``base``, o None."""
+    return vigente(*ubicar(base, carpetas, patron, extensiones))
 
 
 def aviso(ent, antigua):
     """Texto corto para la fila del arbol; None si no quedo nada antiguo."""
     if antigua is None:
         return None
+    donde = antigua.parent.name
     if ent is None:
-        return "SIGUE EN 04 PLANILLA 9"
+        return f"SIGUE EN {donde}"
     if vigente(ent, antigua) == antigua:
-        return "MÁS NUEVA EN 04 PLANILLA 9"
-    return "REPETIDA EN 04 PLANILLA 9"
+        return f"MÁS NUEVO EN {donde}"
+    return f"REPETIDO EN {donde}"
 
 
-def plan(base, ent, antigua):
-    """Que hacer para dejar una sola, en 00 Entregables. No toca el disco.
+def plan(base, carpetas, ent, antigua):
+    """Que hacer para dejar uno solo, en 00 Entregables. No toca el disco.
 
     Devuelve (mover, borrar): mover es (origen, destino) o None, y borrar la
     lista de archivos que sobran. Levanta ValueError si no se puede.
@@ -71,9 +77,11 @@ def plan(base, ent, antigua):
         return None, []
     if vigente(ent, antigua) == ent:
         return None, [antigua]
-    carpeta = buscar_carpeta(base, CARPETA_ENT)
-    if carpeta is None:
+    raiz = resolver_carpeta(base, carpetas[0][:1])
+    if raiz is None:
         raise ValueError(f"No existe la carpeta {CARPETA_ENT}.")
+    # La subcarpeta si puede faltar: la crea ejecutar().
+    carpeta = resolver_carpeta(base, carpetas[0]) or Path(raiz, *carpetas[0][1:])
     destino = Path(carpeta) / antigua.name
     # Con el mismo nombre no hace falta borrar: el movimiento la reemplaza.
     sobra = [ent] if ent is not None and ent.name.lower() != antigua.name.lower() else []
@@ -87,6 +95,7 @@ def ejecutar(mover, borrar):
     archivo (no ocupa espacio de mas ni se corta a la mitad) y conserva la fecha.
     """
     if mover:
+        Path(mover[1]).parent.mkdir(exist_ok=True)
         os.replace(str(mover[0]), str(mover[1]))
     for ruta in borrar:
         Path(ruta).unlink()

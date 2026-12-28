@@ -673,7 +673,7 @@ y el paquete `revisor/`, salvo lo indicado).
 - Todas las ventanas de la versión 15 min (Revisor y actualizadores) **no
   tienen barra de progreso**: solo el tiempo y el estado.
 
-### Revisor 15 min: planilla 9, V15 y «Traer maestro» (2026-10-29)
+### Revisor 15 min: planilla 9, V15 y entregables (2026-10-29)
 
 - **Planilla 9** = `00 Entregables/9_Pagos_Retiros_AAMM_*.csv` (nodo
   `a_9_pagos`, `.csv`). **V13** (total A/B = D/E de su hoja VERIFICADORES) se
@@ -734,17 +734,16 @@ y el paquete `revisor/`, salvo lo indicado).
   misma y el reemplazo no arrastra plata que no se saltó. Queda en
   `revision_saltados` del registro de V16; con V16 aprobada y todo corregido, la
   fila de V14 pasa a verde. «ver nota» lo explica. Tampoco bloquea.
-- **Planillas 3, 5 y 6 directo en `00 Entregables`** (Italo, 2026-12-28,
-  `revisor/entregables.py`): ya no hay maestro y copia. En `04 Planilla 9` quedan
-  prorrata, Reporte_CRA y pagos_varios. Si un mes anterior todavía las tiene ahí,
-  vale la más nueva de las dos (`vigente`; empate, entregables), la fila sale en
-  amarillo y aparece «Dejar solo en Entregables»: mueve la más nueva y borra la
-  otra, siempre preguntando. Los nodos conservan los id `a_3_p9`, `a_5_p9` y
-  `a_6_p9`, porque con ellos está guardado el estado de los meses. Los
+- **Entregables directo en `00 Entregables`** (Italo, 2026-12-28,
+  `revisor/entregables.py`): ya no hay maestro y copia, ni «Traer maestro». Las
+  planillas 3, 5 y 6 estaban en `04 Planilla 9` (quedan prorrata, Reporte_CRA y
+  pagos_varios) y Cálculo_SobrecostosSSCC en `01 Sobrecostos` (quedan los SC_Cfrec);
+  este va en `00 Entregables/01 Sobrecostos`. Si un mes anterior todavía los tiene en
+  la carpeta antigua, vale el más nuevo de los dos (`vigente`; empate, entregables),
+  la fila sale en amarillo y aparece «Dejar solo en Entregables»: mueve el más nuevo
+  y borra el otro, siempre preguntando. Los nodos conservan los id `a_3_p9`, `a_5_p9`,
+  `a_6_p9` y `a_calc_sscc_01`, porque con ellos está guardado el estado de los meses. Los
   actualizadores usan la misma `entregables.buscar`. Pruebas: `test_entregables.py`.
-- **«Traer maestro»** (solo Cálculo_SobrecostosSSCC): si la copia no existe copia sin preguntar ni avisar; si
-  pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
-  reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).
 
 ### `Revisor_Relq/__15min__/actualizadores/ventana_chica.py` — ventana común (2026-10-30)
 
@@ -841,7 +840,7 @@ y el paquete `revisor/`, salvo lo indicado).
 
 ### `Revisor_Relq/__15min__/actualizadores/Actualiza_Sobrecostos.py` — Cálculo_SobrecostosSSCC aparte (2026-10-30)
 
-- **Qué hace:** la ventana propia del maestro `01 Sobrecostos/Cálculo_
+- **Qué hace:** la ventana propia de `00 Entregables/01 Sobrecostos/Cálculo_
   SobrecostosSSCC_AAMM_*.xlsm`, separada de la de las planillas 3, 5 y 6 a
   pedido de la usuaria. Tiene dos casillas: **FD** (hojas FD_* desde
   SSCC_Desempeno) y **SOBRECOSTOS** (A7:R desde el csv para Coyailen, con las

@@ -46,7 +46,7 @@ except ImportError as e:
            "Copia la carpeta Revisor_Relq completa, no los .py sueltos.\n\n"
            f"Detalle: {e}")
 
-# Donde estan las planillas 3, 5 y 6 (revisor/entregables.py).
+# Donde estan las planillas 3, 5 y 6 y Cálculo_SobrecostosSSCC (revisor/entregables.py).
 try:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from revisor import entregables as _entregables
@@ -306,21 +306,10 @@ def buscar_sscc_desempeno(carpeta_reliq: Path) -> Path | None:
     return candidatos[0]
 
 def buscar_sobrecostos_xlsm(carpeta_reliq: Path) -> Path | None:
-    objetivo_carpeta = normalizar("01 sobrecostos")
-    carpeta_sc = None
-    for sub in carpeta_reliq.iterdir():
-        if sub.is_dir() and normalizar(sub.name) == objetivo_carpeta:
-            carpeta_sc = sub
-            break
-    if carpeta_sc is None:
-        return None
-    patron = re.compile(r"c[áa]lculo[_ ]sobrecostossscc.*\.xlsm$", re.IGNORECASE)
-    candidatos = [f for f in carpeta_sc.iterdir()
-                  if f.is_file() and patron.search(f.name) and not f.name.startswith("~$")]
-    if not candidatos:
-        return None
-    candidatos.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-    return candidatos[0]
+    """Cálculo_SobrecostosSSCC: en 00 Entregables/01 Sobrecostos (ver
+    revisor/entregables.py)."""
+    return _entregables.buscar(carpeta_reliq, _entregables.SOBRECOSTOS,
+                               r"^calculo[_ ]sobrecostossscc", (".xlsm",))
 
 def buscar_sc_cfrec_coyailen(carpeta_reliq: Path) -> Path | None:
     """La salida de Reorganiza_SC_Cfrec.py: 01 Sobrecostos/SC_CfrecSinFD_*_para_coyailen.csv."""
@@ -337,7 +326,8 @@ def buscar_sc_cfrec_coyailen(carpeta_reliq: Path) -> Path | None:
 
 def buscar_planilla(carpeta_reliq: Path, prefijo: str) -> Path | None:
     """La planilla 3, 5 o 6: en 00 Entregables (ver revisor/entregables.py)."""
-    return _entregables.buscar(carpeta_reliq, "^" + prefijo, (".xlsm", ".xlsx"))
+    return _entregables.buscar(carpeta_reliq, _entregables.PLANILLAS, "^" + prefijo,
+                               (".xlsm", ".xlsx"))
 
 def buscar_reporte_cra(carpeta_reliq: Path) -> Path | None:
     """04 Planilla 9/Reporte_CRA_15min_AAMM.csv — origen del CO de "SC y CO"."""

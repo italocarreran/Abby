@@ -909,11 +909,13 @@ def main():
                     and p.suffix.lower() in ext and not p.name.startswith("~$")]
             return max(cand, key=lambda p: p.stat().st_mtime) if cand else None
 
-        p9, sob = carp("04 Planilla 9"), carp("01 Sobrecostos")
+        p9 = carp("04 Planilla 9")
         # El Reporte_CRA reemplaza al Calculo_CO y va en 04 Planilla 9.
-        for x, r, falta in ((var_dest, _entregables.buscar(base, "^5_remuneracion_cra"),
+        for x, r, falta in ((var_dest, _entregables.buscar(
+                                 base, _entregables.PLANILLAS, "^5_remuneracion_cra"),
                              "5_REMUNERACIÓN_CRA"),
-                            (var_sc, arch(sob, "calculo_sobrecostossscc"),
+                            (var_sc, _entregables.buscar(
+                                 base, _entregables.SOBRECOSTOS, "^calculo_sobrecostossscc"),
                              "Calculo_SobrecostosSSCC"),
                             (var_co, arch(p9, "reporte_cra", (".csv",)), "Reporte_CRA_15min")):
             x.set(str(r) if r else f"[{falta} no encontrado]")

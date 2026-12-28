@@ -284,7 +284,8 @@ def detectar_aamm(rutas):
 
 def buscar_planilla(carpeta_reliq, patron):
     """La planilla 3, 5 o 6: en 00 Entregables (ver revisor/entregables.py)."""
-    return _entregables.buscar(carpeta_reliq, patron, (".xlsx", ".xlsm"))
+    return _entregables.buscar(carpeta_reliq, _entregables.PLANILLAS, patron,
+                               (".xlsx", ".xlsm"))
 
 
 def ruta_salida(carpeta_p9, aamm):

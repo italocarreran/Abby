@@ -79,7 +79,7 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
-## 2026-12-28 — Claude — 15 min: las planillas 3, 5 y 6 se trabajan en 00 Entregables
+## 2026-12-28 — Claude — 15 min: los entregables se trabajan en 00 Entregables
 
 Italo: el disco T tiene poco espacio, así que no se duplican. En `04 Planilla 9`
 quedan solo las entradas (prorrata, Reporte_CRA) y el pagos_varios.
@@ -89,8 +89,9 @@ quedan solo las entradas (prorrata, Reporte_CRA) y el pagos_varios.
 - Meses que ya las tienen en `04 Planilla 9`: se usa la más nueva de las dos, en
   amarillo, y «Dejar solo en Entregables» deja una sola. Pregunta siempre y no se
   mueve ni borra nada por su cuenta.
-- Solo la versión de 15 minutos. Cálculo_SobrecostosSSCC sigue con maestro en
-  `01 Sobrecostos` y copia en `00 Entregables/01 Sobrecostos`; se le preguntó.
+- Cálculo_SobrecostosSSCC igual: se trabaja en `00 Entregables/01 Sobrecostos`, y en
+  `01 Sobrecostos` quedan los SC_Cfrec (Italo). «Traer maestro» se fue: ya no hay copias.
+- Solo la versión de 15 minutos, confirmado por Italo.
 
 Probado con pruebas unitarias y con las ventanas en Linux. Sin probar en su
 Windows ni en el disco T.
