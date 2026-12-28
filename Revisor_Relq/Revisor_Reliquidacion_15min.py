@@ -3023,9 +3023,9 @@ class Revisor:
             elif est == "OK":
                 lv.config(text=f"✔ {vid} OK  {marca}", fg=C_OK, bg=C_NEUTRO)
             elif est == "VENCIDA":
+                # Por que vencio esta en «detalle»; en el log era ruido (Italo,
+                # 2026-12-28).
                 lv.config(text=f"{vid} VENCIDA ({marca})", bg=C_VENCIDA, fg="black")
-                self.log(f"  VERIFICACIÓN VENCIDA  {vid}: "
-                         + "; ".join(self._motivos_vencida(vid, reg)))
             elif est == "NO SE PUDO":
                 lv.config(text=f"✘ {vid} NO SE PUDO  {marca}", fg=C_FALTA, bg=C_NEUTRO)
             else:

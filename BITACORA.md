@@ -92,6 +92,8 @@ formato (Total Recibe, Total Paga, Neto; el color va en el Neto).
 - La V10 usa el mismo formato en RESUMEN y en la prorrata. Las de «SC y CO»
   revisan lo mismo y toda la hoja queda en un renglón si cuadra
   (`RESUMEN_SECCION`). Si algo falla, salen todas y va en rojo solo la causa.
+- Las verificaciones vencidas ya no se listan en el log (pedido de Italo): se ven
+  en la ventana, y el motivo, en «detalle».
 - Cambió la definición, así que la V9 y la V10 guardadas piden verificarse de nuevo.
 - Pendiente: V11 con el mismo formato (Italo va a dar los títulos).
 
