@@ -27,7 +27,8 @@ BIEN = {"D7": 610565216.77, "E7": 610565216.77, "F7": -0.0, "L7": 0.0, "M7": 0.0
 
 def correr(c, **cambios):
     lineas = []
-    with mock.patch.multiple(ver, create=True, VALORES=CELDAS, TOLERANCIA=1.0):
+    with mock.patch.multiple(ver, create=True, VALORES=CELDAS, TOLERANCIA=1.0,
+                             partir_signo=lambda k: (k, 1.0), fmt_monto=str):
         r = ver.comprobar(None, c, dict(BIEN, **cambios), lineas.append)
     return r, lineas
 
@@ -86,7 +87,7 @@ class CuadroTests(unittest.TestCase):
 class BreveTests(unittest.TestCase):
     """La prorrata: un renglón si cuadra, completa si hay algo que mirar."""
 
-    def correr(self, planilla):
+    def correr(self, planilla, **extra):
         ruta = Path("x.xlsx")
         origen = {"A": {2: 1, 3: 2}, "B": {2: "EMP", 3: "EMP"}, "C": {2: 0.4, 3: 0.6}}
         yo = type("Yo", (), {"rutas": {"p3": ruta, "pr": Path("pr.xlsx")}})()
@@ -94,7 +95,7 @@ class BreveTests(unittest.TestCase):
              "breve": True, "archivo": "p3", "hoja": "PRORRATA_RETIROS",
              "fila_encabezado": 8, "col_inicio": "B", "tolerancia": 1e-6,
              "origen": {"archivo": "pr", "hoja": "h", "fila_inicio": 2, "col_hora": "A",
-                        "col_suministrador": "B", "col_valor": "C"}}
+                        "col_suministrador": "B", "col_valor": "C"}, **extra}
         lineas = []
         with mock.patch.multiple(
                 ver, create=True, TOL_PRORRATA_SUMA=1e-6,
@@ -113,6 +114,19 @@ class BreveTests(unittest.TestCase):
         r, lineas = self.correr({"B": {8: "Hora", 9: 1, 10: 2}, "C": {8: "EMP", 9: .4, 10: .1}})
         self.assertEqual(r["estado"], "NO CUADRA")
         self.assertTrue(any("NO es la del" in x for x in lineas))
+
+    def test_columnas_de_montos_solo_se_avisan_si_se_pide(self):
+        planilla = {"B": {8: "Hora", 9: 1, 10: 2}, "C": {8: "EMP", 9: .4, 10: .6},
+                    "D": {8: "TOTAL", 9: 500.0}}
+        self.assertEqual(len(self.correr(planilla)[1]), 1)
+        self.assertTrue(any("no son del origen" in x
+                            for x in self.correr(planilla, avisar_sobrantes=True)[1]))
+
+    def test_igualdad_breve(self):
+        c = {"tipo": "igualdad", "desc": "x", "breve": True, "izq": ["D7", "L7"], "der": ["U7"]}
+        self.assertEqual(correr(c)[1], ["  OK x"])
+        r, lineas = correr(c, U7=1.0)
+        self.assertEqual((r["estado"], lineas[0]), ("NO CUADRA", "  >> x"))
 
     def test_horas_distintas_no_se_callan(self):
         r, lineas = self.correr({"B": {8: "Hora", 9: 1}, "C": {8: "EMP", 9: 1.0}})

@@ -94,9 +94,15 @@ def comprobar(self, c, valores, L):
         r = comprobar(self, dict(c, breve=False), valores, lineas.append)
         # Con algo que mirar (horas distintas, columnas con valor que no son
         # del origen) sale completo aunque cuadre.
-        if (r["estado"] == "OK" and not r.get("solo_destino")
+        sobran = c.get("avisar_sobrantes") and r.get("solo_destino")
+        if (r["estado"] == "OK" and not sobran
                 and r.get("horas_origen") == r.get("horas_destino")):
-            lineas = [f"  OK {c['desc']}   ({r['n_ok']} suministradores)"]
+            dato = ""
+            if c["tipo"] == "prorrata_al_dia":
+                dato = f"   ({r['n_ok']} suministradores)"
+            elif c["tipo"] == "bloque_contra_origen":
+                dato = f"   ({r['n_destino']} filas, {fmt_clp(r['suma_destino'])})"
+            lineas = [f"  OK {c['desc']}{dato}"]
         for linea in lineas:
             L(linea)
         return r

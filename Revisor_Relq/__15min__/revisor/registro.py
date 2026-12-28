@@ -43,7 +43,7 @@ _RE_CUADRA = re.compile(
     r"^(izq|der|total izquierda|total derecha|origen|destino|lista) *[: ]")
 # Los cuadros Recibe / Paga / Neto: el rotulo no hereda el color de lo anterior y
 # el que lleva el color es el renglon del resultado (Italo, 2026-12-28).
-_RE_ROTULO = re.compile(r"^(Hoja \S+:$|Cuadro N° \d)")
+_RE_ROTULO = re.compile(r"^(Hoja [^:]+:$|Cuadro N° \d)")
 _RE_NETO = re.compile(r"^(Neto +=|Cuadro 1 \+ Cuadro 2 =)")
 # El titulo de una comprobacion va con a lo mas esta sangria; mas adentro, un
 # ">>" o un "OK" es una fila de su detalle.

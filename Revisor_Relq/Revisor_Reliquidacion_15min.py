@@ -327,7 +327,8 @@ VALORES = {
 #   Cualquier comprobacion acepta "activa": False para apagarla sin borrarla.
 #
 #   "seccion": el rotulo que va en el log antes de las que la comparten.
-#   "breve": True deja un solo renglon cuando cuadra; si no, sale todo.
+#   "breve": True deja un solo renglon cuando cuadra; si no, sale todo. Con
+#            "avisar_sobrantes", tambien si la prorrata trae columnas de mas.
 #
 #   depende       : archivos cuya fecha de modificacion invalida la verificacion
 #   verif_previas : verificadores que deberian estar OK antes de este
@@ -394,12 +395,19 @@ VERIFICADORES = {
             _cuadro("RESUMEN_DESGLOSADO", 2, "Resumen de la remuneración Subastas "
                     "CSF y CTF por instrucción directa a precio máximo",
                     "P3_DES_", "KLM"),
+            # Que las dos hojas esten al dia entre si (Italo, 2026-12-28). Con
+            # el Recibe basta: los cuadros ya exigen que el Paga sea igual.
+            {"tipo": "igualdad", "breve": True, "seccion": "Hoja RESUMEN_DESGLOSADO",
+             "desc": "Cuadro 1 + Cuadro 2 = Totalizador de la hoja RESUMEN",
+             "izq": ["P3_DES_D7", "P3_DES_K7"], "der": ["P3_RES_U7"]},
             # La prorrata pegada en esta planilla tiene que ser la del
             # Prorrata_Retiros de ESTE mes. Es facil olvidarse de actualizarla y
             # nada mas la delata: los totales del RESUMEN cuadran igual.
             {"tipo": "prorrata_al_dia",
              "desc": "la prorrata es la de este mes",
              "seccion": "Hoja PRORRATA_RETIROS", "breve": True,
+             # En la 5 y la 6 siempre hay columnas de montos al lado.
+             "avisar_sobrantes": True,
              "archivo": "a_3_p9", "hoja": "PRORRATA_RETIROS",
              "fila_encabezado": 8, "col_inicio": "B",
              "origen": {"archivo": "a_prorrata",
@@ -412,13 +420,11 @@ VERIFICADORES = {
     },
     "V10": {
         "archivo": "a_5_p9",
-        "titulo": 'Planilla 5 (maestro): RESUMEN, la hoja "SC y CO" y la prorrata',
+        "titulo": "Planilla 5 (maestro)",
         "depende": ["a_calc_sscc_01", "a_reporte_cra", "a_prorrata"],
         "verif_previas": [],
         "comprobaciones": [
-            {"tipo": "igualdad", "desc": "RESUMEN  D7 = E7",
-             "izq": ["P5_D7"], "der": ["P5_E7"]},
-            {"tipo": "cero", "desc": "RESUMEN  F7 = 0", "claves": ["P5_F7"]},
+            _cuadro("RESUMEN", 1, "Resumen de la remuneración CRA", "P5_", "DEF"),
 
             # --- la hoja "SC y CO" -------------------------------------------
             # Cada fila de prorrata reparte el 100% entre los suministradores, asi
@@ -427,6 +433,7 @@ VERIFICADORES = {
             # Lo unico que dice si los datos son los de ESTE mes: se compara cada
             # bloque contra su origen, por separado, para poder decir cual traer.
             {"tipo": "bloque_contra_origen",
+             "seccion": "Hoja SC y CO", "breve": True,
              "desc": "SC: filas y monto de la planilla 5 = origen (embalses)",
              "destino": {"archivo": "a_5_p9", "hoja": "SC y CO", "fila_inicio": 9,
                          "col_tipo": "D", "tipo": "SCCF", "col_monto": "G",
@@ -434,6 +441,7 @@ VERIFICADORES = {
              "origen": {"archivo": "a_calc_sscc_01", "hoja": "SOBRECOSTOS",
                         "fila_inicio": 7, "col_central": "U", "col_monto": "W"}},
             {"tipo": "bloque_contra_origen",
+             "seccion": "Hoja SC y CO", "breve": True,
              "desc": "CO: filas y monto de la planilla 5 = origen (embalses)",
              "destino": {"archivo": "a_5_p9", "hoja": "SC y CO", "fila_inicio": 9,
                          "col_tipo": "D", "tipo": "CO", "col_monto": "G",
@@ -446,14 +454,16 @@ VERIFICADORES = {
             # 15 minutos: se revisan las tres sumas por servicio (AA:AC), que
             # existen para SC y para CO. Las 18 de I:Z son solo de los SC.
             {"tipo": "suma_fila",
-             "desc": 'SC y CO: cada fila de AA:AC (CPF+CSF+CTF) suma el 100%',
+             "seccion": "Hoja SC y CO", "breve": True,
+             "desc": 'cada fila de AA:AC (CPF+CSF+CTF) suma el 100%',
              "archivo": "a_5_p9", "hoja": "SC y CO",
              "rango": "AA:AC", "fila_inicio": 9, "col_referencia": "E",
              "col_tipo": "D"},
 
             # Solo pueden estar los embalses de la lista.
             {"tipo": "centrales_en_lista",
-             "desc": 'SC y CO: en E9:E solo hay centrales de embalse',
+             "seccion": "Hoja SC y CO", "breve": True,
+             "desc": 'en E9:E solo hay centrales de embalse',
              "archivo": "a_5_p9", "hoja": "SC y CO",
              "columna": "E", "fila_inicio": 9, "exigir": True},
 
@@ -463,7 +473,8 @@ VERIFICADORES = {
             # AH quedan AFUERA: no llevan formula. AA:AC ya no son formula: el
             # actualizador pega ahi las sumas calculadas.
             {"tipo": "formulas_cubren",
-             "desc": 'SC y CO: las fórmulas de AD, AF:AG y AI cubren todas las filas',
+             "seccion": "Hoja SC y CO", "breve": True,
+             "desc": 'las fórmulas de AD, AF:AG y AI cubren todas las filas',
              "archivo": "a_5_p9", "hoja": "SC y CO",
              "cols": ["AD", "AF:AG", "AI"], "fila_inicio": 9,
              "referencia": {"archivo": "a_5_p9", "hoja": "SC y CO",
@@ -472,10 +483,12 @@ VERIFICADORES = {
             # En el ORIGEN: si aparece una central "-numero" que no esta en la
             # lista, puede ser una unidad de embalse nueva y estaria quedando fuera.
             {"tipo": "centrales_en_lista",
+             "seccion": "Hoja SC y CO", "breve": True,
              "desc": "origen SC: no quedó fuera ninguna central «-número»",
              "archivo": "a_calc_sscc_01", "hoja": "SOBRECOSTOS",
              "columna": "U", "fila_inicio": 7, "avisar_sufijo": True},
             {"tipo": "centrales_en_lista",
+             "seccion": "Hoja SC y CO", "breve": True,
              "desc": "origen CO: no quedó fuera ninguna central «-número»",
              "archivo": "a_reporte_cra", "hoja": "",
              "columna": "H", "fila_inicio": 2, "avisar_sufijo": True},
@@ -483,7 +496,8 @@ VERIFICADORES = {
             # Prorrata_Retiros de ESTE mes. Es facil olvidarse de actualizarla y
             # nada mas la delata: los totales del RESUMEN cuadran igual.
             {"tipo": "prorrata_al_dia",
-             "desc": "la prorrata de PRORRATA_RETIROS es la de este mes",
+             "desc": "la prorrata es la de este mes",
+             "seccion": "Hoja PRORRATA_RETIROS", "breve": True,
              "archivo": "a_5_p9", "hoja": "PRORRATA_RETIROS",
              "fila_encabezado": 8, "col_inicio": "B",
              "origen": {"archivo": "a_prorrata",
@@ -3790,9 +3804,11 @@ class Revisor:
         seccion = None
         for c in v["comprobaciones"]:
             if c.get("seccion"):
-                L("")
                 if c["seccion"] != seccion:
+                    L("")
                     L(f"  {c['seccion']}:")
+                elif c["tipo"] == "cuadro":
+                    L("")
                 seccion = c["seccion"]
             if not c.get("activa", True):
                 L(f"  -- {c.get('desc')}   (desactivada)")
