@@ -814,8 +814,8 @@ y el paquete `revisor/`, salvo lo indicado).
   bitácora van en un `PanedWindow` (`self.paneles`).
 - **Cuadros con nombre (2026-12-28, V9, V10 y V11):** el tipo de comprobación `cuadro`
   (se arma con `_cuadro()`) escribe Total Recibe, Total Paga y Neto con el título
-  del cuadro de la planilla, montos en CLP sin decimales, y nombra las celdas solo
-  si no cuadra. `"seccion"` pone el rótulo de la hoja y `"breve"` deja en un
+  del cuadro de la planilla, montos en CLP sin decimales. Los textos del log no nombran
+  celdas ni columnas, tampoco si falla (falta la V16; `test_textos.py`). `"seccion"` pone el rótulo de la hoja y `"breve"` deja en un
   renglón lo que cuadra. La V12 y la V15 usan lo mismo; en las que comparan por
   tipo o por empresa, si algo falla sale solo eso (`solo_lo_que_falla`).
 - **Embalses nuevos (2026-10-30, `revisor/embalses.py`):** cuando V10 encuentra
