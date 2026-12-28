@@ -794,6 +794,9 @@ y el paquete `revisor/`, salvo lo indicado).
   V12). V7 quedó solo con `M5 = 0`; V8 sin el `EE6 = SCAGC` del tabulado; V13
   sin la suma del `Ocupar_este.mdb` y colgando de V9/V10/V11; V14 se rehízo
   (ver arriba) y cuelga de V12.
+- **Log (2026-12-28):** `actualizar()` no escribe en la bitácora salvo que haya un
+  problema; el resto se ve en el árbol y en el texto de estado. El árbol y la
+  bitácora van en un `PanedWindow` (`self.paneles`).
 - **Cuadros con nombre (2026-12-28, V9, V10 y V11):** el tipo de comprobación `cuadro`
   (se arma con `_cuadro()`) escribe Total Recibe, Total Paga y Neto con el título
   del cuadro de la planilla, montos en CLP sin decimales, y nombra las celdas solo

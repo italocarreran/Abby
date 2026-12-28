@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4135 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4098 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -1963,6 +1963,7 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 | `CONFIG_PATH` | `DIR_CONFIG / 'config.json'` |  |
 | `DIR_SALIDAS` | `_sal.raiz_salidas()` |  |
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: config.json se comparte con la version horaria, que vive en la misma raiz con el mismo __comun__/ y el mismo __config__/. |
+| `CLAVE_ALTO_LOG` | `'alto_bitacora'` |  |
 | `CACHE` | `CacheValores()` |  |
 | `ESTADO` | `Estado()` |  |
 | `HOJA_CPRT` | `'CPRT'` | Exportar el CPRT a csv El cuadro cero trae en su hoja "CPRT" el cuadro de pago ya armado. |
@@ -1991,7 +1992,7 @@ Compatibilidad histórica con las dependencias del punto de entrada.
 #### `class Revisor`
 
 - `def __init__(self, root)`
-- `def log(self, msg='')`
+- `def log(self, msg='')` — El bloque se guarda entre llamadas porque el log llega de a una linea: asi las lineas indentadas heredan el color del "…
 - `def examinar(self)` — Elige la carpeta 02 CASO RELIQUIDACION del balance de las casillas.
 - `def ir_a_mes(self)` — «Ir a este balance»: abre la carpeta que ya tiene el balance elegido en las casillas, con su estado guardado.
 - `def avisar_si_bloqueado(self)` — True (y lo avisa) si el caso abierto esta bloqueado.
