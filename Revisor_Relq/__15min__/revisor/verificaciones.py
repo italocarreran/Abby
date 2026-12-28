@@ -24,8 +24,82 @@ def _tolerancia(c, a, b, base):
                float(c.get("tolerancia_rel", 0.0)) * max(abs(a), abs(b)))
 
 
+def claves_de(c):
+    """Las claves de VALORES que usa una comprobacion, sin el signo."""
+    tipo = c["tipo"]
+    if tipo == "igualdad":
+        claves = [*c["izq"], *c["der"]]
+    elif tipo == "cero":
+        claves = c["claves"]
+    elif tipo == "umbral":
+        claves = [c["clave"]]
+    elif tipo == "cuadro":
+        claves = [c["recibe"], c["paga"], c["neto"],
+                  *c.get("suma_recibe", []), *c.get("suma_paga", [])]
+    else:
+        claves = []
+    return [str(k).removeprefix("-") for k in claves]
+
+
+def fmt_clp(valor):
+    """610565216.77 -> '610,565,217 CLP', como lo pidio Italo (2026-12-28)."""
+    return f"{round(valor):,} CLP"
+
+
+def _comprobar_cuadro(c, valores, L, base):
+    """Total Recibe, Total Paga y Neto de un cuadro. Las celdas se nombran solo
+    si algo no cuadra."""
+    celda = {k: VALORES[k]["celda"] for k in claves_de(c)}
+    faltan = [celda[k] for k in celda if valores.get(k) is None]
+    L(f"    {c['titulo']}")
+    if faltan:
+        L(f"      ? sin datos en {', '.join(faltan)}")
+        return dict(base, estado="SIN DATOS")
+    recibe, paga, neto = (valores[c[k]] for k in ("recibe", "paga", "neto"))
+    resta = recibe - paga
+    ok = abs(neto) <= TOLERANCIA and abs(resta) <= TOLERANCIA
+    diferencia = max(neto, resta, key=abs)
+    r = [f"      Total Recibe = {fmt_clp(recibe)}",
+         f"      Total Paga   = {fmt_clp(paga)}",
+         f"      Neto         = {fmt_clp(neto)}" + ("" if ok else "   NO CUADRA")]
+    if not ok:
+        r.append(f"        recibe {celda[c['recibe']]}, paga {celda[c['paga']]}, "
+                 f"neto {celda[c['neto']]}")
+        if abs(resta - neto) > TOLERANCIA:
+            r.append(f"        Recibe menos Paga da {fmt_clp(resta)}, distinto del Neto "
+                     f"de la planilla")
+    if c.get("suma_recibe"):
+        malas = []
+        for lado, total, partes in (("Recibe", recibe, c["suma_recibe"]),
+                                    ("Paga", paga, c["suma_paga"])):
+            suma = sum(valores[k] for k in partes)
+            if abs(total - suma) > TOLERANCIA:
+                malas.append(f"        {lado}: {' + '.join(celda[k] for k in partes)} da "
+                             f"{fmt_clp(suma)} y el total es {fmt_clp(total)}")
+                diferencia = max(diferencia, total - suma, key=abs)
+        r.append("      Cuadro 1 + Cuadro 2 = Totalizador"
+                 + ("   NO CUADRA" if malas else ""))
+        r += malas
+        ok = ok and not malas
+    for renglon in r:
+        L(renglon)
+    return dict(base, estado="OK" if ok else "NO CUADRA",
+                diferencia=diferencia, renglones=r)
+
+
 def comprobar(self, c, valores, L):
     """Corre una comprobacion y devuelve un dict con su resultado."""
+    if c.get("breve"):
+        lineas = []
+        r = comprobar(self, dict(c, breve=False), valores, lineas.append)
+        # Con algo que mirar (horas distintas, columnas con valor que no son
+        # del origen) sale completo aunque cuadre.
+        if (r["estado"] == "OK" and not r.get("solo_destino")
+                and r.get("horas_origen") == r.get("horas_destino")):
+            lineas = [f"  OK {c['desc']}   ({r['n_ok']} suministradores)"]
+        for linea in lineas:
+            L(linea)
+        return r
     tipo = c["tipo"]
     base = {"tipo": tipo, "desc": c.get("desc", tipo)}
 
@@ -62,6 +136,9 @@ def comprobar(self, c, valores, L):
                     izquierda=izq, derecha=der, diferencia=dif,
                     dif_invertida=suma, absoluto=absoluto,
                     izq_claves=list(c["izq"]), der_claves=list(c["der"]))
+
+    if tipo == "cuadro":
+        return _comprobar_cuadro(c, valores, L, base)
 
     if tipo == "umbral":
         # |valor| <= maximo. Para residuos de redondeo, donde exigir 0 seria

@@ -307,6 +307,9 @@ VALORES = {
 #                         solo donde el signo sea una convencion del archivo, NO
 #                         donde el signo sea justamente lo que se verifica.
 #   cero      claves    : todas deben valer 0
+#   cuadro    recibe, paga, neto : el total recibe = el total paga y neto 0.
+#                         suma_recibe / suma_paga: ademas, el total es la suma
+#                         de esos otros. Se crea con _cuadro()
 #   largo     hoja, referencia, bloques, fila_inicio : la ultima fila con datos
 #                         de cada bloque de columnas debe coincidir con la del
 #                         bloque de referencia (detecta formulas sin extender)
@@ -323,6 +326,9 @@ VALORES = {
 #
 #   Cualquier comprobacion acepta "activa": False para apagarla sin borrarla.
 #
+#   "seccion": el rotulo que va en el log antes de las que la comparten.
+#   "breve": True deja un solo renglon cuando cuadra; si no, sale todo.
+#
 #   depende       : archivos cuya fecha de modificacion invalida la verificacion
 #   verif_previas : verificadores que deberian estar OK antes de este
 # =============================================================================
@@ -337,6 +343,16 @@ def _p4(modo, desc, **extra):
     prorrata crece con el monto, por eso la tolerancia relativa."""
     return {"tipo": "planilla4", "modo": modo, "desc": desc, "archivo": "a_4_rem",
             "tolerancia": TOL_PAGO_EMPRESA, "tolerancia_rel": TOL_PAGO_REL, **extra}
+
+
+def _cuadro(hoja, numero, titulo, prefijo, cols, **extra):
+    """Un cuadro Recibe / Paga / Neto con el total en la fila 7. ``cols``: las
+    letras de esas tres columnas; ``prefijo``: el de sus claves en VALORES."""
+    recibe, paga, neto = (f"{prefijo}{c}7" for c in cols)
+    return {"tipo": "cuadro", "seccion": f"Hoja {hoja}",
+            "titulo": f"Cuadro N° {numero}: {titulo}",
+            "desc": f"{hoja}, Cuadro N° {numero}: {titulo}",
+            "recibe": recibe, "paga": paga, "neto": neto, **extra}
 
 
 # Las tablas del RESUMEN de la 3, la 5 y la 6 (Italo, 2026-12-26: son las de la
@@ -360,33 +376,30 @@ VERIFICADORES = {
     # verificar esa planilla.
     "V9": {
         "archivo": "a_3_p9",
-        "titulo": "Planilla 3 (maestro): RESUMEN, RESUMEN_DESGLOSADO y la prorrata",
+        "titulo": "Planilla 3 (maestro)",
         "depende": ["a_prorrata"],
         "verif_previas": [],
         "comprobaciones": [
-            {"tipo": "igualdad", "desc": "RESUMEN  D7 = E7",
-             "izq": ["P3_RES_D7"], "der": ["P3_RES_E7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  L7 = M7",
-             "izq": ["P3_RES_L7"], "der": ["P3_RES_M7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  U7 = V7",
-             "izq": ["P3_RES_U7"], "der": ["P3_RES_V7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  U7 = D7 + L7",
-             "izq": ["P3_RES_U7"], "der": ["P3_RES_D7", "P3_RES_L7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  V7 = E7 + M7",
-             "izq": ["P3_RES_V7"], "der": ["P3_RES_E7", "P3_RES_M7"]},
-            {"tipo": "cero", "desc": "RESUMEN  F7 = N7 = W7 = 0",
-             "claves": ["P3_RES_F7", "P3_RES_N7", "P3_RES_W7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN_DESGLOSADO  D7 = E7",
-             "izq": ["P3_DES_D7"], "der": ["P3_DES_E7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN_DESGLOSADO  K7 = L7",
-             "izq": ["P3_DES_K7"], "der": ["P3_DES_L7"]},
-            {"tipo": "cero", "desc": "RESUMEN_DESGLOSADO  F7 = M7 = 0",
-             "claves": ["P3_DES_F7", "P3_DES_M7"]},
+            # Los titulos son los de la planilla y el formato lo pidio Italo
+            # (2026-12-28): Total Recibe, Total Paga y Neto, sin las celdas.
+            _cuadro("RESUMEN", 1, "Resumen de la remuneración Subastas CSF y CTF "
+                    "por subasta adjudicada", "P3_RES_", "DEF"),
+            _cuadro("RESUMEN", 2, "Resumen de la remuneración Subastas CSF y CTF "
+                    "por instrucción a precio máximo", "P3_RES_", "LMN"),
+            _cuadro("RESUMEN", 3, "Totalizador", "P3_RES_", "UVW",
+                    suma_recibe=["P3_RES_D7", "P3_RES_L7"],
+                    suma_paga=["P3_RES_E7", "P3_RES_M7"]),
+            _cuadro("RESUMEN_DESGLOSADO", 1, "Resumen de la remuneración Subastas "
+                    "CSF y CTF adjudicados", "P3_DES_", "DEF"),
+            _cuadro("RESUMEN_DESGLOSADO", 2, "Resumen de la remuneración Subastas "
+                    "CSF y CTF por instrucción directa a precio máximo",
+                    "P3_DES_", "KLM"),
             # La prorrata pegada en esta planilla tiene que ser la del
             # Prorrata_Retiros de ESTE mes. Es facil olvidarse de actualizarla y
             # nada mas la delata: los totales del RESUMEN cuadran igual.
             {"tipo": "prorrata_al_dia",
-             "desc": "la prorrata de PRORRATA_RETIROS es la de este mes",
+             "desc": "la prorrata es la de este mes",
+             "seccion": "Hoja PRORRATA_RETIROS", "breve": True,
              "archivo": "a_3_p9", "hoja": "PRORRATA_RETIROS",
              "fila_encabezado": 8, "col_inicio": "B",
              "origen": {"archivo": "a_prorrata",
@@ -1621,15 +1634,8 @@ def ids_de_verificacion(vid):
             sub = c.get(anidado)
             if isinstance(sub, dict) and sub.get("archivo"):
                 ids.add(sub["archivo"])
-        claves = []
-        if c["tipo"] == "igualdad":
-            claves = list(c.get("izq", [])) + list(c.get("der", []))
-        elif c["tipo"] == "cero":
-            claves = list(c.get("claves", []))
-        elif c["tipo"] == "umbral":
-            claves = [c["clave"]]
-        for k in claves:
-            spec = VALORES.get(partir_signo(k)[0])
+        for k in _verificaciones.claves_de(c):
+            spec = VALORES.get(k)
             if spec and spec.get("archivo"):
                 ids.add(spec["archivo"])
     return {i for i in ids if i}
@@ -3338,6 +3344,8 @@ class Revisor:
                     out.append(f"        {'total izquierda':<57}{fmt_monto(c['izquierda']):>20}")
                     out.append(f"        {'total derecha':<57}{fmt_monto(c['derecha']):>20}")
                     out.append(f"        {'diferencia':<57}{fmt_monto(c['diferencia']):>20}")
+                elif c["tipo"] == "cuadro":
+                    out += c.get("renglones") or []
                 elif c["tipo"] == "cero":
                     for k, val in (c.get("valores") or {}).items():
                         marca = "  <-- no es 0" if k in (c.get("fuera") or []) else ""
@@ -3751,21 +3759,26 @@ class Revisor:
               + ", ".join(f"{k}: {previas[k]}" for k in pendientes))
 
         # --- leer todos los valores que se necesitan
-        claves = []
+        claves, en_cuadro = [], set()
         for c in v["comprobaciones"]:
             if not c.get("activa", True):
                 continue
-            if c["tipo"] == "igualdad":
-                claves += [partir_signo(k)[0] for k in c["izq"] + c["der"]]
-            elif c["tipo"] == "cero":
-                claves += [partir_signo(k)[0] for k in c["claves"]]
-            elif c["tipo"] == "umbral":
-                claves.append(c["clave"])
+            claves += _verificaciones.claves_de(c)
+            if c["tipo"] == "cuadro":
+                en_cuadro.update(_verificaciones.claves_de(c))
         valores, errores = {}, []
         for clave in claves:
             if clave in valores:
                 continue
-            val, err = obtener_valor(clave, self.rutas, L, usar_cache=usar_cache)
+            # Los montos de un cuadro salen en el cuadro: la lectura solo se
+            # cuenta si fallo.
+            leido = []
+            val, err = obtener_valor(clave, self.rutas,
+                                     leido.append if clave in en_cuadro else L,
+                                     usar_cache=usar_cache)
+            if err or val is None:
+                for linea in leido:
+                    L(linea)
             valores[clave] = val
             if err:
                 errores.append(err)
@@ -3774,7 +3787,13 @@ class Revisor:
         # --- correr las comprobaciones
         ok_total = True
         detalle = []
+        seccion = None
         for c in v["comprobaciones"]:
+            if c.get("seccion"):
+                L("")
+                if c["seccion"] != seccion:
+                    L(f"  {c['seccion']}:")
+                seccion = c["seccion"]
             if not c.get("activa", True):
                 L(f"  -- {c.get('desc')}   (desactivada)")
                 detalle.append({"tipo": c["tipo"], "desc": c.get("desc"),

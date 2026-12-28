@@ -79,6 +79,22 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-28 — Claude — 15 min: la V9 con el formato de Italo
+
+Italo pidió menos texto repetido y los cuadros con nombre. Dio los títulos y el
+formato (Total Recibe, Total Paga, Neto; el color va en el Neto).
+
+- La V9 muestra los 5 cuadros de RESUMEN y RESUMEN_DESGLOSADO. Se fue la lista
+  de celdas del comienzo; las celdas salen solo si algo no cuadra. Se revisa lo
+  mismo que antes. La prorrata queda en un renglón si cuadra.
+- Cambió la definición, así que la V9 guardada pide verificarse de nuevo.
+- Pendiente: V10 y V11 con el mismo formato (faltan los títulos de sus cuadros) y
+  si Italo quiere comparar RESUMEN con RESUMEN_DESGLOSADO.
+
+Probado con planillas inventadas en Linux. Sin probar en su Windows.
+
+---
+
 ## 2026-12-28 — Claude — 15 min: guardar en otra carpeta los de 04 Planilla 9
 
 A Italo se le corta el guardado en el disco compartido: carga, se pega al final,
