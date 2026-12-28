@@ -79,7 +79,7 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
-## 2026-12-28 — Claude — 15 min: la V9 y la V10 con el formato de Italo
+## 2026-12-28 — Claude — 15 min: V9, V10 y V11 con el formato de Italo
 
 Italo pidió menos texto repetido y los cuadros con nombre. Dio los títulos y el
 formato (Total Recibe, Total Paga, Neto; el color va en el Neto).
@@ -94,8 +94,8 @@ formato (Total Recibe, Total Paga, Neto; el color va en el Neto).
   (`RESUMEN_SECCION`). Si algo falla, salen todas y va en rojo solo la causa.
 - Las verificaciones vencidas ya no se listan en el log (pedido de Italo): se ven
   en la ventana, y el motivo, en «detalle».
-- Cambió la definición, así que la V9 y la V10 guardadas piden verificarse de nuevo.
-- Pendiente: V11 con el mismo formato (Italo va a dar los títulos).
+- Cambió la definición, así que las V9, V10 y V11 guardadas piden verificarse de nuevo.
+- La V11 también, con los cuadros REA y CO.
 
 Probado con planillas inventadas en Linux. Sin probar en su Windows.
 

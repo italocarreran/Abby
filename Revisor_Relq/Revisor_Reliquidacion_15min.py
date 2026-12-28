@@ -515,21 +515,18 @@ VERIFICADORES = {
     },
     "V11": {
         "archivo": "a_6_p9",
-        "titulo": "Planilla 6 (maestro): RESUMEN y la prorrata",
+        "titulo": "Planilla 6 (maestro)",
         "depende": ["a_prorrata"],
         "verif_previas": [],
         "comprobaciones": [
-            {"tipo": "igualdad", "desc": "RESUMEN  E7 = F7",
-             "izq": ["P6_E7"], "der": ["P6_F7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  L7 = M7",
-             "izq": ["P6_L7"], "der": ["P6_M7"]},
-            {"tipo": "cero", "desc": "RESUMEN  G7 = N7 = 0",
-             "claves": ["P6_G7", "P6_N7"]},
+            _cuadro("RESUMEN", 1, "Resumen de la remuneración REA", "P6_", "EFG"),
+            _cuadro("RESUMEN", 2, "Resumen de la remuneración CO", "P6_", "LMN"),
             # La prorrata pegada en esta planilla tiene que ser la del
             # Prorrata_Retiros de ESTE mes. Es facil olvidarse de actualizarla y
             # nada mas la delata: los totales del RESUMEN cuadran igual.
             {"tipo": "prorrata_al_dia",
-             "desc": "la prorrata de PRORRATA_RETIROS es la de este mes",
+             "desc": "la prorrata es la de este mes",
+             "seccion": "Hoja PRORRATA_RETIROS", "breve": True,
              "archivo": "a_6_p9", "hoja": "PRORRATA_RETIROS",
              "fila_encabezado": 8, "col_inicio": "B",
              "origen": {"archivo": "a_prorrata",
