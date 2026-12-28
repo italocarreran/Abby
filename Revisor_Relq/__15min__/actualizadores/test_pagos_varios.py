@@ -200,6 +200,30 @@ class PagosVarios(unittest.TestCase):
             for i, m in enumerate((0, 15, 30, 45))])
         self.assertEqual(av, [])
 
+    def test_subastas_con_el_bloque_de_otra_fila_usan_la_hora(self):
+        """Como la DB de enero: BI3 = 1+(J5-1)*4, la hora de dos filas mas abajo."""
+        col = {"clave": "BD", "tipo": "BE", "central": "BF", "hora": "BG",
+               "pago": "BH", "bloque": "BI"}
+        horas = [1, 1, 2, 3]
+        escribir_xlsx(self.rutas["p3"], {"DB": bloque(col, 2, [
+            {"clave": 2301, "tipo": "CSF(-)", "central": "C", "hora": h, "pago": 4.0 * i,
+             "bloque": 1 + (sig - 1) * 4}
+            for i, (h, sig) in enumerate(zip(horas, horas[2:] + [0, 0]), start=1)])})
+        fte = pv.FUENTES_POR_NOMBRE["SUBASTAS"]
+        filas, av = pv.leer_fuente(self.rutas["p3"], fte, (2026, 1), lambda *_: None)
+        self.assertEqual([(r[3], r[5]) for r in filas],
+                         [(float(i), (h - 1) * 4 + 1 + c)
+                          for i, h in enumerate(horas, start=1) for c in range(4)])
+        self.assertEqual(filas[8][0], "01/01/2026 01:00")
+        self.assertEqual(len(av), 1)
+        self.assertIn("4 fila(s) con pago traen en BI", av[0])
+
+    def test_bloque_en_su_hora(self):
+        self.assertEqual(pv.bloque_en_su_hora(7, 2), 7)       # ya en cuartos
+        self.assertEqual(pv.bloque_en_su_hora(9, 2), 5)
+        self.assertEqual(pv.bloque_en_su_hora(None, 2), 5)
+        self.assertEqual(pv.bloque_en_su_hora(9, None), 9)
+
     def test_subastas_ya_en_cuartos_no_se_tocan(self):
         filas = [["01/09/2026 00:00", "", "C", 1.0, "CPF(+)", b] for b in (1, 2, 3, 4)]
         self.assertIs(pv.repartir_horas(filas), filas)
@@ -248,7 +272,8 @@ class PagosVarios(unittest.TestCase):
         f, cols, n = pv.ubicar_encabezado(zona)
         self.assertEqual((f, n), (3, 1))
         # Bloque_15min se prefiere a Hora Mensual; sin fecha no es error.
-        self.assertEqual(cols, {"pago": "B", "central": "C", "tipo": "D", "bloque": "F"})
+        self.assertEqual(cols, {"pago": "B", "central": "C", "tipo": "D", "bloque": "F",
+                                "hora": "E"})
         # "Tipo_pago" no se confunde con "Pago"; sin Central no hay tabla.
         self.assertIsNone(pv.ubicar_encabezado({"A": {1: "Tipo_pago"}, "B": {1: "Pago"},
                                                 "C": {1: "Periodo"}}))

@@ -79,6 +79,18 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-28 — Claude — 15 min: Subastas de enero con la hora de su fila
+
+- La V12 de enero (2601) no cuadraba en el PAGA de Subastas de 82
+  suministradores, con el mismo total. En la DB de la planilla 3,
+  `BI3 = 1+(J5-1)*4`: el Bloque_15min toma la hora de dos filas más abajo. El
+  DESGLOSE_HORARIO cobra con la hora de la misma fila (J).
+- `Actualiza_Pagos_Varios.py`: si la tabla trae «Hora Mensual» y el bloque cae
+  en otra hora, manda la Hora Mensual y se avisa cuántas filas eran.
+- Probado con planillas de prueba. **Falta:** generar de nuevo el pagos_varios
+  de enero en el PC de Italo y correr la V12. También arreglar BI en la 3 (la
+  de enero y la plantilla) y su «Clave Año_Mes», que dice 2301.
+
 ## 2026-12-28 — Claude — 15 min: V12 con el formato corto
 
 - Los totales por tipo de pago quedan en un renglón con el monto, y el pago por

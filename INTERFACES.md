@@ -45,7 +45,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
-- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 887 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
+- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 923 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`](#revisor_relq__15min__actualizadoresactualiza_sc_copy) — 970 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Sobrecostos.py`](#revisor_relq__15min__actualizadoresactualiza_sobrecostospy) — 152 líneas — Actualiza Cálculo_SobrecostosSSCC — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py`](#revisor_relq__15min__actualizadoresactualiza_datospy) — 1361 líneas
@@ -2739,8 +2739,9 @@ Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen, avisos).
 | `PLANILLAS` | `dict de 3 claves: 'p3', 'p5', 'p6', …` |  |
 | `ORDEN_PL` | `['p3', 'p5', 'p6']` |  |
 | `FUENTES` | `lista de 4 elementos: {'nombre': 'SUBASTAS', 'planilla': 'p3', 'hoja': 'DB', 'fila_datos': 3, 'horaria': True, 'fecha': None, 'central': 'BF', 'pago': 'BH', 'tipo': 'BE', 'bloque': 'BG'}, {'nombre': 'CRA', 'planilla': 'p5', 'hoja': 'CÁLCULO_CRA', 'fila_datos': 9, 'fecha': 'AV', 'central': 'AX', 'pago': 'AY', 'tipo': 'AZ', 'bloque': 'BA'}, {'nombre': 'CO_ERNC', 'planilla': 'p6', 'hoja': 'ENERGIA_Y_CALCULO_CO_ERNC', 'fila_datos': 9, 'fecha': 'BB', 'central': 'BE', 'pago': 'BF', 'tipo': 'BG', 'bloque': 'BD'}, …` | Los cuatro bloques, en el orden en que van en el CSV. |
-| `ENCABEZADOS` | `dict de 5 claves: 'pago', 'central', 'tipo', …` | Encabezados aceptados por campo, en orden de preferencia (se comparan sin tildes, espacios ni guiones bajos). |
-| `CAMPOS_OPCIONALES` | `('fecha',)` |  |
+| `ENCABEZADOS` | `dict de 6 claves: 'pago', 'central', 'tipo', …` | Encabezados aceptados por campo, en orden de preferencia (se comparan sin tildes, espacios ni guiones bajos). |
+| `CAMPOS_OPCIONALES` | `('fecha', 'hora')` |  |
+| `MAX_HORAS_MES` | `745` |  |
 | `ZONA_ENCABEZADO` | `('A', 'EZ')` |  |
 | `MAX_DISTANCIA_ENCABEZADO` | `8` |  |
 | `FUENTES_POR_NOMBRE` | `{f['nombre']: f for f in FUENTES}` |  |
@@ -2784,6 +2785,11 @@ Por ZIP llega el numero de serie de Excel; por xlwings, un datetime.
 (dia-1)*96 + hora*4 + minuto/15 + 1: la regla con la que calza el
 pagos_varios de referencia en todas sus filas. En un mes con cambio de hora
 no calza los dias siguientes: se avisa.
+
+#### `def bloque_en_su_hora(bloque, hora)`
+
+El bloque llevado a su Hora Mensual (1 = primera hora del mes), en el
+mismo cuarto. Si ya cae en esa hora, o no hay hora, queda igual.
 
 #### `def fecha_de_bloque(bloque, anio, mes)`
 
