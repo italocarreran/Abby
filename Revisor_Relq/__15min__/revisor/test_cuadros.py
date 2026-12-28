@@ -134,5 +134,36 @@ class BreveTests(unittest.TestCase):
         self.assertTrue(any("las horas no coinciden" in x for x in lineas))
 
 
+class SeccionTests(unittest.TestCase):
+    """La hoja SC y CO: un renglón si cuadra; si no, en rojo solo la causa."""
+
+    BIEN = [{"estado": "OK", "desc": "SC: filas", "bloque": "SCCF", "n_destino": 2,
+             "suma_destino": 150.4}, {"estado": "OK", "desc": "fórmulas"}]
+
+    def test_todo_cuadra(self):
+        ancla = reg.Ancla("a0")
+        self.assertEqual(ver.resumir_seccion("al día", self.BIEN, [ancla, "  OK SC", "  OK x"]),
+                         [ancla, "  OK al día   (SC: 2 filas, 150 CLP)"])
+
+    def test_una_falla_y_salen_todas(self):
+        renglones = [reg.Ancla("a0"), "  OK SC", "  >> x"]
+        malos = [self.BIEN[0], {"estado": "NO CUADRA", "desc": "x"}]
+        self.assertEqual(ver.resumir_seccion("al día", malos, renglones), renglones)
+
+    def test_en_rojo_solo_lo_que_esta_mal(self):
+        self.assertEqual(colores("""  >> cada fila suma el 100%
+        2 fila(s) en AA:AC9 hacia abajo
+        1 fila(s) suman 1
+          fila 10 (SCCF): suma 0.6
+  >> las fórmulas cubren todas las filas
+        2 empresa(s) en E9:E10
+        AD+AF:AG+AI debería llegar hasta la fila 10
+          AD: llega a la fila 9, FALTAN 1 -> hay empresas sin calcular
+  >> solo hay centrales de embalse
+        en E9 hacia abajo: 1 de la lista, 1 fuera de la lista
+          E10: «OTRA-9» no es una central de embalse""".splitlines()),
+            ["malo", None, None, "malo", "malo", None, None, "malo", "malo", None, "malo"])
+
+
 if __name__ == "__main__":
     unittest.main()

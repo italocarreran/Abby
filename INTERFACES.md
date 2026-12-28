@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4115 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4138 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -59,9 +59,9 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
 - [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 687 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
-- [`Revisor_Relq/__15min__/revisor/registro.py`](#revisor_relq__15min__revisorregistropy) — 255 líneas — La bitacora de la ventana (modo 15 minutos): colores, resumen de lo que fallo
+- [`Revisor_Relq/__15min__/revisor/registro.py`](#revisor_relq__15min__revisorregistropy) — 259 líneas — La bitacora de la ventana (modo 15 minutos): colores, resumen de lo que fallo
 - [`Revisor_Relq/__15min__/revisor/saltados.py`](#revisor_relq__15min__revisorsaltadospy) — 123 líneas — V16 (modo 15 minutos): ¿el cuadro 0 corrige los casos que se saltaron en V14?
-- [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1644 líneas — Motor de las comprobaciones V4…V17 del Revisor.
+- [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1661 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/__Horario__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__horario__reemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Access_P9.py`](#revisor_relq__horario__actualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__horario__actualizadoresactualiza_cuadro0py) — 1002 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
@@ -1942,6 +1942,7 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 | `_RES_P3` | `lista de 1 elementos: {'tipo': 'Subastas', 'col': 'U', 'suma': _P4_SUBASTAS, 'horaria': True, 'fija': {'empresa': 'T', 'recibe': 'U', 'paga': 'V', 'fila': 9}}, …` | Las tablas del RESUMEN de la 3, la 5 y la 6 (Italo, 2026-12-26: son las de la horaria). |
 | `_RES_P5` | `lista de 1 elementos: {'tipo': 'CRA', 'col': 'D', 'fija': {'empresa': 'C', 'recibe': 'D', 'paga': 'E', 'fila': 9}}, …` |  |
 | `_RES_P6` | `lista de 2 elementos: {'tipo': 'REA', 'col': 'E', 'fija': {'empresa': 'D', 'recibe': 'E', 'paga': 'F', 'fila': 9}}, {'tipo': 'CO_ERNC', 'col': 'L', 'fija': {'empresa': 'K', 'recibe': 'L', 'paga': 'M', 'fila': 9}}, …` |  |
+| `RESUMEN_SECCION` | `{'Hoja SC y CO': 'datos, centrales y fórmulas al día'}` | Las hojas que quedan en un solo renglon si todas sus comprobaciones cuadran (Italo, 2026-12-28). |
 | `VERIFICADORES` | `dict de 7 claves: 'V9', 'V10', 'V11', …` |  |
 | `XL` | `('.xlsm', '.xlsx', '.xlsb')` |  |
 | `NODOS` | `lista de 25 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
@@ -4027,7 +4028,7 @@ Corre una comprobacion ``planilla4`` y devuelve su resultado (sin
 | `C_LOG_AQUI` | `'#fff2a8'` |  |
 | `_PALABRAS_MALO` | `tupla de 12 elementos: 'FALTA ', 'FALTA EL ARCHIVO', 'NO CUADRA', …` | Palabras que pintan la linea sin importar el bloque en que caiga. |
 | `_PALABRAS_DUDA` | `tupla de 13 elementos: 'OJO', 'AMARILLO', 'ADVERTENCIA', …` | Ojo: aca NO van "omitidas" ni "descartadas". |
-| `_RE_CUADRA` | `re.compile('dif +-?0,00(?!\\d)\|cuadran dentro\|convención de la planilla\|^(izq\|der\|total i…` | Detalle que no es el problema aunque cuelgue de una comprobacion que fallo. |
+| `_RE_CUADRA` | `re.compile('dif +-?0,00(?!\\d)\|cuadran dentro\|convención de la planilla\|^\\d+ (fila\|empre…` | Detalle que no es el problema aunque cuelgue de una comprobacion que fallo. |
 | `_RE_ROTULO` | `re.compile('^(Hoja [^:]+:$\|Cuadro N° \\d)')` | Los cuadros Recibe / Paga / Neto: el rotulo no hereda el color de lo anterior y el que lleva el color es el renglon del resultado (Italo, 2026-12-28). |
 | `_RE_NETO` | `re.compile('^(Neto +=\|Cuadro 1 \\+ Cuadro 2 =)')` |  |
 | `SANGRIA_TITULO` | `4` | El titulo de una comprobacion va con a lo mas esta sangria; mas adentro, un ">>" o un "OK" es una fila de su detalle. |
@@ -4156,6 +4157,11 @@ Las claves de VALORES que usa una comprobacion, sin el signo.
 #### `def fmt_clp(valor)`
 
 610565216.77 -> '610,565,217 CLP', como lo pidio Italo (2026-12-28).
+
+#### `def resumir_seccion(texto, resultados, renglones)`
+
+Lo que se escribe de una hoja: un renglon si todo cuadra; si no, los
+``renglones`` de cada una. Los que no son texto (anclas) van siempre.
 
 #### `def comprobar(self, c, valores, L)`
 

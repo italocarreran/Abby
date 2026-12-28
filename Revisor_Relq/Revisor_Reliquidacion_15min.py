@@ -370,6 +370,11 @@ _RES_P6 = [{"tipo": "REA", "col": "E",
             "fija": {"empresa": "K", "recibe": "L", "paga": "M", "fila": 9}}]
 
 
+# Las hojas que quedan en un solo renglon si todas sus comprobaciones cuadran
+# (Italo, 2026-12-28). Si una falla sale cada una, y la que falla con su detalle.
+RESUMEN_SECCION = {"Hoja SC y CO": "datos, centrales y fórmulas al día"}
+
+
 VERIFICADORES = {
     # V8 (Calculo_SobrecostosSSCC: 'SOBRECOSTOS TOTAL'!H1 = 0 y marcas) se saco
     # (usuaria, 2026-10-30): en 15 minutos esa hoja no trae la informacion y
@@ -3802,7 +3807,10 @@ class Revisor:
         ok_total = True
         detalle = []
         seccion = None
-        for c in v["comprobaciones"]:
+        # Los renglones de una hoja que se resume se guardan hasta terminarla.
+        espera, desde = [], 0
+        comps = v["comprobaciones"]
+        for n, c in enumerate(comps):
             if c.get("seccion"):
                 if c["seccion"] != seccion:
                     L("")
@@ -3819,9 +3827,24 @@ class Revisor:
                 # Los duenos saltados en V14 se corrigen en el cuadro de pago
                 # (Italo, 2026-12-26): esa diferencia con la 4 es la esperada.
                 c = dict(c, saltados=_diagnostico_p4.cambios_saltados(ESTADO.get("V14")))
-            self.cola.put(("log", _registro.Ancla(ancla(len(detalle)))))
-            r = self._comprobar(c, valores, L)
+            lugar = _registro.Ancla(ancla(len(detalle)))
+            if seccion in RESUMEN_SECCION:
+                if not espera:
+                    desde = len(detalle)
+                espera.append(lugar)
+                r = self._comprobar(c, valores, espera.append)
+            else:
+                self.cola.put(("log", lugar))
+                r = self._comprobar(c, valores, L)
             detalle.append(r)
+            if espera and (n + 1 == len(comps) or comps[n + 1].get("seccion") != seccion):
+                for x in _verificaciones.resumir_seccion(
+                        RESUMEN_SECCION[seccion], detalle[desde:], espera):
+                    if isinstance(x, str):
+                        L(x)
+                    else:
+                        self.cola.put(("log", x))
+                espera = []
             if r["estado"] not in ("OK", "DESACTIVADA"):
                 ok_total = False
 

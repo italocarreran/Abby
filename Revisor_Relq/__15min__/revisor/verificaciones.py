@@ -46,6 +46,21 @@ def fmt_clp(valor):
     return f"{round(valor):,} CLP"
 
 
+def _filas_y_monto(r):
+    return f"{r['n_destino']} filas, {fmt_clp(r['suma_destino'])}"
+
+
+def resumir_seccion(texto, resultados, renglones):
+    """Lo que se escribe de una hoja: un renglon si todo cuadra; si no, los
+    ``renglones`` de cada una. Los que no son texto (anclas) van siempre."""
+    if any(r["estado"] != "OK" for r in resultados):
+        return renglones
+    bloques = "; ".join(f"{r['desc'].split(':')[0]}: {_filas_y_monto(r)}"
+                        for r in resultados if r.get("bloque"))
+    return ([x for x in renglones if not isinstance(x, str)]
+            + [f"  OK {texto}" + (f"   ({bloques})" if bloques else "")])
+
+
 def _comprobar_cuadro(c, valores, L, base):
     """Total Recibe, Total Paga y Neto de un cuadro. Las celdas se nombran solo
     si algo no cuadra."""
@@ -101,10 +116,12 @@ def comprobar(self, c, valores, L):
             if c["tipo"] == "prorrata_al_dia":
                 dato = f"   ({r['n_ok']} suministradores)"
             elif c["tipo"] == "bloque_contra_origen":
-                dato = f"   ({r['n_destino']} filas, {fmt_clp(r['suma_destino'])})"
+                dato = f"   ({_filas_y_monto(r)})"
             lineas = [f"  OK {c['desc']}{dato}"]
         for linea in lineas:
-            L(linea)
+            # El ".." anuncia lo que viene, y aca ya viene pegado.
+            if not linea.startswith("  .. "):
+                L(linea)
         return r
     tipo = c["tipo"]
     base = {"tipo": tipo, "desc": c.get("desc", tipo)}

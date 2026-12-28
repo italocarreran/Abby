@@ -90,7 +90,8 @@ formato (Total Recibe, Total Paga, Neto; el color va en el Neto).
 - Comparación nueva, aprobada por Italo: el Totalizador de RESUMEN = la suma de
   los dos cuadros de RESUMEN_DESGLOSADO.
 - La V10 usa el mismo formato en RESUMEN y en la prorrata. Las de «SC y CO»
-  revisan lo mismo y quedan en un renglón cada una si cuadran.
+  revisan lo mismo y toda la hoja queda en un renglón si cuadra
+  (`RESUMEN_SECCION`). Si algo falla, salen todas y va en rojo solo la causa.
 - Cambió la definición, así que la V9 y la V10 guardadas piden verificarse de nuevo.
 - Pendiente: V11 con el mismo formato (Italo va a dar los títulos).
 
