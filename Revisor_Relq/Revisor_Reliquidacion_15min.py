@@ -933,18 +933,6 @@ def _base_de(base, nodo):
     return Path(base).parent if nodo.get("sube") else Path(base)
 
 
-def _texto_carpeta(nodo):
-    """Ruta del nodo en texto, para la bitacora. Cada parte puede ser una tupla
-    de alternativas (variantes de nombre de una misma carpeta), asi que
-    no se puede hacer un join directo."""
-    partes = []
-    for p in nodo["carpeta"]:
-        partes.append(p if isinstance(p, str) else " | ".join(p))
-    if nodo.get("sube"):
-        partes.insert(0, "..")
-    return "/".join(partes)
-
-
 # =============================================================================
 #  Botón "Actualizar data": qué script lanza cada archivo maestro
 # =============================================================================
@@ -1070,6 +1058,7 @@ get_usuario = _cfg.clave_equipo
 # El valor tiene que ser el mismo en todos los scripts de esta version (lo
 # comprueba revisor/test_seccion_config.py).
 SECCION_CONFIG = "modo_15min"
+CLAVE_ALTO_LOG = "alto_bitacora"        # en pixeles, por usuario
 
 
 def _seccion_config(todo):
@@ -1959,9 +1948,23 @@ class Revisor:
         tk.Label(barra, textvariable=self.var_tiempo, font=("Consolas", 10, "bold"),
                  fg="#2d7a2d").pack(side="right", padx=16)
 
-        # 2) log fijo abajo
-        marco_log = tk.LabelFrame(root, text="Bitácora")
-        marco_log.pack(side="bottom", fill="x", padx=12, pady=(0, 4))
+        # 2) el arbol arriba y el log abajo; el borde entre los dos se arrastra
+        # para agrandar o achicar el log (Italo, 2026-12-28).
+        self.paneles = tk.PanedWindow(root, orient="vertical", sashwidth=8,
+                                      sashrelief="raised", borderwidth=0)
+        self.paneles.pack(side="top", fill="both", expand=True)
+        marco_arbol = tk.Frame(self.paneles)
+        self.marco_log = marco_log = tk.LabelFrame(self.paneles, text="Bitácora")
+        self.paneles.add(marco_arbol, stretch="always", minsize=120)
+        self.paneles.add(marco_log, stretch="never", minsize=60, padx=12, pady=2)
+        alto = self.cfg.get(CLAVE_ALTO_LOG)
+        if isinstance(alto, int) and alto > 0:
+            # Con tope: el monitor de ahora puede ser mas chico.
+            self.paneles.paneconfigure(
+                marco_log, height=min(alto, root.winfo_screenheight() * 2 // 3))
+        # after_idle: al soltar, el panel todavia no termina de acomodarse.
+        self.paneles.bind("<ButtonRelease-1>",
+                          lambda _e: root.after_idle(self._recordar_alto_log))
         self.txt_log = tk.Text(marco_log, height=9, font=("Consolas", 9), wrap="none")
         _registro.configurar_tags_log(self.txt_log)
         self._bloque_log = None
@@ -1974,8 +1977,8 @@ class Revisor:
         # es lo que dice que esta corriendo.
 
         # 3) canvas con scroll
-        canvas = tk.Canvas(root, borderwidth=0, highlightthickness=0)
-        scroll = tk.Scrollbar(root, orient="vertical", command=canvas.yview)
+        canvas = tk.Canvas(marco_arbol, borderwidth=0, highlightthickness=0)
+        scroll = tk.Scrollbar(marco_arbol, orient="vertical", command=canvas.yview)
         canvas.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         canvas.pack(side="left", fill="both", expand=True)
@@ -2155,6 +2158,13 @@ class Revisor:
         self.filas[nodo["id"]] = widgets
 
     # ------------------------------------------------------------- helpers --
+    def _recordar_alto_log(self):
+        """Al soltar el borde: la proxima vez el log parte de ese alto."""
+        alto = self.marco_log.winfo_height()
+        if alto != self.cfg.get(CLAVE_ALTO_LOG):
+            self.cfg[CLAVE_ALTO_LOG] = alto
+            guardar_config({CLAVE_ALTO_LOG: alto})
+
     def log(self, msg=""):
         # El bloque se guarda entre llamadas porque el log llega de a una linea:
         # asi las lineas indentadas heredan el color del ">>" que las encabeza.
@@ -2579,43 +2589,29 @@ class Revisor:
                 if nodo.get("espejo") in solo_ids:
                     solo_ids.add(nodo["id"])
 
-        self.log("=" * 96)
-        self.log(f"ACTUALIZAR  {datetime.now():%d-%m-%Y %H:%M:%S}"
-                 + (f"   ({motivo})" if motivo else "")
-                 + f"   ->  {base}")
-        if parcial:
-            self.log(f"  Relectura parcial: {len(solo_ids)} archivo(s).")
+        # Al log solo van los problemas (Italo, 2026-12-28): lo que falta, lo
+        # desactualizado y lo vencido se ve en el arbol.
+        self.var_estado.set("Actualizando" + (f" ({motivo})" if motivo else "") + "...")
+        self.root.update_idletasks()
 
         # Todo el trabajo de disco va dentro del cache de directorios: cada
         # carpeta se recorre UNA vez en vez de una por nodo. Se apaga al salir del
         # with, asi que lo que venga despues (comprobar si una verificacion vencio)
         # vuelve a leer del disco y no arrastra datos viejos.
-        cd = cache_directorios()
-        with cd:
-            faltantes = self._releer(base, parcial, solo_ids)
-        n_scans, n_hits = cd.stats
-        if n_hits:
-            self.log(f"  {n_scans} carpeta(s) recorrida(s), "
-                     f"{n_hits} lectura(s) servida(s) del caché "
-                     f"(antes serían {n_scans + n_hits})")
-
-        self._informar_cache()
-        if parcial:
-            self.log(f"  Releídos {len(solo_ids)} archivo(s); "
-                     f"{faltantes} faltante(s) entre ellos.")
-        else:
-            self.log(f"  Resumen: {faltantes} archivo(s) faltante(s).")
-        self.var_estado.set(f"Actualizado {datetime.now():%H:%M:%S}")
+        with cache_directorios():
+            self._releer(base, parcial, solo_ids)
+        faltan = sum(self.rutas.get(n["id"]) is None
+                     for n in NODOS if n["tipo"] != "carpeta")
+        self.var_estado.set(f"Actualizado {datetime.now():%H:%M:%S}"
+                            + (f"   ({faltan} archivo(s) faltante(s))" if faltan else ""))
         return True
 
     def _releer(self, base, parcial, solo_ids):
         """El trabajo de disco de actualizar(): ubicar los archivos y pintar el
-        arbol. Separado para poder envolverlo en el cache de directorios.
-        Devuelve la cantidad de archivos faltantes."""
+        arbol. Separado para poder envolverlo en el cache de directorios."""
         # 1) ubicar archivos y carpetas
         if not parcial:
             self.rutas = {}
-        faltantes = 0
         for nodo in NODOS:
             if nodo["tipo"] == "carpeta":
                 continue
@@ -2658,11 +2654,8 @@ class Revisor:
                 self.var_aamm_info.set("no se pudo detectar: elige el balance")
             if aamm:
                 clave = _balance.clave_balance(aamm, self.var_proceso.get())
-                habia = ESTADO.cargar(clave)
+                ESTADO.cargar(clave)
                 CACHE.cargar(clave)
-                self.log(f"  Balance {_balance.nombre_de_clave(clave)} — estado en "
-                         f"{dir_config_balance(clave) / ARCHIVO_ESTADO}"
-                         + ("" if habia else "   (aún no existe, se crea al verificar)"))
             else:
                 ESTADO.cargar(None)
                 CACHE.cargar(None)
@@ -2683,8 +2676,6 @@ class Revisor:
                 w["fecha"].config(text="—", fg=C_GRIS)
                 w["lbl"].config(text=nodo["pref"] + nodo["texto"], fg=C_FALTA)
                 w["estado"].config(text="FALTA EL ARCHIVO", fg=C_FALTA)
-                self.log(f"  FALTA  {nodo['texto']}  ({_texto_carpeta(nodo)})")
-                faltantes += 1
                 # Un archivo que arma su propio actualizador ("crea_salida")
                 # falta y se pinta en rojo, pero el boton queda activo: es el
                 # que lo crea.
@@ -2722,13 +2713,9 @@ class Revisor:
             else:
                 w["lbl"].config(bg=C_AMARILLO)
                 w["estado"].config(text="DESACTUALIZADO", bg=C_AMARILLO, fg="black")
-                self.log(f"  AMARILLO  {r.name}")
-                self.log(f"            copia   : {fmt_fecha(mtime(r))}   ({r.parent})")
-                self.log(f"            maestro : {fmt_fecha(mtime(maestro))}   ({maestro.parent})")
 
         # 3) vigencia de verificaciones. Es en memoria, no toca el disco.
         self._actualizar_verificaciones()
-        return faltantes
 
     # -------------------------------------------------- ACTUALIZAR DATA --
     def _bloqueado_para_escritura(self, ruta):
@@ -3175,25 +3162,6 @@ class Revisor:
                   font=("Segoe UI", 9, "bold"), command=guardar).pack(side="right", padx=12)
         tk.Button(pie, text="Cancelar", width=12,
                   command=top.destroy).pack(side="right")
-
-    def _informar_cache(self):
-        """Dice que valores siguen vigentes y cuales habra que volver a leer."""
-        if not CACHE.aamm:
-            return
-        vigentes, caducos = [], []
-        for clave, spec in VALORES.items():
-            ruta = self.rutas.get(spec["archivo"])
-            if ruta is None:
-                continue
-            if CACHE.obtener(clave, ruta, huella_spec(spec)) is not None:
-                vigentes.append(clave)
-            elif clave in CACHE.data:
-                caducos.append(clave)
-        if vigentes:
-            self.log(f"  Ya calculado y vigente ({len(vigentes)}): "
-                     + ", ".join(vigentes))
-        if caducos:
-            self.log(f"  Se volverá a leer ({len(caducos)}): " + ", ".join(caducos))
 
     def reiniciar_mes(self):
         """Borra el estado y los valores guardados del balance ABIERTO, para
@@ -4107,11 +4075,6 @@ def main():
     app = Revisor(root)
     if agregadas:
         app.log(f"Embalses agregados desde el Revisor: {', '.join(agregadas)}")
-    app.log("Revisor de entregables — CASO RELIQUIDACION (15 minutos)")
-    app.log("1) Elige Año _ Mes _ Proceso y «Ir a este balance» (o «Examinar» la carpeta "
-            "02 CASO RELIQUIDACION)   2) ACTUALIZAR   3) Verificar")
-    app.log("Si a un verificador le falta saber la hoja/celda, usa «Configurar valores...»:")
-    app.log("ahí eliges la hoja de una lista y escribes la celda o el rango a sumar.")
     legado = _sal.carpetas_legado(DIR_SALIDAS)
     if legado:
         nombres = ", ".join(p.name for p in legado)

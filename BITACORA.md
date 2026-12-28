@@ -79,6 +79,20 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-28 — Claude — 15 min: log limpio al iniciar y de alto ajustable
+
+Italo: al abrir salía un montón de texto que ya se ve en la ventana.
+
+- Se fueron la bienvenida y el detalle de cada ACTUALIZAR (fechas de copia y
+  maestro, faltantes, caché, dónde está el estado). La cantidad de faltantes
+  queda abajo, al lado de la hora. Los avisos «OJO» y los errores siguen.
+- El borde superior de la Bitácora se arrastra. El alto se recuerda por usuario
+  (`alto_bitacora` en la sección de 15 min del config).
+
+Probado con la ventana en Linux. Sin probar en Windows.
+
+---
+
 ## 2026-12-28 — Claude — 15 min: V9, V10 y V11 con el formato de Italo
 
 Italo pidió menos texto repetido y los cuadros con nombre. Dio los títulos y el
