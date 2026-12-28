@@ -373,6 +373,8 @@ _RES_P6 = [{"tipo": "REA", "col": "E",
 # (Italo, 2026-12-28). Si una falla sale cada una, y la que falla con su detalle.
 RESUMEN_SECCION = {"Hoja SC y CO": "datos, centrales y fórmulas al día"}
 
+_CONTRA_P9 = "Contra la planilla 9 (sin SCMT ni OTRO)"
+
 
 VERIFICADORES = {
     # V8 (Calculo_SobrecostosSSCC: 'SOBRECOSTOS TOTAL'!H1 = 0 y marcas) se saco
@@ -615,7 +617,7 @@ VERIFICADORES = {
     },
     "V15": {
         "archivo": "a_1_cuadros",
-        "titulo": "1_CUADROS_PAGO: totales, total por tipo y pago por empresa contra planillas 4 y 9",
+        "titulo": "1_CUADROS_PAGO contra las planillas 4 y 9",
         # La planilla 9 sale del pagos_varios (V12), asi que V12 entra como previa
         # donde antes estaba V13.
         "depende": ["a_4_rem", "a_9_pagos"],
@@ -624,9 +626,9 @@ VERIFICADORES = {
             # 15 minutos (usuaria, 2026-11-23): la 9 trae tambien CO (C11),
             # C.Frec (= SC_SSCC, C10) y BESS (C16); SCMT y OTRO quedan fuera.
             # En la horaria era C12 + C14 + C15 + C17:C25 contra todo la 9.
-            {"tipo": "igualdad", "absoluto": True,
-             "desc": "C10 + C11 + C12 + C14 + C15 + C16 + suma(C17:C25) = "
-                     "planilla 9 sin SCMT ni OTRO",
+            {"tipo": "igualdad", "absoluto": True, "breve": True,
+             "seccion": _CONTRA_P9,
+             "desc": "Total del RESUMEN (C10:C25 sin C13)",
              "izq": ["P1_C10", "P1_C11", "P1_C12", "P1_C14", "P1_C15", "P1_C16",
                      "P1_C17_C25"],
              "der": ["P9_TOTAL_P1"],
@@ -651,8 +653,8 @@ VERIFICADORES = {
             # 15 minutos: la planilla 9 es 9_Pagos_Retiros_*.csv, desde la fila
             # 2: E suministrador, H tipo de pago, J pago. No trae los EDAC (que
             # en la planilla 1 vienen de la planilla 8): se dejan fuera.
-            {"tipo": "pago_por_empresa",
-             "desc": "pago por suministrador y tipo de pago: planilla 9 = planilla 1",
+            {"tipo": "pago_por_empresa", "breve": True, "seccion": _CONTRA_P9,
+             "desc": "Paga por suministrador y tipo de pago",
              "detalle": {"archivo": "a_9_pagos", "hoja": "(csv)",
                          "fila_inicio": 2, "nombre": "P9",
                          "col_concepto": "H", "col_empresa": "E",
@@ -674,8 +676,8 @@ VERIFICADORES = {
             # era el de la planilla 9. El C.Frec de la 9 es el SC_SSCC de la 1;
             # SCMT y OTRO quedan fuera, van por otro camino (usuaria), y EDAC-BF
             # tambien (como en la de arriba: no esta en la 9).
-            {"tipo": "pago_por_concepto",
-             "desc": "total por tipo de pago: planilla 9 = planilla 1",
+            {"tipo": "pago_por_concepto", "breve": True, "seccion": _CONTRA_P9,
+             "desc": "Total por tipo de pago",
              "detalle": {"archivo": "a_9_pagos", "hoja": "(csv)",
                          "fila_inicio": 2, "nombre": "P9",
                          "col_concepto": "H", "col_monto": "J"},
@@ -687,7 +689,8 @@ VERIFICADORES = {
                          "col_concepto": "B", "col_monto": "E"},
              "tolerancia": TOL_PAGO_EMPRESA, "tolerancia_rel": TOL_PAGO_REL},
             # La 1 se arma pegando las hojas PAGO_EMPRESAS_* de la 4.
-            _p4("cuadro1", "recibe y paga por empresa y tipo: planilla 4 = planilla 1",
+            _p4("cuadro1", "Recibe y paga por empresa y tipo de pago",
+                seccion="Contra la planilla 4", breve=True,
                 archivo_b="a_1_cuadros", nombre="P1"),
         ],
     },

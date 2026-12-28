@@ -120,6 +120,16 @@ Windows ni en el disco T.
 
 ---
 
+## 2026-12-28 — Claude — 15 min: V15 con el formato corto
+
+- Dos secciones, «Contra la planilla 9» y «Contra la planilla 4», con un renglón
+  por comprobación si cuadra. Se comparan los mismos montos con las mismas
+  tolerancias. Si algo falla, sale solo lo que no cuadra; esto también rige en
+  la V12.
+- Se mantiene el aviso de lo saltado en V14 y sin corregir. Se avisa si un tipo
+  de pago está en un solo lado.
+- Probado con datos inventados. **Falta** verlo en Windows con enero.
+
 ## 2026-12-28 — Claude — 15 min: Subastas de enero con la hora de su fila
 
 - La V12 de enero (2601) no cuadraba en el PAGA de Subastas de 82

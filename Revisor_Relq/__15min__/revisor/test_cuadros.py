@@ -128,6 +128,23 @@ class BreveTests(unittest.TestCase):
         r, lineas = correr(c, U7=1.0)
         self.assertEqual((r["estado"], lineas[0]), ("NO CUADRA", "  >> x"))
 
+    def test_igualdad_breve_dice_el_redondeo(self):
+        c = {"tipo": "igualdad", "desc": "x", "breve": True, "tolerancia": 1000.0,
+             "izq": ["D7"], "der": ["U7"]}
+        self.assertEqual(correr(c, D7=1445.0, U7=1000.0)[1],
+                         ["  OK x   1,445 CLP   (dif 445 CLP, por redondeo)"])
+
+    def test_breve_que_falla_deja_solo_lo_malo(self):
+        lineas = ["  .. x", "        PAGA   CO        P4  1,00  vs  P1  1,00   dif 0,01",
+                  "        >> PAGA   CRA       P4  5,00  vs  P1  9,00   dif -4,00",
+                  "  >> x", "        1 diferencia(s):"]
+        salida = ver.solo_lo_que_falla(lineas, "planilla4")
+        self.assertEqual(salida, ["  >> x", "  .. x", lineas[2], lineas[4]])
+        salida = ver.solo_lo_que_falla(
+            ["  .. x", "        P1: 3 fila(s) -> 3 par(es)", "        solo en P1: EDAC", "  >> x",
+             "        OK CO  P9  1,00  vs  P1  1,00   dif 0,00", lineas[2]], "pago_por_concepto")
+        self.assertEqual(salida, ["  >> x", "        OJO, solo en P1: EDAC", lineas[2]])
+
     def test_horas_distintas_no_se_callan(self):
         r, lineas = self.correr({"B": {8: "Hora", 9: 1}, "C": {8: "EMP", 9: 1.0}})
         self.assertEqual(r["estado"], "OK")

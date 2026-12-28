@@ -537,9 +537,9 @@ def descontar_saltados(mio, suyo, que, saltados, tol, log):
             log(f"        {textos}: en la planilla 1 cambió más de lo que "
                 "se saltó en V14, no se descuenta.")
         elif s["monto"] - total > tol * max(1, len(s["tipos"])):
-            log(f"        OJO, saltado en V14 y sin corregir en la planilla 1 "
-                f"({fmt_monto(s['monto'] - total)}): {textos}. "
-                "Si va como reemplazo, lo revisa V16 en el cuadro 0.")
+            falta = f" (faltan {fmt_monto(s['monto'] - total)})" if total else ""
+            log(f"        OJO, saltado en V14 y sin corregir en la planilla 1{falta}: "
+                f"{textos}. Si va como reemplazo, lo revisa V16.")
         else:
             log(f"        Saltado en V14 y ya corregido en la planilla 1: {textos}")
     return r

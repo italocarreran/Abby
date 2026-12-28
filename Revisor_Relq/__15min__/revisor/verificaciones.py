@@ -6,6 +6,8 @@ las constantes y adaptadores históricos que usa el motor; la ventana solo llama
 a ``comprobar`` y conserva el orden observable de ejecución.
 """
 
+import re
+
 from revisor import planilla4 as _planilla4
 
 _dependencias = None
@@ -102,6 +104,27 @@ def _comprobar_cuadro(c, valores, L, base):
                 diferencia=diferencia, renglones=r)
 
 
+# El detalle de estas trae un renglon por tipo de pago o el conteo de filas.
+_CON_TABLA = ("planilla4", "pago_por_empresa", "pago_por_concepto")
+# Un renglon de esa tabla que cuadra (el que no, parte con ">>").
+_RE_FILA_BIEN = re.compile(r"^ {8,}(OK|RECIBE|PAGA)\b.*  vs  ")
+
+
+def _tipos_que_faltan(lineas):
+    """El aviso de los tipos de pago que estan en un solo lado."""
+    return [f"        OJO, {x.strip()}" for x in lineas if x.strip().startswith("solo en")]
+
+
+def solo_lo_que_falla(lineas, tipo):
+    """El titulo primero y, abajo, solo lo que no cuadra o hay que mirar."""
+    n = next(i for i, x in enumerate(lineas) if x.startswith("  >> "))
+    antes = lineas[:n]
+    if tipo != "planilla4":
+        # Un tipo que falta entero lo avisa solo el total por tipo.
+        antes = _tipos_que_faltan(antes) if tipo == "pago_por_concepto" else []
+    return [lineas[n], *(x for x in antes + lineas[n + 1:] if not _RE_FILA_BIEN.match(x))]
+
+
 def comprobar(self, c, valores, L):
     """Corre una comprobacion y devuelve un dict con su resultado."""
     if c.get("breve"):
@@ -119,7 +142,20 @@ def comprobar(self, c, valores, L):
                 dato = f"   ({_filas_y_monto(r)})"
             elif c["tipo"] == "igualdad":
                 dato = f"   {fmt_clp(r['izquierda'])}"
-            lineas = [f"  OK {c['desc']}{dato}"]
+                if abs(r["diferencia"]) > TOLERANCIA:
+                    dato += f"   (dif {fmt_clp(r['diferencia'])}, por redondeo)"
+            elif c["tipo"] == "pago_por_empresa":
+                dato = f"   ({r['n_ok']} pagos revisados)"
+            elif c["tipo"] == "pago_por_concepto":
+                dato = f"   ({r['n_ok']} tipos)"
+            avisos = []
+            if c["tipo"] == "planilla4":
+                avisos = [x for x in lineas if x.strip().startswith("OJO")]
+            elif c["tipo"] == "pago_por_concepto":
+                avisos = _tipos_que_faltan(lineas)
+            lineas = [f"  OK {c['desc']}{dato}", *avisos]
+        elif r["estado"] == "NO CUADRA" and c["tipo"] in _CON_TABLA:
+            lineas = solo_lo_que_falla(lineas, c["tipo"])
         for linea in lineas:
             # El ".." anuncia lo que viene, y aca ya viene pegado.
             if not linea.startswith("  .. "):

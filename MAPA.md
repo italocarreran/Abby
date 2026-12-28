@@ -816,7 +816,8 @@ y el paquete `revisor/`, salvo lo indicado).
   (se arma con `_cuadro()`) escribe Total Recibe, Total Paga y Neto con el título
   del cuadro de la planilla, montos en CLP sin decimales, y nombra las celdas solo
   si no cuadra. `"seccion"` pone el rótulo de la hoja y `"breve"` deja en un
-  renglón lo que cuadra.
+  renglón lo que cuadra. La V12 y la V15 usan lo mismo; en las que comparan por
+  tipo o por empresa, si algo falla sale solo eso (`solo_lo_que_falla`).
 - **Embalses nuevos (2026-10-30, `revisor/embalses.py`):** cuando V10 encuentra
   en un origen (SC o CO) una central «-número» que no está en
   `CENTRALES_EMBALSE`, al terminar la verificación se abre una ventana
