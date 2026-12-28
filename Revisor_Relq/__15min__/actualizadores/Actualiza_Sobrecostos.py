@@ -132,6 +132,9 @@ def main():
                 v.var_estado.set(f"Listo en {v.var_tiempo.get()}")
                 messagebox.showinfo("Listo", "Actualizado (queda abierto en Excel):\n\n"
                                     + "\n".join(Path(x).name for x in rutas))
+            elif rutas:
+                v.var_estado.set("No se pudo guardar: quedó abierto en Excel")
+                messagebox.showerror("No se pudo guardar", _datos.SIN_GUARDAR)
             elif not ok:
                 v.var_estado.set("Terminó con errores — revisa el log")
                 messagebox.showerror("Error", "Hubo un error. Revisa el log.")

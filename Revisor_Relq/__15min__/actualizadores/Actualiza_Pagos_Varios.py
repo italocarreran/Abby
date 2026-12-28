@@ -735,15 +735,18 @@ def generar(rutas, aamm, salida, log, progreso=lambda *a: None):
         w.writerow([r[0], r[1], r[2], fmt_pago(r[3]), r[4], r[5]])
     salida = Path(salida)
     tmp = salida.with_suffix(salida.suffix + ".tmp")
-    with open(tmp, "w", encoding=ENCODING_CSV, newline="") as fh:
-        fh.write(buf.getvalue())
     try:
+        with open(tmp, "w", encoding=ENCODING_CSV, newline="") as fh:
+            fh.write(buf.getvalue())
         os.replace(tmp, salida)
-    except PermissionError:
+    except OSError as e:
         try:
             tmp.unlink()
         except OSError:
             pass
+        if not isinstance(e, PermissionError):
+            raise RuntimeError(f"No se pudo guardar {salida.name}: {e}. Prueba con "
+                               "«Guardar en otra carpeta».") from e
         raise RuntimeError(f"No se puede escribir {salida.name}: ¿está abierto "
                            "en Excel? Ciérralo y vuelve a intentar.")
     log(f"  Escrito: {salida}  ({len(filas)} filas)")
@@ -762,7 +765,7 @@ def main():
     modo = {"traspaso": traspaso is not None}
 
     v = VentanaChica("pagos_varios", "Arma 04 Planilla 9/pagos_varios_AAMM.csv con "
-                     "Subastas (3), CRA (5), CO_ERNC y REA (6).", traspaso, alto=380)
+                     "Subastas (3), CRA (5), CO_ERNC y REA (6).", traspaso, alto=400)
     var_carpeta = tk.StringVar(
         value=(traspaso or {}).get("carpeta_reliq") or cfg.get("carpeta_reliq", ""))
     var_aamm = tk.StringVar(value=(traspaso or {}).get("aamm") or "")
@@ -773,6 +776,8 @@ def main():
     for k, et in (("p3", "Planilla 3"), ("p5", "Planilla 5"), ("p6", "Planilla 6")):
         v.archivo(fr, et, vars_pl[k])
     v.archivo(fr, "Salida", var_salida, crea=True)
+    en_otra = v.otra_carpeta(fr, cfg.get("carpeta_guardar", ""),
+                             lambda r: guardar_config({"carpeta_guardar": r}))
     fm = tk.Frame(fr)
     fm.pack(fill="x", pady=(2, 0))
     tk.Label(fm, text="Mes (AAMM)", font=("Segoe UI", 8), fg="#666666", width=12,
@@ -851,6 +856,10 @@ def main():
         if salida.startswith("["):
             messagebox.showerror("Falta la salida", salida.strip("[]"))
             return
+        otra = en_otra(salida)
+        if otra is False:
+            return
+        salida = str(otra or salida)
         v.limpiar_log()
         v.log(f"Mes {aamm} ({motivo})")
         for k in ORDEN_PL:
@@ -861,7 +870,9 @@ def main():
             filas, _, avisos = r
             msg = f"{len(filas)} filas" + (f" | {len(avisos)} aviso(s)" if avisos else "")
             v.var_estado.set(f"Listo — {msg}")
-            messagebox.showinfo("Listo", f"pagos_varios generado.\n\n{msg}")
+            messagebox.showinfo("Listo", f"pagos_varios generado.\n\n{msg}"
+                                + (f"\n\nGuardado en:\n{otra.parent}\n\nCópialo a 04 "
+                                   "Planilla 9." if otra else ""))
 
         v.correr(lambda: generar(rutas, aamm, salida, v.log, v.progreso), fin, boton=btn)
 

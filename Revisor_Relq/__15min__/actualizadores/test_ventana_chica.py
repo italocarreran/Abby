@@ -37,6 +37,14 @@ class Texto(unittest.TestCase):
         self.assertEqual(vc.texto_archivo(""), ("—", vc.ROJO))
         self.assertEqual(vc.fmt_tiempo(3725), "01:02:05")
 
+    def test_ruta_en_otra_carpeta(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            f = Path(a) / "3_x.xlsm"
+            self.assertEqual(vc.ruta_en_otra_carpeta(f, b), Path(b) / "3_x.xlsm")
+            self.assertIsNone(vc.ruta_en_otra_carpeta(f, a))      # es la misma
+            with self.assertRaises(ValueError):
+                vc.ruta_en_otra_carpeta(f, Path(b) / "no")
+
 
 @unittest.skipUnless(_hay_pantalla(), "sin pantalla")
 class Ventana(unittest.TestCase):
@@ -70,6 +78,26 @@ class Ventana(unittest.TestCase):
             self._esperar(lambda: err.called)
         self.assertEqual(r, [])
         self._esperar(lambda: "ZeroDivisionError" in self.v.txt.get("1.0", "end"))
+
+    def test_otra_carpeta(self):
+        dichas = []
+        destino = self.v.otra_carpeta(self.v.cuerpo, "", dichas.append)
+        fila = self.v.cuerpo.winfo_children()[-1].winfo_children()
+        casilla = next(w for w in fila if isinstance(w, vc.tk.Checkbutton))
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            f = Path(a) / "3_x.xlsm"
+            self.assertIsNone(destino(f))                     # sin marcar
+            with mock.patch.object(vc.filedialog, "askdirectory", return_value=""):
+                casilla.invoke()                              # cancela: se desmarca
+            self.assertIsNone(destino(f))
+            with mock.patch.object(vc.filedialog, "askdirectory", return_value=b):
+                casilla.invoke()
+            self.assertEqual((destino(f), dichas), (Path(b) / f.name, [b]))
+            (Path(b) / f.name).write_text("x")
+            with mock.patch.object(vc.messagebox, "askyesno", return_value=False):
+                self.assertIs(destino(f), False)
+            with mock.patch.object(vc.messagebox, "askyesno", return_value=True):
+                self.assertEqual(destino(f), Path(b) / f.name)
 
     def test_archivo_se_repinta_al_cambiar(self):
         var = vc.tk.StringVar(master=self.v.root, value="[falta]")

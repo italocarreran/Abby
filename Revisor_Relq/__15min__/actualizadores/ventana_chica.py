@@ -28,7 +28,7 @@ import time
 import traceback
 import tkinter as tk
 from pathlib import Path
-from tkinter import messagebox
+from tkinter import filedialog, messagebox
 
 VERDE = "#1e7b34"
 ROJO = "#c0392b"
@@ -80,6 +80,17 @@ def texto_archivo(valor, crea=False):
     if crea:
         return f"{p.name}  (se crea)", GRIS
     return f"{p.name}  (no está)", ROJO
+
+
+def ruta_en_otra_carpeta(archivo, carpeta):
+    """El mismo archivo en ``carpeta``; None si es donde ya esta. Levanta
+    ValueError si la carpeta no existe."""
+    archivo, carpeta = Path(archivo), Path(carpeta)
+    if not carpeta.is_dir():
+        raise ValueError(f"No existe la carpeta:\n{carpeta}")
+    if archivo.parent.exists() and carpeta.samefile(archivo.parent):
+        return None
+    return carpeta / archivo.name
 
 
 class VentanaChica:
@@ -160,6 +171,59 @@ class VentanaChica:
         if nota:
             tk.Label(fr, text=nota, font=(FUENTE, 8), fg=GRIS).pack(side="left", padx=4)
         return fr
+
+    def otra_carpeta(self, parent, inicial="", al_elegir=None):
+        """Casilla «Guardar en otra carpeta», que parte sin marcar. Devuelve
+        ``destino(archivo)``: donde guardarlo, None si va en su lugar de siempre,
+        o False si hay que parar (ya se le aviso a la persona).
+        inicial: la ultima carpeta usada; al_elegir(ruta) es para recordarla."""
+        marcada = tk.BooleanVar(value=False)
+        carpeta = tk.StringVar(value=inicial or "")
+
+        def elegir():
+            ini = carpeta.get()
+            r = filedialog.askdirectory(title="¿En qué carpeta lo guardo?",
+                                        initialdir=ini if ini and Path(ini).is_dir() else "")
+            if r:
+                carpeta.set(r)
+                marcada.set(True)
+                if al_elegir:
+                    al_elegir(r)
+            elif not carpeta.get():
+                marcada.set(False)
+
+        fr = tk.Frame(parent)
+        fr.pack(fill="x")
+        tk.Checkbutton(fr, text="Guardar en otra carpeta", variable=marcada, font=(FUENTE, 9),
+                       command=lambda: marcada.get() and not carpeta.get() and elegir()
+                       ).pack(side="left")
+        tk.Button(fr, text="Elegir…", font=(FUENTE, 8), pady=0, bd=1,
+                  command=elegir).pack(side="left", padx=4)
+        tk.Label(fr, textvariable=carpeta, font=(FUENTE, 8), fg=GRIS,
+                 anchor="w").pack(side="left", fill="x", expand=True)
+
+        def destino(archivo):
+            if not marcada.get():
+                return None
+            try:
+                otra = ruta_en_otra_carpeta(archivo, carpeta.get())
+            except (OSError, ValueError) as e:
+                messagebox.showerror("Guardar en otra carpeta", str(e))
+                return False
+            if otra is not None and otra.exists() and not messagebox.askyesno(
+                    "Ya existe", f"{otra.name} ya existe en esa carpeta. ¿Reemplazarlo?"):
+                return False
+            if otra is not None and otra.exists():
+                try:
+                    with open(otra, "r+b"):
+                        pass
+                except OSError:
+                    messagebox.showwarning("El archivo está en uso",
+                                           f"Cierra {otra.name} en Excel y vuelve a intentar.")
+                    return False
+            return otra
+
+        return destino
 
     def nota(self, parent, texto):
         l = tk.Label(parent, text=texto, font=(FUENTE, 8), fg=GRIS, anchor="w",

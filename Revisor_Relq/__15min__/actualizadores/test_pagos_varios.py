@@ -261,6 +261,13 @@ class PagosVarios(unittest.TestCase):
             pv.generar(rutas, "2609", salida, lambda *_: None)
         self.assertEqual(salida.read_text(encoding="utf-8"), "anterior")
 
+    def test_disco_que_falla_no_deja_el_tmp(self):
+        salida = self.tmp / "pagos_varios_2609.csv"
+        with mock.patch.object(pv.os, "replace", side_effect=OSError("la red se cortó")):
+            with self.assertRaisesRegex(RuntimeError, "otra carpeta"):
+                pv.generar(self.rutas, "2609", salida, lambda *_: None)
+        self.assertEqual([p for p in self.tmp.iterdir() if "csv" in p.name], [])
+
     def test_funciones(self):
         self.assertEqual(pv.aamm_de_nombre("5_REMUNERACIÓN_CRA_2609_R01D.xlsx"), 2609)
         self.assertEqual(pv.detectar_aamm(self.rutas)[0], 2609)

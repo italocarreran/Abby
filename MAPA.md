@@ -745,7 +745,7 @@ y el paquete `revisor/`, salvo lo indicado).
   estado + tiempo, un log de 6 líneas y los botones.
 - **Expone:** `VentanaChica(titulo, descripcion, traspaso, ancho, alto)` con
   `seccion`, `archivo(parent, etiqueta, var, crea, sangria)`, `casilla`,
-  `nota`, `boton`, `log`/`estado`/`progreso` (se pueden llamar desde
+  `otra_carpeta`, `nota`, `boton`, `log`/`estado`/`progreso` (se pueden llamar desde
   cualquier hilo), `correr(trabajo, fin, boton, hilo)` e `iniciar()`.
   `texto_archivo`, `abrir_carpeta` y `fmt_tiempo` son sueltas.
 - **`correr`:** con `hilo=True`, el trabajo corre en un hilo y `fin` vuelve
@@ -835,6 +835,13 @@ y el paquete `revisor/`, salvo lo indicado).
   `sc_cfrec_coyailen`.
 
 ### `Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py`
+
+- **«Guardar en otra carpeta» (2026-12-28):** la casilla de `ventana_chica`
+  (`otra_carpeta`), también en Actualiza_Pagos_Varios. `guardar_en` abre el
+  original de solo lectura y guarda el actualizado en la otra ruta; la persona lo
+  copia a `04 Planilla 9`. La carpeta se recuerda en `carpeta_guardar` del
+  config. Si guardar falla (con o sin la casilla), el libro queda abierto en Excel
+  con los cambios y se devuelve `(False, [ruta])`. Pruebas: `test_guardar_en.py`.
 
 - **Desde 2026-10-30** la ventana es solo para las planillas 3, 5 y 6;
   Cálculo_SobrecostosSSCC tiene la suya (`Actualiza_Sobrecostos.py`).
