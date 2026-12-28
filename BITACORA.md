@@ -79,6 +79,17 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-28 — Claude — 15 min: V12 con el formato corto
+
+- Los totales por tipo de pago quedan en un renglón con el monto, y el pago por
+  suministrador, en otro. Si falla, lista las 5 diferencias mayores.
+- Pendiente: en enero (2601) las Subastas del pagos_varios no reparten como la
+  planilla 3 (82 suministradores, mismo total). Italo va a correr
+  `Revisar_Subastas_P3.py` sobre sus archivos; hasta verlo, `repartir_horas` no
+  se toca.
+
+---
+
 ## 2026-12-28 — Claude — 15 min: log limpio al iniciar y de alto ajustable
 
 Italo: al abrir salía un montón de texto que ya se ve en la ventana.
