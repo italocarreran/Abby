@@ -545,26 +545,21 @@ VERIFICADORES = {
     # -------------------------------------------------------------------------
     "V12": {
         "archivo": "a_pagos_varios",
-        "titulo": "pagos_varios: Subastas, CRA, CO_ERNC y REA = RESUMEN de las planillas 3, 5 y 6",
+        "titulo": "pagos_varios contra las planillas 3, 5 y 6",
         "depende": ["a_3_p9", "a_5_p9", "a_6_p9"],
         "verif_previas": ["V9", "V10", "V11"],
         "comprobaciones": [
-            {"tipo": "igualdad",
-             "desc": "Subastas del csv = planilla 3 RESUMEN!U7 (total Subastas)",
-             "izq": ["PV_SUBASTAS"], "der": ["P3_RES_U7"]},
-            {"tipo": "igualdad",
-             "desc": "CRA del csv = planilla 5 RESUMEN!D7 (total CRA)",
-             "izq": ["PV_CRA"], "der": ["P5_D7"]},
-            {"tipo": "igualdad",
-             "desc": "CO_ERNC del csv = planilla 6 RESUMEN!L7 (total CO-ERNC)",
-             "izq": ["PV_CO_ERNC"], "der": ["P6_L7"]},
-            {"tipo": "igualdad",
-             "desc": "REA del csv = planilla 6 RESUMEN!E7 (total REA)",
-             "izq": ["PV_REA"], "der": ["P6_E7"]},
+            *({"tipo": "igualdad", "breve": True, "seccion": "Total por tipo de pago",
+               "desc": f"{que}: pagos_varios = planilla {n}", "izq": [mio], "der": [suyo]}
+              for que, n, mio, suyo in (("Subastas", 3, "PV_SUBASTAS", "P3_RES_U7"),
+                                        ("CRA", 5, "PV_CRA", "P5_D7"),
+                                        ("CO_ERNC", 6, "PV_CO_ERNC", "P6_L7"),
+                                        ("REA", 6, "PV_REA", "P6_E7"))),
             # El total calza aunque un pago quede en otro cuarto de hora, y eso
             # cambia lo que paga cada suministrador (junio 2026, Subastas).
-            *(_p4("reparto", f"{que} del csv con la prorrata: PAGA por suministrador = "
-                  f"planilla {n} (RESUMEN)", archivo="a_pagos_varios",
+            *(_p4("reparto", f"{que}: lo que paga cada uno = planilla {n}",
+                  seccion="Pago por suministrador (pagos_varios con la prorrata)",
+                  breve=True, listar=5, archivo="a_pagos_varios",
                   archivo_b=f"a_{n}_p9", nombre=f"P{n}", hoja="RESUMEN", bloques=bloques)
               for que, n, bloques in (("Subastas", 3, _RES_P3), ("CRA", 5, _RES_P5),
                                       ("REA y CO_ERNC", 6, _RES_P6))),
@@ -3743,22 +3738,22 @@ class Revisor:
               + ", ".join(f"{k}: {previas[k]}" for k in pendientes))
 
         # --- leer todos los valores que se necesitan
-        claves, en_cuadro = [], set()
+        claves, a_la_vista = [], set()
         for c in v["comprobaciones"]:
             if not c.get("activa", True):
                 continue
             claves += _verificaciones.claves_de(c)
-            if c["tipo"] == "cuadro":
-                en_cuadro.update(_verificaciones.claves_de(c))
+            if c["tipo"] == "cuadro" or c.get("breve"):
+                a_la_vista.update(_verificaciones.claves_de(c))
         valores, errores = {}, []
         for clave in claves:
             if clave in valores:
                 continue
-            # Los montos de un cuadro salen en el cuadro: la lectura solo se
-            # cuenta si fallo.
+            # Los montos de un cuadro o de una igualdad breve salen ahi mismo:
+            # la lectura solo se cuenta si fallo.
             leido = []
             val, err = obtener_valor(clave, self.rutas,
-                                     leido.append if clave in en_cuadro else L,
+                                     leido.append if clave in a_la_vista else L,
                                      usar_cache=usar_cache)
             if err or val is None:
                 for linea in leido:

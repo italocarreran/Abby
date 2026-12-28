@@ -41,11 +41,11 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4098 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4093 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
-- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 887 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
+- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 923 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`](#revisor_relq__15min__actualizadoresactualiza_sc_copy) — 970 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Sobrecostos.py`](#revisor_relq__15min__actualizadoresactualiza_sobrecostospy) — 152 líneas — Actualiza Cálculo_SobrecostosSSCC — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py`](#revisor_relq__15min__actualizadoresactualiza_datospy) — 1361 líneas
@@ -58,10 +58,10 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
-- [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 687 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
+- [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 688 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
 - [`Revisor_Relq/__15min__/revisor/registro.py`](#revisor_relq__15min__revisorregistropy) — 259 líneas — La bitacora de la ventana (modo 15 minutos): colores, resumen de lo que fallo
 - [`Revisor_Relq/__15min__/revisor/saltados.py`](#revisor_relq__15min__revisorsaltadospy) — 123 líneas — V16 (modo 15 minutos): ¿el cuadro 0 corrige los casos que se saltaron en V14?
-- [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1661 líneas — Motor de las comprobaciones V4…V17 del Revisor.
+- [`Revisor_Relq/__15min__/revisor/verificaciones.py`](#revisor_relq__15min__revisorverificacionespy) — 1663 líneas — Motor de las comprobaciones V4…V17 del Revisor.
 - [`Revisor_Relq/__Horario__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__horario__reemplazos-reucactualizaremplazospy) — 2069 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Access_P9.py`](#revisor_relq__horario__actualizadoresactualiza_access_p9py) — 1093 líneas — Actualiza el Access de la planilla 9
 - [`Revisor_Relq/__Horario__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__horario__actualizadoresactualiza_cuadro0py) — 1002 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
@@ -2739,8 +2739,9 @@ Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen, avisos).
 | `PLANILLAS` | `dict de 3 claves: 'p3', 'p5', 'p6', …` |  |
 | `ORDEN_PL` | `['p3', 'p5', 'p6']` |  |
 | `FUENTES` | `lista de 4 elementos: {'nombre': 'SUBASTAS', 'planilla': 'p3', 'hoja': 'DB', 'fila_datos': 3, 'horaria': True, 'fecha': None, 'central': 'BF', 'pago': 'BH', 'tipo': 'BE', 'bloque': 'BG'}, {'nombre': 'CRA', 'planilla': 'p5', 'hoja': 'CÁLCULO_CRA', 'fila_datos': 9, 'fecha': 'AV', 'central': 'AX', 'pago': 'AY', 'tipo': 'AZ', 'bloque': 'BA'}, {'nombre': 'CO_ERNC', 'planilla': 'p6', 'hoja': 'ENERGIA_Y_CALCULO_CO_ERNC', 'fila_datos': 9, 'fecha': 'BB', 'central': 'BE', 'pago': 'BF', 'tipo': 'BG', 'bloque': 'BD'}, …` | Los cuatro bloques, en el orden en que van en el CSV. |
-| `ENCABEZADOS` | `dict de 5 claves: 'pago', 'central', 'tipo', …` | Encabezados aceptados por campo, en orden de preferencia (se comparan sin tildes, espacios ni guiones bajos). |
-| `CAMPOS_OPCIONALES` | `('fecha',)` |  |
+| `ENCABEZADOS` | `dict de 6 claves: 'pago', 'central', 'tipo', …` | Encabezados aceptados por campo, en orden de preferencia (se comparan sin tildes, espacios ni guiones bajos). |
+| `CAMPOS_OPCIONALES` | `('fecha', 'hora')` |  |
+| `MAX_HORAS_MES` | `745` |  |
 | `ZONA_ENCABEZADO` | `('A', 'EZ')` |  |
 | `MAX_DISTANCIA_ENCABEZADO` | `8` |  |
 | `FUENTES_POR_NOMBRE` | `{f['nombre']: f for f in FUENTES}` |  |
@@ -2784,6 +2785,11 @@ Por ZIP llega el numero de serie de Excel; por xlwings, un datetime.
 (dia-1)*96 + hora*4 + minuto/15 + 1: la regla con la que calza el
 pagos_varios de referencia en todas sus filas. En un mes con cambio de hora
 no calza los dias siguientes: se avisa.
+
+#### `def bloque_en_su_hora(bloque, hora)`
+
+El bloque llevado a su Hora Mensual (1 = primera hora del mes), en el
+mismo cuarto. Si ya cae en esa hora, o no hay hora, queda igual.
 
 #### `def fecha_de_bloque(bloque, anio, mes)`
 
@@ -4030,7 +4036,7 @@ Corre una comprobacion ``planilla4`` y devuelve su resultado (sin
 | `_PALABRAS_MALO` | `tupla de 12 elementos: 'FALTA ', 'FALTA EL ARCHIVO', 'NO CUADRA', …` | Palabras que pintan la linea sin importar el bloque en que caiga. |
 | `_PALABRAS_DUDA` | `tupla de 13 elementos: 'OJO', 'AMARILLO', 'ADVERTENCIA', …` | Ojo: aca NO van "omitidas" ni "descartadas". |
 | `_RE_CUADRA` | `re.compile('dif +-?0,00(?!\\d)\|cuadran dentro\|convención de la planilla\|^\\d+ (fila\|empre…` | Detalle que no es el problema aunque cuelgue de una comprobacion que fallo. |
-| `_RE_ROTULO` | `re.compile('^(Hoja [^:]+:$\|Cuadro N° \\d)')` | Los cuadros Recibe / Paga / Neto: el rotulo no hereda el color de lo anterior y el que lleva el color es el renglon del resultado (Italo, 2026-12-28). |
+| `_RE_ROTULO` | `re.compile('^((Hoja\|Total por\|Pago por) [^:]+:$\|Cuadro N° \\d)')` | Los cuadros Recibe / Paga / Neto: el rotulo no hereda el color de lo anterior y el que lleva el color es el renglon del resultado (Italo, 2026-12-28). |
 | `_RE_NETO` | `re.compile('^(Neto +=\|Cuadro 1 \\+ Cuadro 2 =)')` |  |
 | `SANGRIA_TITULO` | `4` | El titulo de una comprobacion va con a lo mas esta sangria; mas adentro, un ">>" o un "OK" es una fila de su detalle. |
 | `_RE_VEREDICTO` | `'^ {0,%d}(>>\|\\?\|OK)' % SANGRIA_TITULO` |  |

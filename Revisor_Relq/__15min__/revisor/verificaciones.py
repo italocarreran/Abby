@@ -117,6 +117,8 @@ def comprobar(self, c, valores, L):
                 dato = f"   ({r['n_ok']} suministradores)"
             elif c["tipo"] == "bloque_contra_origen":
                 dato = f"   ({_filas_y_monto(r)})"
+            elif c["tipo"] == "igualdad":
+                dato = f"   {fmt_clp(r['izquierda'])}"
             lineas = [f"  OK {c['desc']}{dato}"]
         for linea in lineas:
             # El ".." anuncia lo que viene, y aca ya viene pegado.

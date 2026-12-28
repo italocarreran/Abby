@@ -43,6 +43,11 @@
 #  cuartos, cada fila se escribe como 4, con un cuarto del pago cada una. Sin
 #  eso el total calza igual, pero cambia lo que paga cada suministrador.
 #
+#  LA HORA MANDA SOBRE EL BLOQUE (2026-12-28): en enero el Bloque_15min de la DB
+#  toma la hora de dos filas mas abajo (BI3 = 1+(J5-1)*4), mientras la planilla 3
+#  cobra con la hora de la misma fila. Si la tabla de Subastas trae ademas "Hora
+#  Mensual" y el bloque cae en otra hora, se usa la Hora Mensual y se avisa.
+#
 #  REGLAS
 #  ----------------------------------------------------------------------------
 #  * CONFIGURACION va vacia (asi viene el pagos_varios de referencia).
@@ -163,8 +168,11 @@ ENCABEZADOS = {
     "tipo":    ["Tipo_pago", "Tipo de pago"],
     "bloque":  ["Bloque_15min", "Bloque", "Periodo", "Hora Mensual"],
     "fecha":   ["Fecha_Hora", "Fecha"],
+    # Va despues de "bloque": si es la unica columna de tiempo, es el bloque.
+    "hora":    ["Hora Mensual"],
 }
-CAMPOS_OPCIONALES = ("fecha",)
+CAMPOS_OPCIONALES = ("fecha", "hora")
+MAX_HORAS_MES = 745                 # 31 dias y la hora extra del cambio de hora
 ZONA_ENCABEZADO = ("A", "EZ")       # columnas donde se buscan
 MAX_DISTANCIA_ENCABEZADO = 8        # columnas entre "Pago" y los demas
 
@@ -335,6 +343,15 @@ def bloque_de_fecha(f):
     pagos_varios de referencia en todas sus filas. En un mes con cambio de hora
     no calza los dias siguientes: se avisa."""
     return (f.day - 1) * BLOQUES_POR_DIA + f.hour * 4 + f.minute // 15 + 1
+
+
+def bloque_en_su_hora(bloque, hora):
+    """El bloque llevado a su Hora Mensual (1 = primera hora del mes), en el
+    mismo cuarto. Si ya cae en esa hora, o no hay hora, queda igual."""
+    if hora is None or hora < 1:
+        return bloque
+    cuarto = 0 if bloque is None else (int(bloque) - 1) % BLOQUES_POR_HORA
+    return (int(hora) - 1) * BLOQUES_POR_HORA + 1 + cuarto
 
 
 def fecha_de_bloque(bloque, anio, mes):
@@ -599,6 +616,7 @@ def leer_fuente(ruta, fte, anio_mes, log):
         return leer_matriz(ruta, fte, anio_mes, log)
     log(f"  {fte['nombre']}: {Path(ruta).name}, hoja {fte['hoja']}")
     avisos = []
+    col_hora = None
 
     # --- la tabla, por sus encabezados ---
     zona = leer_zona(ruta, fte["hoja"], *ZONA_ENCABEZADO, FILAS_BUSCAR_ENCABEZADO, log)
@@ -611,6 +629,8 @@ def leer_fuente(ruta, fte, anio_mes, log):
         f_ini = enc + 1
         fte = dict(fte, fecha=cols_de.get("fecha"), central=cols_de["central"],
                    pago=cols_de["pago"], tipo=cols_de["tipo"], bloque=cols_de["bloque"])
+        if fte.get("horaria"):
+            col_hora = cols_de.get("hora")
         log(f"    encabezado en la fila {enc}: "
             + " | ".join(f"{campo} {cols_de[campo]} «{zona[cols_de[campo]].get(enc)}»"
                          for campo in ("fecha", "central", "pago", "tipo", "bloque")
@@ -629,7 +649,7 @@ def leer_fuente(ruta, fte, anio_mes, log):
         log(f"    OJO: {av}")
 
     cols = [c for c in (fte["fecha"], fte["central"], fte["pago"], fte["tipo"],
-                        fte["bloque"]) if c]
+                        fte["bloque"], col_hora) if c]
     d = leer_columnas(ruta, fte["hoja"], cols, log)
     if d is None:
         raise RuntimeError(f"No se pudo leer la hoja '{fte['hoja']}' de "
@@ -637,7 +657,12 @@ def leer_fuente(ruta, fte, anio_mes, log):
     g = lambda col, f: d.get(col.upper(), {}).get(f)
 
     filas_n = sorted({f for c in cols for f in d.get(c.upper(), {}) if f >= f_ini})
-    salida, ceros, sin_central, malas, no_calza = [], 0, 0, 0, 0
+    if col_hora and any((_numero(v) or 0) > MAX_HORAS_MES
+                        for f, v in d.get(col_hora, {}).items() if f >= f_ini):
+        log(f"    {col_hora} no trae horas del mes (pasa de {MAX_HORAS_MES}): "
+            "se usa solo el bloque")
+        col_hora = None
+    salida, ceros, sin_central, malas, no_calza, otra_hora = [], 0, 0, 0, 0, 0
     for f in filas_n:
         cen, pago = g(fte["central"], f), _numero(g(fte["pago"], f))
         if pago is None or abs(pago) <= EPS_CERO:
@@ -647,6 +672,10 @@ def leer_fuente(ruta, fte, anio_mes, log):
             sin_central += 1
             continue
         bloque = _numero(g(fte["bloque"], f))
+        if col_hora:
+            corregido = bloque_en_su_hora(bloque, _numero(g(col_hora, f)))
+            otra_hora += corregido != bloque
+            bloque = corregido
         if bloque is None:
             malas += 1
             log(f"    OJO: fila {f}: sin bloque en {fte['bloque']} (se omite)")
@@ -684,6 +713,13 @@ def leer_fuente(ruta, fte, anio_mes, log):
             salida = repartidas
     if malas:
         avisos.append(f"{fte['nombre']}: {malas} fila(s) omitidas (ver el log)")
+    if otra_hora:
+        av = (f"{fte['nombre']}: {otra_hora} fila(s) con pago traen en "
+              f"{fte['bloque']} (Bloque_15min) una hora distinta a la de {col_hora} "
+              f"(Hora Mensual). Se usó la Hora Mensual, que es con la que cobra la "
+              f"planilla. Revisar la fórmula de {fte['bloque']}.")
+        avisos.append(av)
+        log(f"    OJO: {av}")
     if no_calza:
         av = (f"{fte['nombre']}: {no_calza} fila(s) con un bloque que no calza "
               f"con la fecha ((día-1)*96 + hora*4 + min/15 + 1). ¿Mes con cambio "

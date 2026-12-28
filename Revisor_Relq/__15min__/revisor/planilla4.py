@@ -678,10 +678,11 @@ def comprobar(c, rutas, log):
     log(f"  {'>> ' if difs else 'OK '}{c['desc']}")
     if difs:
         log(f"        {len(difs)} diferencia(s):")
-    for etq, a, b, dif in difs[:20]:
+    listar = c.get("listar", 20)
+    for etq, a, b, dif in difs[:listar]:
         log(f"          {etq[:48]:<50} {fmt_monto(a):>16} vs {fmt_monto(b):>16}"
             f"   dif {fmt_monto(dif)}")
-    if len(difs) > 20:
-        log(f"          ... y {len(difs) - 20} más")
+    if len(difs) > listar:
+        log(f"          ... y {len(difs) - listar} más")
     return {"estado": "NO CUADRA" if difs else "OK", "n_ok": n_ok,
             "n_difs": len(difs), "difs": difs[:40]}

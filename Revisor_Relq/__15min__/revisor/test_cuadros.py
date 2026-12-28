@@ -124,7 +124,7 @@ class BreveTests(unittest.TestCase):
 
     def test_igualdad_breve(self):
         c = {"tipo": "igualdad", "desc": "x", "breve": True, "izq": ["D7", "L7"], "der": ["U7"]}
-        self.assertEqual(correr(c)[1], ["  OK x"])
+        self.assertEqual(correr(c)[1], ["  OK x   610,565,217 CLP"])
         r, lineas = correr(c, U7=1.0)
         self.assertEqual((r["estado"], lineas[0]), ("NO CUADRA", "  >> x"))
 
@@ -149,6 +149,11 @@ class SeccionTests(unittest.TestCase):
         renglones = [reg.Ancla("a0"), "  OK SC", "  >> x"]
         malos = [self.BIEN[0], {"estado": "NO CUADRA", "desc": "x"}]
         self.assertEqual(ver.resumir_seccion("al día", malos, renglones), renglones)
+
+    def test_el_rotulo_no_hereda_el_color(self):
+        self.assertEqual(colores(["  >> algo", "  Total por tipo de pago:",
+                                  "  Pago por suministrador (con la prorrata):"]),
+                         ["malo", None, None])
 
     def test_en_rojo_solo_lo_que_esta_mal(self):
         self.assertEqual(colores("""  >> cada fila suma el 100%
