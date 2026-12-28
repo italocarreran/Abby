@@ -103,6 +103,38 @@ class ScCfrec(unittest.TestCase):
         self.assertEqual((n_in, n_out, n_gr), (4, 3, 1))
         self.assertEqual(sal.read_bytes(), esperado)
 
+    def test_fa_sin_sscc_se_descarta(self):
+        """FA = 1 sin banderas se descarta; FA = 1 con servicio se mantiene; sin
+        columna FA no se descarta nada."""
+        enc = ["FECHA_HORA", "Bloque_15min", "Fecha", "Hora", "CONFIGURACION",
+               "UNIDAD GENERADORA", "GENERACION", "GEN TG+TV", "CV", "CMg[USD/MWh]",
+               "Embalse", "CPF(+)", "CPF(-)", "CSF(+)", "CSF(-)", "CTF(+)", "CTF(-)",
+               "Dolar", "Sobrecosto", "Tipo", "FA"]
+
+        def f(conf, uni, csf_menos, fa, sc_):
+            return ["2026-01-14 23:00:00", "93", "14-01-2026", "23", conf, uni, "74.9",
+                    "0", "60", "50", "0", "0", "0", "0", str(csf_menos), "0", "0",
+                    "900", str(sc_), "C.Frec", str(fa)]
+        filas = [enc,
+                 f("NUEVARENCA_TG1+TV1_GNL_A", "NUEVARENCA", 1, 0, 990030.8),
+                 f("NUEVARENCA_TG1+TV1+FA1_GNL_A", "NUEVARENCA-FA", 0, 1, 1652079.0),
+                 f("NUEVARENCA_TG1+TV1+FA1_GNL_B", "NUEVARENCA-FA", 1, 1, 5.0)]
+        ent = self.sob / "SC_CfrecSinFD_2601.csv"
+        with ent.open("w", encoding="utf-8", newline="") as g:
+            csv.writer(g).writerows(filas)
+        mensajes = []
+        sal, n_in, n_out, n_gr = sc.procesar(ent, log=mensajes.append)
+        self.assertEqual((n_in, n_out, n_gr), (3, 2, 0))
+        leido = list(csv.reader(sal.read_text(encoding="utf-8-sig").splitlines()))
+        self.assertEqual([r[3] for r in leido[1:]],
+                         ["NUEVARENCA_TG1+TV1_GNL_A", "NUEVARENCA_TG1+TV1+FA1_GNL_B"])
+        self.assertTrue(any("1 filas de fuegos adicionales" in m for m in mensajes))
+
+        sin_fa = [r[:-1] for r in filas]
+        with ent.open("w", encoding="utf-8", newline="") as g:
+            csv.writer(g).writerows(sin_fa)
+        self.assertEqual(sc.procesar(ent, log=lambda *_: None)[1:], (3, 3, 0))
+
     def test_falta_una_columna_dice_cual(self):
         self.entrada.write_text("FECHA_HORA,Bloque_15min,Fecha\n1,2,3\n", encoding="utf-8")
         with self.assertRaises(ValueError) as e:

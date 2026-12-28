@@ -77,6 +77,28 @@
 - [ ] Confirmar si el `1_CUADROS_PAGO` que busca `ActualizaRemplazos.py` en
       `T:\Facturacion\<mes>\<versión>` es el mismo archivo que el
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
+
+---
+
+## 2026-12-28 — Claude — Reorganiza_SC_Cfrec descarta fuegos adicionales sin SSCC
+
+**Qué se hizo:** en `__15min__/actualizadores/Reorganiza_SC_Cfrec.py`, las filas
+del `SC_CfrecSinFD` con `FA` = 1 y ninguna bandera CPF/CSF/CTF ya no pasan al
+csv para Coyailen. Se cuentan y se listan en el log (bloque y configuración) con
+el sobrecosto sin FD descartado. Caso que lo motivó: enero 2026, cuatro bloques de
+NUEVARENCA_TG1+TV1+FA1_GNL_A el 14-01 entre 23:00 y 23:45 ($7,0 MM sin FD). La FA
+venía con la misma generación que la fila base y sin servicios; la base sí traía
+CSF(−). Pagos_finales le copia a la FA el Tipo de NUEVARENCA, por eso llegaba como
+C.Frec, y en el Cálculo_SobrecostosSSCC daba `#N/D` porque los archivos FD no
+tienen unidad para la FA. En el R01P se borró a mano; la usuaria decidió que esas
+filas no se pagan por Cfrec. Una FA que sí trae algún servicio se mantiene. Sin
+columna `FA` (SinFD anteriores a marzo 2026) no se descarta nada.
+`procesar` devuelve lo mismo que antes. Prueba nueva en `test_sc_cfrec.py`.
+Probado también con el SC_CfrecSinFD_2601 real: descarta exactamente esas 4.
+
+**Qué queda pendiente:** nada en el repo. La raíz está en `Pagos_finales_v2.py`
+(fuera del repo), que copia el Tipo de NUEVARENCA a la FA sin mirar si la FA
+presta servicio.
 ---
 
 ## 2026-12-28 — Claude — 15 min: los entregables se trabajan en 00 Entregables

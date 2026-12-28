@@ -527,6 +527,11 @@ y el paquete `revisor/`, salvo lo indicado).
   trae una columna menos antes de `Fecha` y más al final (CMg-CV, Regla
   especial, FA, ERNC). Si falta alguna, el error dice cuál. El cuarto de hora
   para agrupar es `FECHA_HORA`; si no está, se usa la columna A.
+- **Fuegos adicionales sin SSCC (2026-12-28):** las filas con `FA` = 1 y todas
+  las banderas CPF/CSF/CTF en 0 se descartan y se listan en el log. Llegan como
+  C.Frec solo porque Pagos_finales les copia el Tipo de NUEVARENCA; su
+  generación ya va en la fila base, y en el Cálculo_SobrecostosSSCC daban `#N/D`
+  (antes se borraban a mano). Sin columna `FA` no se descarta nada.
 - **Produce:** `01 Sobrecostos/SC_CfrecSinFD_AAMM_para_coyailen.csv`, en la
   misma carpeta, UTF-8 con BOM. Se escribe en un `.tmp` y se reemplaza.
 - **Expone:** `procesar(entrada, salida=None, log)`, que devuelve

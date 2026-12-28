@@ -49,7 +49,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`](#revisor_relq__15min__actualizadoresactualiza_sc_copy) — 984 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Sobrecostos.py`](#revisor_relq__15min__actualizadoresactualiza_sobrecostospy) — 152 líneas — Actualiza Cálculo_SobrecostosSSCC — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py`](#revisor_relq__15min__actualizadoresactualiza_datospy) — 1346 líneas
-- [`Revisor_Relq/__15min__/actualizadores/Reorganiza_SC_Cfrec.py`](#revisor_relq__15min__actualizadoresreorganiza_sc_cfrecpy) — 469 líneas — Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen — VERSION 15 MIN
+- [`Revisor_Relq/__15min__/actualizadores/Reorganiza_SC_Cfrec.py`](#revisor_relq__15min__actualizadoresreorganiza_sc_cfrecpy) — 503 líneas — Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/ventana_chica.py`](#revisor_relq__15min__actualizadoresventana_chicapy) — 350 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/revisor/archivos.py`](#revisor_relq__15min__revisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
@@ -3189,6 +3189,7 @@ mientras corre (usuaria, 2026-10-30).
 | `SECCION_CONFIG` | `'modo_15min'` | Modo 15 minutos: todo lo de esta version va dentro de la clave SECCION_CONFIG de config.json (ver Actualiza_Pagos_Varios.py). |
 | `COLUMNAS` | `dict de 20 claves: 'clave', 'bloque', 'fecha', …` | Las columnas de la entrada se toman POR ENCABEZADO, no por letra: en marzo 2026 el SinFD trae una columna menos antes de "Fecha" y todo se corrio una letra (usuaria, 2026-10-29). |
 | `OPCIONALES` | `('clave',)` |  |
+| `COLUMNA_FA` | `'FA'` | Columna de fuegos adicionales (1 = configuracion con FA). |
 | `BANDERAS` | `['cpf_mas', 'cpf_menos', 'csf_mas', 'ctf_mas', 'csf_menos', 'ctf_menos']` | Banderas en el orden de salida K..P (asi venian en el original: CTF(+) antes que CSF(-)). |
 
 ### Funciones
@@ -3230,6 +3231,10 @@ Encabezado comparable: sin tildes, espacios ni guiones bajos, minusculas.
 #### `def a_float(valor)`
 
 #### `def es_uno(valor)`
+
+#### `def es_fa_sin_sscc(fila, ix, i_fa)`
+
+Fila de fuegos adicionales (FA = 1) sin ningun servicio marcado.
 
 #### `def es_caso_especial(fila, ix)`
 

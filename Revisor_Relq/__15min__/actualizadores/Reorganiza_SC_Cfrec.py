@@ -35,6 +35,14 @@
 #      bloque, igual que el BUSCARV del proceso manual. Aplica tambien si viene
 #      una sola fila.
 #
+#  Fuegos adicionales sin SSCC (2026-12-28): una fila con FA = 1 y todas las
+#  banderas CPF/CSF/CTF en 0 se descarta. Pagos_finales le copia a la FA el
+#  Tipo de NUEVARENCA del mismo bloque, asi que llega como C.Frec aunque no
+#  preste servicio; su generacion ya va en la fila base, que es la que trae el
+#  servicio. En el Calculo_SobrecostosSSCC esas filas no encuentran FD (#N/D) y
+#  antes se borraban a mano. Si el SinFD no trae la columna FA, no se descarta
+#  nada.
+#
 #  La salida se escribe en un .tmp y se reemplaza: si algo falla, la anterior
 #  queda como estaba. Se puede correr solo, o recibir del Revisor la ruta de un
 #  JSON de traspaso.
@@ -230,6 +238,10 @@ COLUMNAS = {
 }
 OPCIONALES = ("clave",)
 
+# Columna de fuegos adicionales (1 = configuracion con FA). Opcional: los
+# SinFD anteriores a marzo 2026 no la traen.
+COLUMNA_FA = "FA"
+
 # Banderas en el orden de salida K..P (asi venian en el original: CTF(+)
 # antes que CSF(-)).
 BANDERAS = ["cpf_mas", "cpf_menos", "csf_mas", "ctf_mas", "csf_menos", "ctf_menos"]
@@ -264,6 +276,13 @@ def a_float(valor):
 
 def es_uno(valor):
     return a_float(valor) == 1
+
+
+def es_fa_sin_sscc(fila, ix, i_fa):
+    """Fila de fuegos adicionales (FA = 1) sin ningun servicio marcado."""
+    if i_fa is None or not es_uno(fila[i_fa]):
+        return False
+    return not any(es_uno(fila[ix[c]]) for c in BANDERAS)
 
 
 def es_caso_especial(fila, ix):
@@ -346,17 +365,24 @@ def procesar(ruta_entrada, ruta_sal=None, log=print):
         raise ValueError(f"{ruta_entrada.name}: {e}. Encabezado: "
                          f"{', '.join(encabezado)}")
 
+    i_fa = next((i for i, h in enumerate(encabezado)
+                 if clave_col(h) == clave_col(COLUMNA_FA)), None)
+
     # Se mantiene el orden original; los casos especiales quedan en la
     # posicion de su primera fila.
     orden = []                       # filas normales o claves de grupo
     grupos = {}
     filas_entrada = 0
+    fa_descartadas = []
     for fila in lector:
         if not any(c.strip() for c in fila):
             continue  # salta filas vacias
         fila += [""] * (len(encabezado) - len(fila))
         fila = [reparar_texto(c) for c in fila]
         filas_entrada += 1
+        if es_fa_sin_sscc(fila, ix, i_fa):
+            fa_descartadas.append(fila)
+            continue
         if es_caso_especial(fila, ix):
             clave = (fila[ix["clave"]], fila[ix["config"]])
             if clave not in grupos:
@@ -384,6 +410,14 @@ def procesar(ruta_entrada, ruta_sal=None, log=print):
     log(f"OK  {ruta_entrada.name} -> {ruta_sal.name}")
     log(f"    {filas_entrada} filas de entrada -> {len(orden)} filas de salida "
         f"({len(grupos)} bloques con generación en J combinados)")
+    if fa_descartadas:
+        monto = sum(a_float(f[ix["sobrecosto"]]) for f in fa_descartadas)
+        log(f"    {len(fa_descartadas)} filas de fuegos adicionales sin SSCC "
+            f"descartadas (Sobrecosto sin FD {monto:,.0f}):")
+        for f in fa_descartadas[:10]:
+            log(f"      {f[ix['clave']]}  {f[ix['config']]}")
+        if len(fa_descartadas) > 10:
+            log(f"      ... y {len(fa_descartadas) - 10} más")
     return ruta_sal, filas_entrada, len(orden), len(grupos)
 
 
