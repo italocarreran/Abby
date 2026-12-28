@@ -734,7 +734,15 @@ y el paquete `revisor/`, salvo lo indicado).
   misma y el reemplazo no arrastra plata que no se saltó. Queda en
   `revision_saltados` del registro de V16; con V16 aprobada y todo corregido, la
   fila de V14 pasa a verde. «ver nota» lo explica. Tampoco bloquea.
-- **«Traer maestro»**: si la copia no existe copia sin preguntar ni avisar; si
+- **Planillas 3, 5 y 6 directo en `00 Entregables`** (Italo, 2026-12-28,
+  `revisor/entregables.py`): ya no hay maestro y copia. En `04 Planilla 9` quedan
+  prorrata, Reporte_CRA y pagos_varios. Si un mes anterior todavía las tiene ahí,
+  vale la más nueva de las dos (`vigente`; empate, entregables), la fila sale en
+  amarillo y aparece «Dejar solo en Entregables»: mueve la más nueva y borra la
+  otra, siempre preguntando. Los nodos conservan los id `a_3_p9`, `a_5_p9` y
+  `a_6_p9`, porque con ellos está guardado el estado de los meses. Los
+  actualizadores usan la misma `entregables.buscar`. Pruebas: `test_entregables.py`.
+- **«Traer maestro»** (solo Cálculo_SobrecostosSSCC): si la copia no existe copia sin preguntar ni avisar; si
   pisa o borra algo, una pregunta corta («X ya existe. ¿Seguro que desea
   reemplazarlo?»); si sale bien no muestra aviso (queda en la bitácora).
 
@@ -850,7 +858,7 @@ y el paquete `revisor/`, salvo lo indicado).
 - **«Guardar en otra carpeta» (2026-12-28):** la casilla de `ventana_chica`
   (`otra_carpeta`), también en Actualiza_Pagos_Varios. `guardar_en` abre el
   original de solo lectura y guarda el actualizado en la otra ruta; la persona lo
-  copia a `04 Planilla 9`. La carpeta se recuerda en `carpeta_guardar` del
+  copia a donde estaba. La carpeta se recuerda en `carpeta_guardar` del
   config. Si guardar falla (con o sin la casilla), el libro queda abierto en Excel
   con los cambios y se devuelve `(False, [ruta])`. Pruebas: `test_guardar_en.py`.
 

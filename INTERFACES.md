@@ -41,20 +41,21 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4093 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4176 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
-- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 923 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
-- [`Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`](#revisor_relq__15min__actualizadoresactualiza_sc_copy) — 970 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
+- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 917 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
+- [`Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`](#revisor_relq__15min__actualizadoresactualiza_sc_copy) — 982 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Sobrecostos.py`](#revisor_relq__15min__actualizadoresactualiza_sobrecostospy) — 152 líneas — Actualiza Cálculo_SobrecostosSSCC — VERSION 15 MIN
-- [`Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py`](#revisor_relq__15min__actualizadoresactualiza_datospy) — 1361 líneas
+- [`Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py`](#revisor_relq__15min__actualizadoresactualiza_datospy) — 1356 líneas
 - [`Revisor_Relq/__15min__/actualizadores/Reorganiza_SC_Cfrec.py`](#revisor_relq__15min__actualizadoresreorganiza_sc_cfrecpy) — 469 líneas — Reorganiza SC_CfrecSinFD_AAMM.csv para Coyailen — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/ventana_chica.py`](#revisor_relq__15min__actualizadoresventana_chicapy) — 350 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/revisor/archivos.py`](#revisor_relq__15min__revisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
 - [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 402 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
+- [`Revisor_Relq/__15min__/revisor/entregables.py`](#revisor_relq__15min__revisorentregablespy) — 82 líneas — Las planillas 3, 5 y 6 se trabajan directo en ``00 Entregables``.
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
@@ -1945,9 +1946,9 @@ lento: streaming del XML, openpyxl, y por ultimo Excel via xlwings.
 | `RESUMEN_SECCION` | `{'Hoja SC y CO': 'datos, centrales y fórmulas al día'}` | Las hojas que quedan en un solo renglon si todas sus comprobaciones cuadran (Italo, 2026-12-28). |
 | `VERIFICADORES` | `dict de 7 claves: 'V9', 'V10', 'V11', …` |  |
 | `XL` | `('.xlsm', '.xlsx', '.xlsb')` |  |
-| `NODOS` | `lista de 25 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
+| `NODOS` | `lista de 22 elementos: dict(id='c_fd', tipo='carpeta', pref='', texto='../FD/          « ORIGEN — fuera de 02 CASO RELIQUIDACION »'), dict(id='a_sscc_desempeno', tipo='archivo', pref='    └── ', texto='SSCC_Desempeno*.xlsx\|xlsm   (origen de las hojas FD)', carpeta=['FD'], sube=True, solo_info=True, patron='^sscc_desempeno', ext=XL, espejo=None), dict(id='c_ent', tipo='carpeta', pref='├── ', texto='00 Entregables/'), …` |  |
 | `NODO_POR_ID` | `{n['id']: n for n in NODOS}` |  |
-| `ACTUALIZADORES` | `dict de 8 claves: 'a_calc_sscc_01', 'a_3_p9', 'a_5_p9', …` | Botón "Actualizar data": qué script lanza cada archivo maestro Solo va en los MAESTROS, que son los que el usuario edita. |
+| `ACTUALIZADORES` | `dict de 8 claves: 'a_calc_sscc_01', 'a_3_p9', 'a_5_p9', …` | Botón "Actualizar data": qué script lanza cada archivo maestro Solo va en los archivos que el usuario edita. |
 | `CLAVES_TRASPASO` | `dict de 14 claves: 'a_sscc_desempeno', 'a_prorrata', 'a_calc_sscc_01', …` | Traduccion de los id del arbol a las claves del JSON de traspaso, que son las que esperan los actualizadores. |
 | `ARCHIVO_TRASPASO` | `'_traspaso_actualizador.json'` |  |
 | `TRASPASO_VERSION` | `_traspaso.VERSION_ACTUAL` |  |
@@ -2770,8 +2771,7 @@ El AAMM del nombre de un archivo, o None. Un AAMM valido tiene mes 1..12.
 
 #### `def buscar_planilla(carpeta_reliq, patron)`
 
-El archivo mas reciente de 04 Planilla 9 que calce con el patron,
-descartando temporales y copias de Windows.
+La planilla 3, 5 o 6: en 00 Entregables (ver revisor/entregables.py).
 
 #### `def ruta_salida(carpeta_p9, aamm)`
 
@@ -3059,7 +3059,9 @@ FD está un nivel arriba de 02 CASO RELIQUIDACION.
 
 La salida de Reorganiza_SC_Cfrec.py: 01 Sobrecostos/SC_CfrecSinFD_*_para_coyailen.csv.
 
-#### `def buscar_planilla9(carpeta_reliq: Path, prefijo: str) -> Path | None`
+#### `def buscar_planilla(carpeta_reliq: Path, prefijo: str) -> Path | None`
+
+La planilla 3, 5 o 6: en 00 Entregables (ver revisor/entregables.py).
 
 #### `def buscar_reporte_cra(carpeta_reliq: Path) -> Path | None`
 
@@ -3620,6 +3622,67 @@ esten ya. Devuelve las que agrego.
 
 Anota las decisiones. Una central agregada deja de estar ignorada y al
 reves. Devuelve True si se escribio.
+
+
+---
+
+## `Revisor_Relq/__15min__/revisor/entregables.py`
+
+> Las planillas 3, 5 y 6 se trabajan directo en ``00 Entregables``.
+>
+> Pedido de Italo (2026-12-28): el disco T tiene poco espacio y antes cada una
+> estaba dos veces, el maestro en ``04 Planilla 9`` y su copia en
+> ``00 Entregables``. En ``04 Planilla 9`` quedan solo las entradas (prorrata,
+> Reporte_CRA) y el pagos_varios.
+>
+> Los meses anteriores todavia las tienen en ``04 Planilla 9``. Mientras sea asi,
+> de las dos vale la mas nueva; si tienen la misma fecha, la de entregables. Asi
+> no se usa en silencio una copia vieja. Unica definicion de esa regla: la usan
+> el Revisor y los actualizadores.
+
+**Depende de (del repo):** `archivos`
+
+**Importa:** `os`, `pathlib`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `CARPETA_ENT` | `'00 Entregables'` |  |
+| `CARPETA_P9` | `'04 Planilla 9'` |  |
+| `EXTENSIONES` | `('.xlsm', '.xlsx', '.xlsb')` |  |
+
+### Funciones
+
+#### `def ubicar(base, patron, extensiones=EXTENSIONES)`
+
+(la de 00 Entregables, la que quedo en 04 Planilla 9); None la que falte.
+
+#### `def vigente(ent, antigua)`
+
+Cual de las dos se usa.
+
+#### `def buscar(base, patron, extensiones=EXTENSIONES)`
+
+La planilla que vale para el caso ``base``, o None.
+
+#### `def aviso(ent, antigua)`
+
+Texto corto para la fila del arbol; None si no quedo nada antiguo.
+
+#### `def plan(base, ent, antigua)`
+
+Que hacer para dejar una sola, en 00 Entregables. No toca el disco.
+
+Devuelve (mover, borrar): mover es (origen, destino) o None, y borrar la
+lista de archivos que sobran. Levanta ValueError si no se puede.
+
+#### `def ejecutar(mover, borrar)`
+
+Mueve y despues borra, en ese orden: si mover falla no se pierde nada.
+
+os.replace es un cambio de nombre dentro del mismo disco: no copia el
+archivo (no ocupa espacio de mas ni se corta a la mitad) y conserva la fecha.
 
 
 ---
@@ -5689,6 +5752,8 @@ Cada una es un punto donde un cambio hay que hacerlo en varios lados a la vez. C
 | `BLOQUES_POR_HORA` | `Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py` |
 | `CARPETA` | `Revisor_Relq/__comun__/config.py`, `Revisor_Relq/__comun__/salidas.py` |
 | `CARPETA_ANTERIOR` | `Revisor_Relq/__comun__/config.py`, `Revisor_Relq/__comun__/salidas.py` |
+| `CARPETA_ENT` | `Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/__15min__/revisor/entregables.py` |
+| `CARPETA_P9` | `Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/__15min__/revisor/entregables.py` |
 | `CENTRALES_EMBALSE` | `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/__Horario__/actualizadores/Actualiza_SC_CO.py` |
 | `CHUNK` | `Revisor_Relq/__Horario__/actualizadores/Carga_Retiros.py`, `Revisor_Relq/__Horario__/actualizadores/Prorratear.py` |
 | `CLAVE_JSON_PROPIA` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |

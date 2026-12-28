@@ -101,7 +101,7 @@ Junto a los `.py`, fuera del árbol del mes:
   |---|---|
   | `01 Sobrecostos/Detalles diarios/Detalle Sobrecostos AAAAMMDD` | `00 Entregables/01 Sobrecostos/Detalles diarios/`, `01.a Sobrecostos de Energia/Detalles diarios/` |
   | `01 Sobrecostos/Cálculo_SobrecostosSSCC` | `00 Entregables/01 Sobrecostos/` |
-  | `04 Planilla 9/3_`, `5_`, `6_` | `00 Entregables/` |
+  | `04 Planilla 9/3_`, `5_`, `6_` | `00 Entregables/` (solo horario; en 15 minutos no hay copia, se trabajan directo en `00 Entregables`) |
 
 - **Sufijo de revisión**: puede no coincidir entre archivos (visto un `.mdb` en
   `R01P` con todo el resto en `R01D`). No es error del árbol pero suele explicar

@@ -114,6 +114,17 @@ except ImportError as e:
            "Copia la carpeta Revisor_Relq completa, no los .py sueltos.\n\n"
            f"Detalle: {e}")
 
+# Donde estan las planillas 3, 5 y 6 (revisor/entregables.py).
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from revisor import entregables as _entregables
+except ImportError as e:
+    _morir("Falta la carpeta revisor/",
+           "No se pudo cargar revisor/entregables.py.\n\n"
+           "Copia la carpeta Revisor_Relq completa, no los .py sueltos.\n\n"
+           f"Detalle: {e}")
+
+
 
 
 # =============================================================================
@@ -272,25 +283,8 @@ def detectar_aamm(rutas):
 
 
 def buscar_planilla(carpeta_reliq, patron):
-    """El archivo mas reciente de 04 Planilla 9 que calce con el patron,
-    descartando temporales y copias de Windows."""
-    p9 = None
-    for sub in Path(carpeta_reliq).iterdir():
-        if sub.is_dir() and normalizar(sub.name) == normalizar(CARPETA_P9):
-            p9 = sub
-            break
-    if p9 is None:
-        return None
-    pat = re.compile(patron)
-    cand = [f for f in p9.iterdir()
-            if f.is_file() and f.suffix.lower() in (".xlsx", ".xlsm")
-            and not f.name.startswith("~$")
-            and not re.search(r"(- ?copia( \(\d+\))?|- ?copy|\(\d+\))$",
-                              f.stem, re.IGNORECASE)
-            and pat.search(normalizar(f.stem))]
-    if not cand:
-        return None
-    return max(cand, key=lambda f: f.stat().st_mtime)
+    """La planilla 3, 5 o 6: en 00 Entregables (ver revisor/entregables.py)."""
+    return _entregables.buscar(carpeta_reliq, patron, (".xlsx", ".xlsm"))
 
 
 def ruta_salida(carpeta_p9, aamm):
@@ -835,14 +829,14 @@ def main():
 
     def poner_salida():
         aamm, _ = mes_actual()
-        base = var_carpeta.get()
+        # Sin carpeta elegida, el caso es la de arriba de donde esta la planilla.
+        # La salida va siempre a 04 Planilla 9, aunque las planillas no esten ahi.
+        r = next(iter(rutas_actuales().values()), None)
         p9 = None
-        if base and Path(base).is_dir():
-            p9 = next((s for s in Path(base).iterdir() if s.is_dir()
-                       and normalizar(s.name) == normalizar(CARPETA_P9)), None)
-        if p9 is None:
-            r = rutas_actuales().get("p3") or next(iter(rutas_actuales().values()), None)
-            p9 = Path(r).parent if r else None
+        for base in (var_carpeta.get(), Path(r).parent.parent if r else None):
+            if p9 is None and base and Path(base).is_dir():
+                p9 = next((s for s in Path(base).iterdir() if s.is_dir()
+                           and normalizar(s.name) == normalizar(CARPETA_P9)), None)
         if p9 is None or not aamm:
             var_salida.set("[falta la carpeta 04 Planilla 9 o el mes]")
         else:

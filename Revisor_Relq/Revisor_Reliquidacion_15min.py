@@ -194,7 +194,7 @@ VALORES = {
 
     # --- celdas puntuales --------------------------------------------------
 
-    # 3_REMUNERACION_SUBASTAS_E_ID  (maestro en 04 Planilla 9)
+    # 3_REMUNERACION_SUBASTAS_E_ID  (en 00 Entregables)
     # El descuadre del cuadro de pago. En la hoja CPRT del cuadro cero:
     #   I1 = SUM(G:G)                                  total del cuadro de pago
     #   I2 = SUM('01.SSCC_Recurso_Tecnico'!K:K)        total de origen
@@ -858,14 +858,21 @@ NODOS = [
          carpeta=["00 Entregables"], patron=r"^0_cuadros", ext=XL, espejo=None),
     dict(id="a_1_cuadros", tipo="archivo", pref="│   ├── ", texto="1_CUADROS_PAGO_SSCC_AAMM_*.xlsm",
          carpeta=["00 Entregables"], patron=r"^1_cuadros", ext=XL, espejo=None),
-    dict(id="a_3_ent", tipo="archivo", pref="│   ├── ", texto="3_REMUNERACIÓN_SUBASTAS_E_ID_AAMM_*.xlsm",
-         carpeta=["00 Entregables"], patron=r"^3_remuneracion_subastas", ext=XL, espejo="a_3_p9"),
+    # Las 3, 5 y 6 se trabajan aca (Italo, 2026-12-28); antes el maestro estaba en
+    # 04 Planilla 9. "entregable": se busca tambien alla, por los meses
+    # anteriores (revisor/entregables.py). El id conserva el "_p9" a proposito:
+    # con el estan guardadas las verificaciones de esos meses.
+    dict(id="a_3_p9", tipo="archivo", pref="│   ├── ", texto="3_REMUNERACIÓN_SUBASTAS_E_ID_AAMM_*.xlsm",
+         carpeta=["00 Entregables"], patron=r"^3_remuneracion_subastas", ext=XL, espejo=None,
+         entregable=True),
     dict(id="a_4_rem", tipo="archivo", pref="│   ├── ", texto="4_REMUNERACIÓN_SC_CO_Y_Pagos_Retiros_AAMM_*.xlsx",
          carpeta=["00 Entregables"], patron=r"^4_remuneracion_sc", ext=XL, espejo=None),
-    dict(id="a_5_ent", tipo="archivo", pref="│   ├── ", texto="5_REMUNERACIÓN_CRA_AAMM_*.xlsx",
-         carpeta=["00 Entregables"], patron=r"^5_remuneracion_cra", ext=XL, espejo="a_5_p9"),
-    dict(id="a_6_ent", tipo="archivo", pref="│   ├── ", texto="6_REMUNERACIÓN_REA_Y_CO_ERNC_AAMM_*.xlsx",
-         carpeta=["00 Entregables"], patron=r"^6_remuneracion_rea", ext=XL, espejo="a_6_p9"),
+    dict(id="a_5_p9", tipo="archivo", pref="│   ├── ", texto="5_REMUNERACIÓN_CRA_AAMM_*.xlsx",
+         carpeta=["00 Entregables"], patron=r"^5_remuneracion_cra", ext=XL, espejo=None,
+         entregable=True),
+    dict(id="a_6_p9", tipo="archivo", pref="│   ├── ", texto="6_REMUNERACIÓN_REA_Y_CO_ERNC_AAMM_*.xlsx",
+         carpeta=["00 Entregables"], patron=r"^6_remuneracion_rea", ext=XL, espejo=None,
+         entregable=True),
     # Origen del pago de control de contingencias (EDAC) de la planilla 1. Por
     # lo general no se actualiza; Actualiza_Cuadro1.py lo deja elegir.
     dict(id="a_8_cc", tipo="archivo", pref="│   ├── ",
@@ -894,13 +901,7 @@ NODOS = [
          carpeta=["01 Sobrecostos"], patron=r"^sc_cfrecsinfd_.*para_coyailen$",
          ext=(".csv",), espejo=None, crea_salida=True),
 
-    dict(id="c_p9", tipo="carpeta", pref="└── ", texto="04 Planilla 9/          « MAESTRO de 3_ / 5_ / 6_ »"),
-    dict(id="a_3_p9", tipo="archivo", pref="    ├── ", texto="3_REMUNERACIÓN_SUBASTAS_E_ID_AAMM_*.xlsm  (maestro)",
-         carpeta=["04 Planilla 9"], patron=r"^3_remuneracion_subastas", ext=XL, espejo=None),
-    dict(id="a_5_p9", tipo="archivo", pref="    ├── ", texto="5_REMUNERACIÓN_CRA_AAMM_*.xlsx  (maestro)",
-         carpeta=["04 Planilla 9"], patron=r"^5_remuneracion_cra", ext=XL, espejo=None),
-    dict(id="a_6_p9", tipo="archivo", pref="    ├── ", texto="6_REMUNERACIÓN_REA_Y_CO_ERNC_AAMM_*.xlsx  (maestro)",
-         carpeta=["04 Planilla 9"], patron=r"^6_remuneracion_rea", ext=XL, espejo=None),
+    dict(id="c_p9", tipo="carpeta", pref="└── ", texto="04 Planilla 9/          « ENTRADAS y pagos_varios »"),
     dict(id="a_prorrata", tipo="archivo", pref="    ├── ", texto="Prorrata_Retiros_AAMM_*.xlsx",
          carpeta=["04 Planilla 9"], patron=r"^prorrata_retiros", ext=XL, espejo=None),
     # 15 minutos: el CO de «SC y CO» sale de este csv, que reemplaza al
@@ -931,8 +932,8 @@ def _base_de(base, nodo):
 # =============================================================================
 #  Botón "Actualizar data": qué script lanza cada archivo maestro
 # =============================================================================
-# Solo va en los MAESTROS, que son los que el usuario edita. Las copias de
-# "00 Entregables" se actualizan copiando el maestro, no corriendo un script.
+# Solo va en los archivos que el usuario edita. La copia de
+# Cálculo_SobrecostosSSCC en "00 Entregables" se actualiza copiando el maestro.
 #   script   : ruta relativa a la carpeta del revisor. Puede traer subcarpeta.
 #   planilla : para Actualiza_datos.py, cual radio preseleccionar.
 #   texto    : rotulo del boton (por omision "Actualizar data").
@@ -1146,6 +1147,7 @@ try:
         es_copia, es_temporal, fmt_fecha, fmt_monto, iguales_mtime, leer_dir,
         mtime, resolver_carpeta, tamano,
     )
+    from revisor import entregables as _entregables
 except ImportError as e:
     _morir_import(
         "No se pudo cargar la carpeta 'revisor/', que va adentro de\n"
@@ -1574,7 +1576,8 @@ def celdas_de_rango(texto):
 # =============================================================================
 #  "Traer maestro": rehacer una copia a partir de su maestro
 # =============================================================================
-# Las copias de "00 Entregables" no se generan con un script: se copian del maestro a mano. Este boton hace eso mismo.
+# La copia de Cálculo_SobrecostosSSCC en "00 Entregables" no se genera con un
+# script: se copia del maestro a mano. Este boton hace eso mismo.
 #
 # CLAVE: se copia con shutil.copy2, que CONSERVA la fecha de modificacion. Si se
 # copiara con copy() a secas, la copia quedaria con la fecha de ahora y el revisor
@@ -1848,6 +1851,7 @@ class Revisor:
         self.cfg = leer_config()
         aviso_procesos = self._renombrar_procesos()
         self.rutas = {}          # id -> Path | None
+        self.ubicadas = {}       # planillas 3, 5 y 6: id -> (entregables, 04 Planilla 9)
         self.filas = {}          # id -> dict de widgets
         self.cola = queue.Queue()
         # Centrales "-numero" fuera de la lista que vio la ultima tanda de
@@ -2129,6 +2133,15 @@ class Revisor:
                            command=lambda i=nodo["id"]: self._traer_maestro(i))
             bm.pack(fill="x")
             widgets.setdefault("btn_acciones", []).append(bm)
+
+        # Planillas 3, 5 y 6 de meses anteriores: _releer lo muestra solo cuando
+        # todavia hay una en 04 Planilla 9.
+        if nodo.get("entregable"):
+            be = tk.Button(col, text="Dejar solo en Entregables", font=("Segoe UI", 8),
+                           bg="#fff4c2", **BAJO,
+                           command=lambda i=nodo["id"]: self._dejar_en_entregables(i))
+            widgets["btn_entregable"] = be
+            widgets.setdefault("btn_acciones", []).append(be)
 
         # Acciones que corren dentro del revisor (por ejemplo exportar el csv).
         for rotulo, metodo in ACCIONES_INTERNAS.get(nodo["id"], []):
@@ -2612,6 +2625,11 @@ class Revisor:
                 continue
             if parcial and nodo["id"] not in solo_ids:
                 continue
+            if nodo.get("entregable"):
+                par = _entregables.ubicar(base, nodo["patron"], nodo["ext"])
+                self.ubicadas[nodo["id"]] = par
+                self.rutas[nodo["id"]] = _entregables.vigente(*par)
+                continue
             carp = resolver_carpeta(_base_de(base, nodo), nodo["carpeta"])
             self.rutas[nodo["id"]] = buscar_archivo(carp, nodo["patron"], nodo["ext"])
 
@@ -2667,6 +2685,13 @@ class Revisor:
             w["estado"].config(bg=C_NEUTRO, fg="black", text="")
 
             r = self.rutas[nodo["id"]]
+            aviso_p9 = (_entregables.aviso(*self.ubicadas[nodo["id"]])
+                        if nodo.get("entregable") else None)
+            if "btn_entregable" in w:
+                if aviso_p9:
+                    w["btn_entregable"].pack(fill="x")
+                else:
+                    w["btn_entregable"].pack_forget()
             if r is None:
                 w["fecha"].config(text="—", fg=C_GRIS)
                 w["lbl"].config(text=nodo["pref"] + nodo["texto"], fg=C_FALTA)
@@ -2693,6 +2718,10 @@ class Revisor:
                 w["estado"].config(text=nodo.get("estado_info",
                                                  "origen (no se verifica)"),
                                    fg=C_GRIS)
+                continue
+            if aviso_p9:
+                w["lbl"].config(bg=C_AMARILLO)
+                w["estado"].config(text=aviso_p9, bg=C_AMARILLO, fg="black")
                 continue
             esp = nodo.get("espejo")
             if not esp:
@@ -2842,6 +2871,60 @@ class Revisor:
                 "Terminó con errores",
                 f"{ok} de {len(acciones)} operaciones salieron bien.\n\n"
                 f"Falló en {len(fallos)}; el detalle está en la bitácora.")
+
+    def _dejar_en_entregables(self, nid):
+        """Planilla 3, 5 o 6 que quedo en 04 Planilla 9: deja una sola, la mas
+        nueva, en 00 Entregables. Siempre pregunta antes: puede borrar."""
+        if self.avisar_si_bloqueado():
+            return
+        if not self.actualizar(motivo="previo a dejarla solo en Entregables",
+                               solo_ids={nid}):
+            return
+        ent, antigua = self.ubicadas[nid]
+        try:
+            mover, borrar = _entregables.plan(Path(self.var_base.get()), ent, antigua)
+        except ValueError as e:
+            messagebox.showwarning("Dejar solo en Entregables", str(e))
+            return
+        if not mover and not borrar:
+            return                      # ya la sacaron: el arbol recien se releyo
+
+        tomados = [r for r in (ent, antigua) if r is not None
+                   and self._bloqueado_para_escritura(r)]
+        if tomados:
+            messagebox.showwarning(
+                "El archivo está en uso",
+                "Ciérralo y vuelve a intentar:\n\n"
+                + "\n".join(f"{r.parent.name}\\{r.name}" for r in tomados))
+            return
+
+        def linea(r):
+            return f"{r.parent.name}\\{r.name}\n    {fmt_fecha(mtime(r))}"
+
+        queda = antigua if mover else ent
+        se_borra = ent if mover else antigua      # None: solo se mueve
+        texto = ((f"Se mueve a {_entregables.CARPETA_ENT}" if mover else "Queda")
+                 + f":\n  {linea(queda)}"
+                 + (f"\n\nSe borra:\n  {linea(se_borra)}\n\nEl borrado no se puede "
+                    "deshacer." if se_borra is not None else "") + "\n\n¿Seguir?")
+        if not messagebox.askyesno("Dejar solo en Entregables", texto,
+                                   default="no" if se_borra is not None else "yes"):
+            return
+
+        self.log("-" * 96)
+        self.log(f"DEJAR SOLO EN ENTREGABLES  {datetime.now():%d-%m-%Y %H:%M:%S}")
+        try:
+            _entregables.ejecutar(mover, borrar)
+        except OSError as e:
+            self.log(f"     ERROR: {e}")
+            messagebox.showerror("No se pudo", str(e))
+        else:
+            if mover:
+                self.log(f"     movido   {mover[0]}")
+                self.log(f"     a        {mover[1]}")
+            if se_borra is not None:
+                self.log(f"     borrado  {se_borra}")
+        self.actualizar(motivo="después de dejarla en Entregables", solo_ids={nid})
 
     def _exportar_cprt(self, nid="a_0_cuadros"):
         """Saca la hoja CPRT del cuadro cero a un .csv listo para mandar a pago."""
