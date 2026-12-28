@@ -794,6 +794,11 @@ y el paquete `revisor/`, salvo lo indicado).
   V12). V7 quedó solo con `M5 = 0`; V8 sin el `EE6 = SCAGC` del tabulado; V13
   sin la suma del `Ocupar_este.mdb` y colgando de V9/V10/V11; V14 se rehízo
   (ver arriba) y cuelga de V12.
+- **Cuadros con nombre (2026-12-28, V9, V10 y V11):** el tipo de comprobación `cuadro`
+  (se arma con `_cuadro()`) escribe Total Recibe, Total Paga y Neto con el título
+  del cuadro de la planilla, montos en CLP sin decimales, y nombra las celdas solo
+  si no cuadra. `"seccion"` pone el rótulo de la hoja y `"breve"` deja en un
+  renglón lo que cuadra.
 - **Embalses nuevos (2026-10-30, `revisor/embalses.py`):** cuando V10 encuentra
   en un origen (SC o CO) una central «-número» que no está en
   `CENTRALES_EMBALSE`, al terminar la verificación se abre una ventana

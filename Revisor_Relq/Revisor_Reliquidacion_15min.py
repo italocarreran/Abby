@@ -307,6 +307,9 @@ VALORES = {
 #                         solo donde el signo sea una convencion del archivo, NO
 #                         donde el signo sea justamente lo que se verifica.
 #   cero      claves    : todas deben valer 0
+#   cuadro    recibe, paga, neto : el total recibe = el total paga y neto 0.
+#                         suma_recibe / suma_paga: ademas, el total es la suma
+#                         de esos otros. Se crea con _cuadro()
 #   largo     hoja, referencia, bloques, fila_inicio : la ultima fila con datos
 #                         de cada bloque de columnas debe coincidir con la del
 #                         bloque de referencia (detecta formulas sin extender)
@@ -322,6 +325,10 @@ VALORES = {
 #   planilla4 modo      : la planilla 4 contra sus origenes (revisor/planilla4.py)
 #
 #   Cualquier comprobacion acepta "activa": False para apagarla sin borrarla.
+#
+#   "seccion": el rotulo que va en el log antes de las que la comparten.
+#   "breve": True deja un solo renglon cuando cuadra; si no, sale todo. Con
+#            "avisar_sobrantes", tambien si la prorrata trae columnas de mas.
 #
 #   depende       : archivos cuya fecha de modificacion invalida la verificacion
 #   verif_previas : verificadores que deberian estar OK antes de este
@@ -339,6 +346,16 @@ def _p4(modo, desc, **extra):
             "tolerancia": TOL_PAGO_EMPRESA, "tolerancia_rel": TOL_PAGO_REL, **extra}
 
 
+def _cuadro(hoja, numero, titulo, prefijo, cols, **extra):
+    """Un cuadro Recibe / Paga / Neto con el total en la fila 7. ``cols``: las
+    letras de esas tres columnas; ``prefijo``: el de sus claves en VALORES."""
+    recibe, paga, neto = (f"{prefijo}{c}7" for c in cols)
+    return {"tipo": "cuadro", "seccion": f"Hoja {hoja}",
+            "titulo": f"Cuadro N° {numero}: {titulo}",
+            "desc": f"{hoja}, Cuadro N° {numero}: {titulo}",
+            "recibe": recibe, "paga": paga, "neto": neto, **extra}
+
+
 # Las tablas del RESUMEN de la 3, la 5 y la 6 (Italo, 2026-12-26: son las de la
 # horaria). "col": la columna del total que ya miran V9, V10 y V11 (fila 7).
 # "fija": donde esta la tabla si los encabezados no bastan. "horaria": el pago
@@ -353,6 +370,11 @@ _RES_P6 = [{"tipo": "REA", "col": "E",
             "fija": {"empresa": "K", "recibe": "L", "paga": "M", "fila": 9}}]
 
 
+# Las hojas que quedan en un solo renglon si todas sus comprobaciones cuadran
+# (Italo, 2026-12-28). Si una falla sale cada una, y la que falla con su detalle.
+RESUMEN_SECCION = {"Hoja SC y CO": "datos, centrales y fórmulas al día"}
+
+
 VERIFICADORES = {
     # V8 (Calculo_SobrecostosSSCC: 'SOBRECOSTOS TOTAL'!H1 = 0 y marcas) se saco
     # (usuaria, 2026-10-30): en 15 minutos esa hoja no trae la informacion y
@@ -360,33 +382,37 @@ VERIFICADORES = {
     # verificar esa planilla.
     "V9": {
         "archivo": "a_3_p9",
-        "titulo": "Planilla 3 (maestro): RESUMEN, RESUMEN_DESGLOSADO y la prorrata",
+        "titulo": "Planilla 3 (maestro)",
         "depende": ["a_prorrata"],
         "verif_previas": [],
         "comprobaciones": [
-            {"tipo": "igualdad", "desc": "RESUMEN  D7 = E7",
-             "izq": ["P3_RES_D7"], "der": ["P3_RES_E7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  L7 = M7",
-             "izq": ["P3_RES_L7"], "der": ["P3_RES_M7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  U7 = V7",
-             "izq": ["P3_RES_U7"], "der": ["P3_RES_V7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  U7 = D7 + L7",
-             "izq": ["P3_RES_U7"], "der": ["P3_RES_D7", "P3_RES_L7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  V7 = E7 + M7",
-             "izq": ["P3_RES_V7"], "der": ["P3_RES_E7", "P3_RES_M7"]},
-            {"tipo": "cero", "desc": "RESUMEN  F7 = N7 = W7 = 0",
-             "claves": ["P3_RES_F7", "P3_RES_N7", "P3_RES_W7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN_DESGLOSADO  D7 = E7",
-             "izq": ["P3_DES_D7"], "der": ["P3_DES_E7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN_DESGLOSADO  K7 = L7",
-             "izq": ["P3_DES_K7"], "der": ["P3_DES_L7"]},
-            {"tipo": "cero", "desc": "RESUMEN_DESGLOSADO  F7 = M7 = 0",
-             "claves": ["P3_DES_F7", "P3_DES_M7"]},
+            # Los titulos son los de la planilla y el formato lo pidio Italo
+            # (2026-12-28): Total Recibe, Total Paga y Neto, sin las celdas.
+            _cuadro("RESUMEN", 1, "Resumen de la remuneración Subastas CSF y CTF "
+                    "por subasta adjudicada", "P3_RES_", "DEF"),
+            _cuadro("RESUMEN", 2, "Resumen de la remuneración Subastas CSF y CTF "
+                    "por instrucción a precio máximo", "P3_RES_", "LMN"),
+            _cuadro("RESUMEN", 3, "Totalizador", "P3_RES_", "UVW",
+                    suma_recibe=["P3_RES_D7", "P3_RES_L7"],
+                    suma_paga=["P3_RES_E7", "P3_RES_M7"]),
+            _cuadro("RESUMEN_DESGLOSADO", 1, "Resumen de la remuneración Subastas "
+                    "CSF y CTF adjudicados", "P3_DES_", "DEF"),
+            _cuadro("RESUMEN_DESGLOSADO", 2, "Resumen de la remuneración Subastas "
+                    "CSF y CTF por instrucción directa a precio máximo",
+                    "P3_DES_", "KLM"),
+            # Que las dos hojas esten al dia entre si (Italo, 2026-12-28). Con
+            # el Recibe basta: los cuadros ya exigen que el Paga sea igual.
+            {"tipo": "igualdad", "breve": True, "seccion": "Hoja RESUMEN_DESGLOSADO",
+             "desc": "Cuadro 1 + Cuadro 2 = Totalizador de la hoja RESUMEN",
+             "izq": ["P3_DES_D7", "P3_DES_K7"], "der": ["P3_RES_U7"]},
             # La prorrata pegada en esta planilla tiene que ser la del
             # Prorrata_Retiros de ESTE mes. Es facil olvidarse de actualizarla y
             # nada mas la delata: los totales del RESUMEN cuadran igual.
             {"tipo": "prorrata_al_dia",
-             "desc": "la prorrata de PRORRATA_RETIROS es la de este mes",
+             "desc": "la prorrata es la de este mes",
+             "seccion": "Hoja PRORRATA_RETIROS", "breve": True,
+             # En la 5 y la 6 siempre hay columnas de montos al lado.
+             "avisar_sobrantes": True,
              "archivo": "a_3_p9", "hoja": "PRORRATA_RETIROS",
              "fila_encabezado": 8, "col_inicio": "B",
              "origen": {"archivo": "a_prorrata",
@@ -399,13 +425,11 @@ VERIFICADORES = {
     },
     "V10": {
         "archivo": "a_5_p9",
-        "titulo": 'Planilla 5 (maestro): RESUMEN, la hoja "SC y CO" y la prorrata',
+        "titulo": "Planilla 5 (maestro)",
         "depende": ["a_calc_sscc_01", "a_reporte_cra", "a_prorrata"],
         "verif_previas": [],
         "comprobaciones": [
-            {"tipo": "igualdad", "desc": "RESUMEN  D7 = E7",
-             "izq": ["P5_D7"], "der": ["P5_E7"]},
-            {"tipo": "cero", "desc": "RESUMEN  F7 = 0", "claves": ["P5_F7"]},
+            _cuadro("RESUMEN", 1, "Resumen de la remuneración CRA", "P5_", "DEF"),
 
             # --- la hoja "SC y CO" -------------------------------------------
             # Cada fila de prorrata reparte el 100% entre los suministradores, asi
@@ -414,6 +438,7 @@ VERIFICADORES = {
             # Lo unico que dice si los datos son los de ESTE mes: se compara cada
             # bloque contra su origen, por separado, para poder decir cual traer.
             {"tipo": "bloque_contra_origen",
+             "seccion": "Hoja SC y CO", "breve": True,
              "desc": "SC: filas y monto de la planilla 5 = origen (embalses)",
              "destino": {"archivo": "a_5_p9", "hoja": "SC y CO", "fila_inicio": 9,
                          "col_tipo": "D", "tipo": "SCCF", "col_monto": "G",
@@ -421,6 +446,7 @@ VERIFICADORES = {
              "origen": {"archivo": "a_calc_sscc_01", "hoja": "SOBRECOSTOS",
                         "fila_inicio": 7, "col_central": "U", "col_monto": "W"}},
             {"tipo": "bloque_contra_origen",
+             "seccion": "Hoja SC y CO", "breve": True,
              "desc": "CO: filas y monto de la planilla 5 = origen (embalses)",
              "destino": {"archivo": "a_5_p9", "hoja": "SC y CO", "fila_inicio": 9,
                          "col_tipo": "D", "tipo": "CO", "col_monto": "G",
@@ -433,14 +459,16 @@ VERIFICADORES = {
             # 15 minutos: se revisan las tres sumas por servicio (AA:AC), que
             # existen para SC y para CO. Las 18 de I:Z son solo de los SC.
             {"tipo": "suma_fila",
-             "desc": 'SC y CO: cada fila de AA:AC (CPF+CSF+CTF) suma el 100%',
+             "seccion": "Hoja SC y CO", "breve": True,
+             "desc": 'cada fila de AA:AC (CPF+CSF+CTF) suma el 100%',
              "archivo": "a_5_p9", "hoja": "SC y CO",
              "rango": "AA:AC", "fila_inicio": 9, "col_referencia": "E",
              "col_tipo": "D"},
 
             # Solo pueden estar los embalses de la lista.
             {"tipo": "centrales_en_lista",
-             "desc": 'SC y CO: en E9:E solo hay centrales de embalse',
+             "seccion": "Hoja SC y CO", "breve": True,
+             "desc": 'en E9:E solo hay centrales de embalse',
              "archivo": "a_5_p9", "hoja": "SC y CO",
              "columna": "E", "fila_inicio": 9, "exigir": True},
 
@@ -450,7 +478,8 @@ VERIFICADORES = {
             # AH quedan AFUERA: no llevan formula. AA:AC ya no son formula: el
             # actualizador pega ahi las sumas calculadas.
             {"tipo": "formulas_cubren",
-             "desc": 'SC y CO: las fórmulas de AD, AF:AG y AI cubren todas las filas',
+             "seccion": "Hoja SC y CO", "breve": True,
+             "desc": 'las fórmulas de AD, AF:AG y AI cubren todas las filas',
              "archivo": "a_5_p9", "hoja": "SC y CO",
              "cols": ["AD", "AF:AG", "AI"], "fila_inicio": 9,
              "referencia": {"archivo": "a_5_p9", "hoja": "SC y CO",
@@ -459,10 +488,12 @@ VERIFICADORES = {
             # En el ORIGEN: si aparece una central "-numero" que no esta en la
             # lista, puede ser una unidad de embalse nueva y estaria quedando fuera.
             {"tipo": "centrales_en_lista",
+             "seccion": "Hoja SC y CO", "breve": True,
              "desc": "origen SC: no quedó fuera ninguna central «-número»",
              "archivo": "a_calc_sscc_01", "hoja": "SOBRECOSTOS",
              "columna": "U", "fila_inicio": 7, "avisar_sufijo": True},
             {"tipo": "centrales_en_lista",
+             "seccion": "Hoja SC y CO", "breve": True,
              "desc": "origen CO: no quedó fuera ninguna central «-número»",
              "archivo": "a_reporte_cra", "hoja": "",
              "columna": "H", "fila_inicio": 2, "avisar_sufijo": True},
@@ -470,7 +501,8 @@ VERIFICADORES = {
             # Prorrata_Retiros de ESTE mes. Es facil olvidarse de actualizarla y
             # nada mas la delata: los totales del RESUMEN cuadran igual.
             {"tipo": "prorrata_al_dia",
-             "desc": "la prorrata de PRORRATA_RETIROS es la de este mes",
+             "desc": "la prorrata es la de este mes",
+             "seccion": "Hoja PRORRATA_RETIROS", "breve": True,
              "archivo": "a_5_p9", "hoja": "PRORRATA_RETIROS",
              "fila_encabezado": 8, "col_inicio": "B",
              "origen": {"archivo": "a_prorrata",
@@ -483,21 +515,18 @@ VERIFICADORES = {
     },
     "V11": {
         "archivo": "a_6_p9",
-        "titulo": "Planilla 6 (maestro): RESUMEN y la prorrata",
+        "titulo": "Planilla 6 (maestro)",
         "depende": ["a_prorrata"],
         "verif_previas": [],
         "comprobaciones": [
-            {"tipo": "igualdad", "desc": "RESUMEN  E7 = F7",
-             "izq": ["P6_E7"], "der": ["P6_F7"]},
-            {"tipo": "igualdad", "desc": "RESUMEN  L7 = M7",
-             "izq": ["P6_L7"], "der": ["P6_M7"]},
-            {"tipo": "cero", "desc": "RESUMEN  G7 = N7 = 0",
-             "claves": ["P6_G7", "P6_N7"]},
+            _cuadro("RESUMEN", 1, "Resumen de la remuneración REA", "P6_", "EFG"),
+            _cuadro("RESUMEN", 2, "Resumen de la remuneración CO", "P6_", "LMN"),
             # La prorrata pegada en esta planilla tiene que ser la del
             # Prorrata_Retiros de ESTE mes. Es facil olvidarse de actualizarla y
             # nada mas la delata: los totales del RESUMEN cuadran igual.
             {"tipo": "prorrata_al_dia",
-             "desc": "la prorrata de PRORRATA_RETIROS es la de este mes",
+             "desc": "la prorrata es la de este mes",
+             "seccion": "Hoja PRORRATA_RETIROS", "breve": True,
              "archivo": "a_6_p9", "hoja": "PRORRATA_RETIROS",
              "fila_encabezado": 8, "col_inicio": "B",
              "origen": {"archivo": "a_prorrata",
@@ -1621,15 +1650,8 @@ def ids_de_verificacion(vid):
             sub = c.get(anidado)
             if isinstance(sub, dict) and sub.get("archivo"):
                 ids.add(sub["archivo"])
-        claves = []
-        if c["tipo"] == "igualdad":
-            claves = list(c.get("izq", [])) + list(c.get("der", []))
-        elif c["tipo"] == "cero":
-            claves = list(c.get("claves", []))
-        elif c["tipo"] == "umbral":
-            claves = [c["clave"]]
-        for k in claves:
-            spec = VALORES.get(partir_signo(k)[0])
+        for k in _verificaciones.claves_de(c):
+            spec = VALORES.get(k)
             if spec and spec.get("archivo"):
                 ids.add(spec["archivo"])
     return {i for i in ids if i}
@@ -2998,9 +3020,9 @@ class Revisor:
             elif est == "OK":
                 lv.config(text=f"✔ {vid} OK  {marca}", fg=C_OK, bg=C_NEUTRO)
             elif est == "VENCIDA":
+                # Por que vencio esta en «detalle»; en el log era ruido (Italo,
+                # 2026-12-28).
                 lv.config(text=f"{vid} VENCIDA ({marca})", bg=C_VENCIDA, fg="black")
-                self.log(f"  VERIFICACIÓN VENCIDA  {vid}: "
-                         + "; ".join(self._motivos_vencida(vid, reg)))
             elif est == "NO SE PUDO":
                 lv.config(text=f"✘ {vid} NO SE PUDO  {marca}", fg=C_FALTA, bg=C_NEUTRO)
             else:
@@ -3338,6 +3360,8 @@ class Revisor:
                     out.append(f"        {'total izquierda':<57}{fmt_monto(c['izquierda']):>20}")
                     out.append(f"        {'total derecha':<57}{fmt_monto(c['derecha']):>20}")
                     out.append(f"        {'diferencia':<57}{fmt_monto(c['diferencia']):>20}")
+                elif c["tipo"] == "cuadro":
+                    out += c.get("renglones") or []
                 elif c["tipo"] == "cero":
                     for k, val in (c.get("valores") or {}).items():
                         marca = "  <-- no es 0" if k in (c.get("fuera") or []) else ""
@@ -3751,21 +3775,26 @@ class Revisor:
               + ", ".join(f"{k}: {previas[k]}" for k in pendientes))
 
         # --- leer todos los valores que se necesitan
-        claves = []
+        claves, en_cuadro = [], set()
         for c in v["comprobaciones"]:
             if not c.get("activa", True):
                 continue
-            if c["tipo"] == "igualdad":
-                claves += [partir_signo(k)[0] for k in c["izq"] + c["der"]]
-            elif c["tipo"] == "cero":
-                claves += [partir_signo(k)[0] for k in c["claves"]]
-            elif c["tipo"] == "umbral":
-                claves.append(c["clave"])
+            claves += _verificaciones.claves_de(c)
+            if c["tipo"] == "cuadro":
+                en_cuadro.update(_verificaciones.claves_de(c))
         valores, errores = {}, []
         for clave in claves:
             if clave in valores:
                 continue
-            val, err = obtener_valor(clave, self.rutas, L, usar_cache=usar_cache)
+            # Los montos de un cuadro salen en el cuadro: la lectura solo se
+            # cuenta si fallo.
+            leido = []
+            val, err = obtener_valor(clave, self.rutas,
+                                     leido.append if clave in en_cuadro else L,
+                                     usar_cache=usar_cache)
+            if err or val is None:
+                for linea in leido:
+                    L(linea)
             valores[clave] = val
             if err:
                 errores.append(err)
@@ -3774,7 +3803,18 @@ class Revisor:
         # --- correr las comprobaciones
         ok_total = True
         detalle = []
-        for c in v["comprobaciones"]:
+        seccion = None
+        # Los renglones de una hoja que se resume se guardan hasta terminarla.
+        espera, desde = [], 0
+        comps = v["comprobaciones"]
+        for n, c in enumerate(comps):
+            if c.get("seccion"):
+                if c["seccion"] != seccion:
+                    L("")
+                    L(f"  {c['seccion']}:")
+                elif c["tipo"] == "cuadro":
+                    L("")
+                seccion = c["seccion"]
             if not c.get("activa", True):
                 L(f"  -- {c.get('desc')}   (desactivada)")
                 detalle.append({"tipo": c["tipo"], "desc": c.get("desc"),
@@ -3784,9 +3824,24 @@ class Revisor:
                 # Los duenos saltados en V14 se corrigen en el cuadro de pago
                 # (Italo, 2026-12-26): esa diferencia con la 4 es la esperada.
                 c = dict(c, saltados=_diagnostico_p4.cambios_saltados(ESTADO.get("V14")))
-            self.cola.put(("log", _registro.Ancla(ancla(len(detalle)))))
-            r = self._comprobar(c, valores, L)
+            lugar = _registro.Ancla(ancla(len(detalle)))
+            if seccion in RESUMEN_SECCION:
+                if not espera:
+                    desde = len(detalle)
+                espera.append(lugar)
+                r = self._comprobar(c, valores, espera.append)
+            else:
+                self.cola.put(("log", lugar))
+                r = self._comprobar(c, valores, L)
             detalle.append(r)
+            if espera and (n + 1 == len(comps) or comps[n + 1].get("seccion") != seccion):
+                for x in _verificaciones.resumir_seccion(
+                        RESUMEN_SECCION[seccion], detalle[desde:], espera):
+                    if isinstance(x, str):
+                        L(x)
+                    else:
+                        self.cola.put(("log", x))
+                espera = []
             if r["estado"] not in ("OK", "DESACTIVADA"):
                 ok_total = False
 

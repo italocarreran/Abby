@@ -40,7 +40,15 @@ _PALABRAS_DUDA = (
 # Detalle que no es el problema aunque cuelgue de una comprobacion que fallo.
 _RE_CUADRA = re.compile(
     r"dif +-?0,00(?!\d)|cuadran dentro|convención de la planilla|"
+    # Los conteos que acompañan a la fila mala (V10; Italo, 2026-12-28).
+    r"^\d+ (fila|empresa)\(s\) (en [A-Z]|suman [\d.]+$)|debería llegar hasta la fila|"
+    r"^en [A-Z]+\d+ hacia abajo:|suministrador\(es\) del origen cuadran|"
+    r"^\((no hace falta|al terminar)|"
     r"^(izq|der|total izquierda|total derecha|origen|destino|lista) *[: ]")
+# Los cuadros Recibe / Paga / Neto: el rotulo no hereda el color de lo anterior y
+# el que lleva el color es el renglon del resultado (Italo, 2026-12-28).
+_RE_ROTULO = re.compile(r"^(Hoja [^:]+:$|Cuadro N° \d)")
+_RE_NETO = re.compile(r"^(Neto +=|Cuadro 1 \+ Cuadro 2 =)")
 # El titulo de una comprobacion va con a lo mas esta sangria; mas adentro, un
 # ">>" o un "OK" es una fila de su detalle.
 SANGRIA_TITULO = 4
@@ -81,6 +89,12 @@ def clasificar_linea(linea, bloque=None):
     # Separadores y encabezados cierran el bloque anterior.
     if set(pelado) <= set("=-_") and len(pelado) > 3:
         return None, None
+
+    if _RE_ROTULO.match(pelado):
+        return None, None
+    if _RE_NETO.match(pelado):
+        tag = "malo" if "NO CUADRA" in pelado else "bien"
+        return tag, tag
 
     es_titulo = len(txt) - len(txt.lstrip()) <= SANGRIA_TITULO
     if pelado.startswith(">>"):
