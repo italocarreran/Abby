@@ -905,11 +905,16 @@ def aplicar_prorrata(app_xw, wb_o, wb_d, cfg: dict, log_func=print, progreso_fun
     if progreso_func:
         progreso_func(1, 1, "Prorrata OK")
 
+SIN_GUARDAR = ("Se actualizó, pero no se pudo guardar.\n\nEl libro quedó abierto en Excel "
+               "con los cambios: usa «Guardar como» y déjalo en una carpeta de tu PC.")
+
+
 def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str,
                             hacer_fd: bool, hacer_otro: bool,
                             log_func=print, progreso_func=None,
                             rutas: dict | None = None,
-                            hacer_sc_co: list | None = None) -> tuple[bool, list]:
+                            hacer_sc_co: list | None = None,
+                            guardar_en: Path | None = None) -> tuple[bool, list]:
     """
     planilla: 'sc' | 'p3' | 'p5' | 'p6'
     hacer_fd: actualizar FD
@@ -922,7 +927,11 @@ def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str,
     rutas: dict del traspaso del Revisor. Las claves que vengan se usan tal
            cual y NO se vuelve a buscar el archivo; las que falten caen al
            buscar_* de siempre.
-    Retorna (ok, lista_rutas_modificadas)
+    guardar_en: ruta completa donde dejar el destino actualizado (Italo,
+           2026-12-28: guardar en el disco compartido se corta al final). El
+           original se abre de solo lectura y no se toca.
+    Retorna (ok, lista_rutas_modificadas). (False, [ruta]) es que se actualizo
+    pero no se pudo guardar: el libro queda abierto en Excel con los cambios.
     """
     try:
         import xlwings as xw
@@ -986,7 +995,8 @@ def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str,
 
         log_func(f"Abriendo archivo destino (puede tardar)…")
         log_func(f"  {ruta_destino.name}")
-        wb_d = app_xw.books.open(str(ruta_destino), update_links=False)
+        wb_d = app_xw.books.open(str(ruta_destino), update_links=False,
+                                 read_only=guardar_en is not None)
         wb_d.app.calculation = "manual"
         libros["destino"] = wb_d
         log_func("Destino abierto ✓")
@@ -1097,9 +1107,21 @@ def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str,
         wb_d.app.calculation = "automatic"
 
         # Guardar el archivo con los cambios aplicados
-        log_func("Guardando archivo…")
-        wb_d.save()
-        log_func("Archivo guardado ✓")
+        if guardar_en is not None:
+            log_func(f"Guardando en {guardar_en}…")
+            rutas_ok = [guardar_en]
+        else:
+            log_func("Guardando archivo…")
+        guardado = True
+        try:
+            wb_d.save(str(guardar_en) if guardar_en is not None else None)
+            log_func("Archivo guardado ✓")
+        except Exception as e:
+            # No se cierra: se perderia todo lo que ya se actualizo.
+            guardado = False
+            log_func(f"ERROR al guardar: {e}")
+            log_func("El libro queda abierto en Excel con los cambios. Usa «Guardar "
+                     "como» y déjalo en una carpeta de tu PC.")
 
         # Hacer visible — SIN UserControl/Interactive que rompen detección de cambios
         log_func("Mostrando archivo en Excel…")
@@ -1115,7 +1137,7 @@ def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str,
         libros.clear()
         wb_d = None
 
-        return True, rutas_ok
+        return guardado, rutas_ok
 
     except Exception as e:
         tb = traceback.format_exc()
@@ -1158,7 +1180,7 @@ def main():
 
     v = VentanaChica("Actualizar data — planillas 3, 5 y 6",
                      "Elige la planilla y marca qué traer. Los Excel destino tienen "
-                     "que estar cerrados.", traspaso, alto=440)
+                     "que estar cerrados.", traspaso, alto=470)
     var_carpeta = tk.StringVar(
         value=(traspaso or {}).get("carpeta_reliq") or cfg.get("carpeta_reliq", ""))
     # El Revisor manda desde qué archivo se apretó el botón: se preselecciona.
@@ -1225,6 +1247,12 @@ def main():
             else:
                 fr.pack_forget()
 
+    # Abajo de las tres planillas: vale para la que este elegida.
+    fr_g = tk.Frame(v.cuerpo)
+    fr_g.pack(side="bottom", fill="x", pady=(4, 0))
+    en_otra = v.otra_carpeta(fr_g, cfg.get("carpeta_guardar", ""),
+                             lambda r: guardar_config({"carpeta_guardar": r}))
+
     # ── rutas ───────────────────────────────────────────────────────────────
     def refrescar(*_):
         if modo["traspaso"]:
@@ -1286,6 +1314,10 @@ def main():
         if not hacer_fd and not hacer_otro and not hacer_sc_co:
             messagebox.showwarning("Aviso", "Marca al menos una opción.")
             return
+        destino = rutas_v[plan]["destino"].get()
+        guardar_en = None if destino.startswith("[") else en_otra(destino)
+        if guardar_en is False:
+            return
         v.limpiar_log()
         v.log(f"Planilla: {plan} | FD: {hacer_fd} | Otro: {hacer_otro}"
               + (f" | SC y CO: {'+'.join(hacer_sc_co)}" if hacer_sc_co else ""))
@@ -1295,14 +1327,20 @@ def main():
                 Path(ruta) if ruta else Path("."), plan, hacer_fd, hacer_otro,
                 log_func=v.log, progreso_func=lambda a, t=100, m=None: v.estado(m or ""),
                 rutas=traspaso.get("rutas") if modo["traspaso"] else None,
-                hacer_sc_co=hacer_sc_co)
+                hacer_sc_co=hacer_sc_co, guardar_en=guardar_en)
 
         def fin(r):
             ok, rutas = r
             if ok and rutas:
                 v.var_estado.set(f"Listo en {v.var_tiempo.get()}")
                 messagebox.showinfo("Listo", "Actualizado (queda abierto en Excel):\n\n"
-                                    + "\n".join(Path(x).name for x in rutas))
+                                    + "\n".join(Path(x).name for x in rutas)
+                                    + (f"\n\nGuardado en:\n{guardar_en.parent}\n\nEl de 04 "
+                                       "Planilla 9 sigue sin cambios. Cierra este en Excel y "
+                                       "cópialo allá." if guardar_en else ""))
+            elif rutas:
+                v.var_estado.set("No se pudo guardar: quedó abierto en Excel")
+                messagebox.showerror("No se pudo guardar", SIN_GUARDAR)
             elif not ok:
                 v.var_estado.set("Terminó con errores — revisa el log")
                 messagebox.showerror("Error", "Hubo un error. Revisa el log.")

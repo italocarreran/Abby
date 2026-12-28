@@ -79,6 +79,24 @@
       `00 Entregables` que usa el Revisor (documento de dominio, sección 10).
 ---
 
+## 2026-12-28 — Claude — 15 min: guardar en otra carpeta los de 04 Planilla 9
+
+A Italo se le corta el guardado en el disco compartido: carga, se pega al final,
+no guarda y deja un `.tmp`. En las planillas 3, 5 y 6 ese `.tmp` lo hace Excel.
+
+- Casilla «Guardar en otra carpeta» en las ventanas de las planillas 3, 5 y 6 y
+  de pagos_varios. Parte sin marcar y recuerda la última carpeta. El original no
+  se toca y él copia el resultado al disco compartido.
+- Si guardar falla, el libro ya no se cierra: queda abierto en Excel con los
+  cambios para usar «Guardar como». Antes se perdía todo lo actualizado. Vale
+  también para Cálculo_SobrecostosSSCC, que usa el mismo motor.
+- pagos_varios borra su `.tmp` ante cualquier error de disco.
+
+Probado con un xlwings falso y las ventanas en Linux. Sin probar con Excel ni con
+el disco compartido.
+
+---
+
 ## 2026-12-27 — Claude — 15 min: «Actualizar RESUMEN» es una sola casilla
 
 Italo prefirió una casilla como las de arriba en vez de las dos opciones. Parte
