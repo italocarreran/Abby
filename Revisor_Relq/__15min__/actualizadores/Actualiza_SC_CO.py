@@ -206,6 +206,17 @@ except ImportError as e:
            "Copia la carpeta Revisor_Relq completa, no los .py sueltos.\n\n"
            f"Detalle: {e}")
 
+# Donde estan las planillas 3, 5 y 6 (revisor/entregables.py).
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from revisor import entregables as _entregables
+except ImportError as e:
+    _morir("Falta la carpeta revisor/",
+           "No se pudo cargar revisor/entregables.py.\n\n"
+           "Copia la carpeta Revisor_Relq completa, no los .py sueltos.\n\n"
+           f"Detalle: {e}")
+
+
 # Las centrales que se agregaron como embalse desde la ventana del Revisor (V10)
 # se suman a la lista (revisor/embalses.py). Si ese modulo no esta, se sigue
 # con la lista base: el Revisor va a avisar igual de las que falten.
@@ -898,10 +909,13 @@ def main():
                     and p.suffix.lower() in ext and not p.name.startswith("~$")]
             return max(cand, key=lambda p: p.stat().st_mtime) if cand else None
 
-        p9, sob = carp("04 Planilla 9"), carp("01 Sobrecostos")
+        p9 = carp("04 Planilla 9")
         # El Reporte_CRA reemplaza al Calculo_CO y va en 04 Planilla 9.
-        for x, r, falta in ((var_dest, arch(p9, "5_remuneracion_cra"), "5_REMUNERACIÓN_CRA"),
-                            (var_sc, arch(sob, "calculo_sobrecostossscc"),
+        for x, r, falta in ((var_dest, _entregables.buscar(
+                                 base, _entregables.PLANILLAS, "^5_remuneracion_cra"),
+                             "5_REMUNERACIÓN_CRA"),
+                            (var_sc, _entregables.buscar(
+                                 base, _entregables.SOBRECOSTOS, "^calculo_sobrecostossscc"),
                              "Calculo_SobrecostosSSCC"),
                             (var_co, arch(p9, "reporte_cra", (".csv",)), "Reporte_CRA_15min")):
             x.set(str(r) if r else f"[{falta} no encontrado]")

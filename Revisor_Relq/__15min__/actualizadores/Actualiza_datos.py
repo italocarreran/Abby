@@ -46,6 +46,17 @@ except ImportError as e:
            "Copia la carpeta Revisor_Relq completa, no los .py sueltos.\n\n"
            f"Detalle: {e}")
 
+# Donde estan las planillas 3, 5 y 6 y Cálculo_SobrecostosSSCC (revisor/entregables.py).
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from revisor import entregables as _entregables
+except ImportError as e:
+    _morir("Falta la carpeta revisor/",
+           "No se pudo cargar revisor/entregables.py.\n\n"
+           "Copia la carpeta Revisor_Relq completa, no los .py sueltos.\n\n"
+           f"Detalle: {e}")
+
+
 
 # config.json es compartido con el Revisor y el resto de los actualizadores.
 CONFIG_PATH = _cfg.carpeta_config() / "config.json"
@@ -295,21 +306,10 @@ def buscar_sscc_desempeno(carpeta_reliq: Path) -> Path | None:
     return candidatos[0]
 
 def buscar_sobrecostos_xlsm(carpeta_reliq: Path) -> Path | None:
-    objetivo_carpeta = normalizar("01 sobrecostos")
-    carpeta_sc = None
-    for sub in carpeta_reliq.iterdir():
-        if sub.is_dir() and normalizar(sub.name) == objetivo_carpeta:
-            carpeta_sc = sub
-            break
-    if carpeta_sc is None:
-        return None
-    patron = re.compile(r"c[áa]lculo[_ ]sobrecostossscc.*\.xlsm$", re.IGNORECASE)
-    candidatos = [f for f in carpeta_sc.iterdir()
-                  if f.is_file() and patron.search(f.name) and not f.name.startswith("~$")]
-    if not candidatos:
-        return None
-    candidatos.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-    return candidatos[0]
+    """Cálculo_SobrecostosSSCC: en 00 Entregables/01 Sobrecostos (ver
+    revisor/entregables.py)."""
+    return _entregables.buscar(carpeta_reliq, _entregables.SOBRECOSTOS,
+                               r"^calculo[_ ]sobrecostossscc", (".xlsm",))
 
 def buscar_sc_cfrec_coyailen(carpeta_reliq: Path) -> Path | None:
     """La salida de Reorganiza_SC_Cfrec.py: 01 Sobrecostos/SC_CfrecSinFD_*_para_coyailen.csv."""
@@ -324,25 +324,10 @@ def buscar_sc_cfrec_coyailen(carpeta_reliq: Path) -> Path | None:
         return None
     return max(candidatos, key=lambda p: p.stat().st_mtime)
 
-def buscar_planilla9(carpeta_reliq: Path, prefijo: str) -> Path | None:
-    p9 = None
-    for sub in carpeta_reliq.iterdir():
-        if sub.is_dir() and "planilla 9" in normalizar(sub.name):
-            p9 = sub
-            break
-    if p9 is None:
-        return None
-    prefijo_norm = normalizar(prefijo)
-    candidatos = [
-        f for f in p9.iterdir()
-        if f.is_file() and f.suffix.lower() in (".xlsm", ".xlsx")
-        and normalizar(f.name).startswith(prefijo_norm)
-        and not f.name.startswith("~$")
-    ]
-    if not candidatos:
-        return None
-    candidatos.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-    return candidatos[0]
+def buscar_planilla(carpeta_reliq: Path, prefijo: str) -> Path | None:
+    """La planilla 3, 5 o 6: en 00 Entregables (ver revisor/entregables.py)."""
+    return _entregables.buscar(carpeta_reliq, _entregables.PLANILLAS, "^" + prefijo,
+                               (".xlsm", ".xlsx"))
 
 def buscar_reporte_cra(carpeta_reliq: Path) -> Path | None:
     """04 Planilla 9/Reporte_CRA_15min_AAMM.csv — origen del CO de "SC y CO"."""
@@ -977,15 +962,15 @@ def ejecutar_actualizacion(carpeta_reliq: Path, planilla: str,
                 "Cálculo_SobrecostosSSCC")
         elif planilla == "p3":
             ruta_destino = _resolver(
-                "p3", lambda: buscar_planilla9(carpeta_reliq, "3_remuneracion_subastas"),
+                "p3", lambda: buscar_planilla(carpeta_reliq, "3_remuneracion_subastas"),
                 "3_REMUNERACIÓN_SUBASTAS")
         elif planilla == "p5":
             ruta_destino = _resolver(
-                "p5", lambda: buscar_planilla9(carpeta_reliq, "5_remuneracion_cra"),
+                "p5", lambda: buscar_planilla(carpeta_reliq, "5_remuneracion_cra"),
                 "5_REMUNERACIÓN_CRA")
         elif planilla == "p6":
             ruta_destino = _resolver(
-                "p6", lambda: buscar_planilla9(carpeta_reliq, "6_remuneracion_rea"),
+                "p6", lambda: buscar_planilla(carpeta_reliq, "6_remuneracion_rea"),
                 "6_REMUNERACIÓN_REA")
 
         if ruta_destino is None or not ruta_destino.exists():
@@ -1281,11 +1266,11 @@ def main():
             poner(rutas_v[k]["prorrata"], prorrata, "Prorrata_Retiros")
         poner(rutas_v["p5"]["sc_origen"], sc, "Cálculo_SobrecostosSSCC")
         poner(rutas_v["p5"]["co_origen"], buscar_reporte_cra(reliq), "Reporte_CRA_15min")
-        poner(rutas_v["p3"]["destino"], buscar_planilla9(reliq, "3_remuneracion_subastas"),
+        poner(rutas_v["p3"]["destino"], buscar_planilla(reliq, "3_remuneracion_subastas"),
               "3_REMUNERACIÓN_SUBASTAS")
-        poner(rutas_v["p5"]["destino"], buscar_planilla9(reliq, "5_remuneracion_cra"),
+        poner(rutas_v["p5"]["destino"], buscar_planilla(reliq, "5_remuneracion_cra"),
               "5_REMUNERACIÓN_CRA")
-        poner(rutas_v["p6"]["destino"], buscar_planilla9(reliq, "6_remuneracion_rea"),
+        poner(rutas_v["p6"]["destino"], buscar_planilla(reliq, "6_remuneracion_rea"),
               "6_REMUNERACIÓN_REA")
 
     def sel_carpeta():
@@ -1335,9 +1320,9 @@ def main():
                 v.var_estado.set(f"Listo en {v.var_tiempo.get()}")
                 messagebox.showinfo("Listo", "Actualizado (queda abierto en Excel):\n\n"
                                     + "\n".join(Path(x).name for x in rutas)
-                                    + (f"\n\nGuardado en:\n{guardar_en.parent}\n\nEl de 04 "
-                                       "Planilla 9 sigue sin cambios. Cierra este en Excel y "
-                                       "cópialo allá." if guardar_en else ""))
+                                    + (f"\n\nGuardado en:\n{guardar_en.parent}\n\nEl de "
+                                       f"{Path(destino).parent.name} sigue sin cambios. Cierra "
+                                       "este en Excel y cópialo allá." if guardar_en else ""))
             elif rutas:
                 v.var_estado.set("No se pudo guardar: quedó abierto en Excel")
                 messagebox.showerror("No se pudo guardar", SIN_GUARDAR)

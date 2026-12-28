@@ -1,7 +1,7 @@
 # =============================================================================
 #  Actualiza Cálculo_SobrecostosSSCC  —  VERSION 15 MIN
 # =============================================================================
-#  Ventana propia del maestro 01 Sobrecostos/Cálculo_SobrecostosSSCC_AAMM_*.xlsm,
+#  Ventana propia de 00 Entregables/01 Sobrecostos/Cálculo_SobrecostosSSCC_AAMM_*.xlsm,
 #  separada de la de las planillas 3, 5 y 6 (usuaria, 2026-10-30). Dos casillas:
 #
 #    FD           hojas FD_* desde SSCC_Desempeno (MAPEO_SOBRECOSTOS_FD)
