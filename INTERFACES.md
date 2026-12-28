@@ -55,7 +55,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
 - [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 402 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
-- [`Revisor_Relq/__15min__/revisor/entregables.py`](#revisor_relq__15min__revisorentregablespy) — 82 líneas — Las planillas 3, 5 y 6 se trabajan directo en ``00 Entregables``.
+- [`Revisor_Relq/__15min__/revisor/entregables.py`](#revisor_relq__15min__revisorentregablespy) — 92 líneas — Las planillas 3, 5 y 6 se trabajan directo en ``00 Entregables``.
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
@@ -3657,6 +3657,9 @@ reves. Devuelve True si se escribio.
 #### `def ubicar(base, patron, extensiones=EXTENSIONES)`
 
 (la de 00 Entregables, la que quedo en 04 Planilla 9); None la que falte.
+
+Una copia de Windows ("- copia", "(2)") no compite con el original de la otra
+carpeta: aunque sea mas nueva, no lo reemplaza ni hace que se borre.
 
 #### `def vigente(ent, antigua)`
 

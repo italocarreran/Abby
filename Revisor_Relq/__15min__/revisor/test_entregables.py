@@ -80,6 +80,17 @@ class EntregablesTests(unittest.TestCase):
             self.assertEqual(self.dejar_una(), [Path(E.CARPETA_ENT, NOMBRE)])
             self.assertIn("Entregables", (self.ent / NOMBRE).read_text(encoding="utf-8"))
 
+    def test_una_copia_de_windows_no_le_gana_al_original(self):
+        copia = NOMBRE.replace(".xlsm", " - copia.xlsm")
+        for con_copia, con_original in ((self.ent, self.p9), (self.p9, self.ent)):
+            c = self.crear(con_copia, 2000, copia)
+            r = self.crear(con_original, 1000)
+            self.assertEqual(E.buscar(self.base, P3), r)
+            self.assertEqual(self.dejar_una(), sorted(
+                [Path(E.CARPETA_ENT, NOMBRE), c.relative_to(self.base)]))
+            c.unlink()
+            (self.ent / NOMBRE).unlink()
+
     def test_sin_carpeta_entregables_no_se_mueve(self):
         self.ent.rmdir()
         r = self.crear(self.p9, 1000)

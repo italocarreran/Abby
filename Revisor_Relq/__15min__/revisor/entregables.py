@@ -14,7 +14,7 @@ el Revisor y los actualizadores.
 import os
 from pathlib import Path
 
-from .archivos import TOL_MTIME, buscar_archivo, buscar_carpeta, mtime
+from .archivos import TOL_MTIME, buscar_archivo, buscar_carpeta, es_copia, mtime
 
 
 CARPETA_ENT = "00 Entregables"
@@ -23,9 +23,19 @@ EXTENSIONES = (".xlsm", ".xlsx", ".xlsb")
 
 
 def ubicar(base, patron, extensiones=EXTENSIONES):
-    """(la de 00 Entregables, la que quedo en 04 Planilla 9); None la que falte."""
-    return tuple(buscar_archivo(buscar_carpeta(base, c), patron, extensiones)
-                 for c in (CARPETA_ENT, CARPETA_P9))
+    """(la de 00 Entregables, la que quedo en 04 Planilla 9); None la que falte.
+
+    Una copia de Windows ("- copia", "(2)") no compite con el original de la otra
+    carpeta: aunque sea mas nueva, no lo reemplaza ni hace que se borre.
+    """
+    ent, antigua = (buscar_archivo(buscar_carpeta(base, c), patron, extensiones)
+                    for c in (CARPETA_ENT, CARPETA_P9))
+    if ent is not None and antigua is not None:
+        if es_copia(ent.stem) and not es_copia(antigua.stem):
+            ent = None
+        elif es_copia(antigua.stem) and not es_copia(ent.stem):
+            antigua = None
+    return ent, antigua
 
 
 def vigente(ent, antigua):
