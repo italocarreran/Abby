@@ -570,6 +570,9 @@ y el paquete `revisor/`, salvo lo indicado).
   **Subastas, la hora manda (2026-12-28):** si la tabla trae además «Hora
   Mensual» (1 a 745) y el bloque cae en otra hora, se usa la Hora Mensual y se
   avisa (`bloque_en_su_hora`). En enero BI toma la hora de dos filas más abajo.
+  **Solo «Hora Mensual» (2026-12-29):** si es la única columna de tiempo y no
+  pasa de 745, trae la hora del mes (marzo) y cada pago se reparte en sus 4
+  cuartos; si pasa, ya son bloques.
   **REA como matriz (2026-10-29, `leer_matriz`):** las centrales van en la fila
   11, desde la D hasta la primera celda vacía a la derecha. El día va en B13:B
   (fecha o número de día; si viene solo en la primera fila del día, se arrastra)

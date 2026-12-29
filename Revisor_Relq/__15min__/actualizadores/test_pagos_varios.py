@@ -218,6 +218,22 @@ class PagosVarios(unittest.TestCase):
         self.assertEqual(len(av), 1)
         self.assertIn("4 fila(s) con pago traen en BI", av[0])
 
+    def test_subastas_solo_con_la_hora_del_mes(self):
+        # Marzo 2026: "Hora Mensual" es la unica columna de tiempo y trae horas.
+        escribir_xlsx(self.rutas["p3"], {"DB": bloque(
+            {"clave": "BD", "tipo": "BE", "central": "BF", "hora": "BG", "pago": "BH"}, 2, [
+                {"clave": 2609, "tipo": "CPF(+)", "central": "A", "pago": 8.0, "hora": 2},
+                {"clave": 2609, "tipo": "CPF(+)", "central": "A", "pago": 4.0, "hora": 720},
+            ])})
+        filas, av = pv.leer_fuente(self.rutas["p3"], pv.FUENTES_POR_NOMBRE["SUBASTAS"],
+                                   (2026, 9), lambda *_: None)
+        self.assertEqual([(f[0], f[3], f[5]) for f in filas], [
+            ("01/09/2026 01:00", 2.0, 5), ("01/09/2026 01:15", 2.0, 6),
+            ("01/09/2026 01:30", 2.0, 7), ("01/09/2026 01:45", 2.0, 8),
+            ("30/09/2026 23:00", 1.0, 2877), ("30/09/2026 23:15", 1.0, 2878),
+            ("30/09/2026 23:30", 1.0, 2879), ("30/09/2026 23:45", 1.0, 2880)])
+        self.assertEqual(av, [])
+
     def test_bloque_en_su_hora(self):
         self.assertEqual(pv.bloque_en_su_hora(7, 2), 7)       # ya en cuartos
         self.assertEqual(pv.bloque_en_su_hora(9, 2), 5)

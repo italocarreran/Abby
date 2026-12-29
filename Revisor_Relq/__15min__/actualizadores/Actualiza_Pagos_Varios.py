@@ -48,6 +48,11 @@
 #  cobra con la hora de la misma fila. Si la tabla de Subastas trae ademas "Hora
 #  Mensual" y el bloque cae en otra hora, se usa la Hora Mensual y se avisa.
 #
+#  HORA MENSUAL SIN BLOQUE (2026-12-29): la DB de marzo solo trae "Hora Mensual",
+#  con la hora del mes (1 a 744). Se tomaba como bloque y todo el mes quedaba en
+#  los primeros 8 dias. Si esa columna no pasa de 745, es la hora y se reparte en
+#  sus 4 cuartos; si pasa, ya son bloques.
+#
 #  REGLAS
 #  ----------------------------------------------------------------------------
 #  * CONFIGURACION va vacia (asi viene el pagos_varios de referencia).
@@ -611,7 +616,7 @@ def leer_fuente(ruta, fte, anio_mes, log):
         return leer_matriz(ruta, fte, anio_mes, log)
     log(f"  {fte['nombre']}: {Path(ruta).name}, hoja {fte['hoja']}")
     avisos = []
-    col_hora = None
+    col_hora, bloque_es_hora = None, False
 
     # --- la tabla, por sus encabezados ---
     zona = leer_zona(ruta, fte["hoja"], *ZONA_ENCABEZADO, FILAS_BUSCAR_ENCABEZADO, log)
@@ -626,6 +631,8 @@ def leer_fuente(ruta, fte, anio_mes, log):
                    pago=cols_de["pago"], tipo=cols_de["tipo"], bloque=cols_de["bloque"])
         if fte.get("horaria"):
             col_hora = cols_de.get("hora")
+            bloque_es_hora = (normalizar(str(zona[fte["bloque"]].get(enc)))
+                              == normalizar("Hora Mensual"))
         log(f"    encabezado en la fila {enc}: "
             + " | ".join(f"{campo} {cols_de[campo]} «{zona[cols_de[campo]].get(enc)}»"
                          for campo in ("fecha", "central", "pago", "tipo", "bloque")
@@ -657,6 +664,15 @@ def leer_fuente(ruta, fte, anio_mes, log):
         log(f"    {col_hora} no trae horas del mes (pasa de {MAX_HORAS_MES}): "
             "se usa solo el bloque")
         col_hora = None
+    if bloque_es_hora:
+        # «Hora Mensual» como unica columna de tiempo: en marzo 2026 trae la hora
+        # del mes (1 a 744); si pasa de MAX_HORAS_MES, son cuartos de hora.
+        maximo = max((_numero(v) or 0 for f, v in d.get(fte["bloque"], {}).items()
+                      if f >= f_ini), default=0)
+        bloque_es_hora = maximo <= MAX_HORAS_MES
+        if bloque_es_hora:
+            log(f"    «Hora Mensual» llega a {maximo:.0f}: son horas del mes, no "
+                "cuartos de hora")
     salida, ceros, sin_central, malas, no_calza, otra_hora = [], 0, 0, 0, 0, 0
     for f in filas_n:
         cen, pago = g(fte["central"], f), _numero(g(fte["pago"], f))
@@ -667,6 +683,8 @@ def leer_fuente(ruta, fte, anio_mes, log):
             sin_central += 1
             continue
         bloque = _numero(g(fte["bloque"], f))
+        if bloque_es_hora and bloque is not None:
+            bloque = (int(bloque) - 1) * BLOQUES_POR_HORA + 1
         if col_hora:
             corregido = bloque_en_su_hora(bloque, _numero(g(col_hora, f)))
             otra_hora += corregido != bloque
