@@ -386,9 +386,9 @@ class DiagnosticoTests(Base):
         self.assertEqual(self.cuadro_de_pago(500.0), "OK", self.log)
         self.assertIn("ya corregido en la planilla 1: U1", "\n".join(self.log))
 
-    def test_v15_avisa_lo_saltado_sin_corregir(self):
+    def test_v15_calla_lo_saltado_que_se_corrige_en_el_cuadro_0(self):
         self.assertEqual(self.cuadro_de_pago(0.0), "OK", self.log)
-        self.assertIn("OJO, saltado en V14 y sin corregir", "\n".join(self.log))
+        self.assertNotIn("U1", "\n".join(self.log))
 
     def test_si_cambian_las_partes_es_otro_caso(self):
         a, b = (diag._caso("PAGA", "CRA, REA", "P5, P6", "A", "B", 3000.0, partes=p)["clave"]

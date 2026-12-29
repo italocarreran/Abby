@@ -15,7 +15,7 @@ for carpeta in (RAIZ, REVISOR):
 from revisor import registro as reg
 from revisor import verificaciones as ver
 
-CELDAS = {k: {"celda": k} for k in ("D7", "E7", "F7", "L7", "M7", "U7", "V7", "W7")}
+CELDAS = {k: {"celda": k, "etiqueta": f"Dato {k}"} for k in ("D7", "E7", "F7", "L7", "M7", "U7", "V7", "W7")}
 CUADRO = {"tipo": "cuadro", "titulo": "Cuadro N° 1: Resumen", "desc": "RESUMEN, Cuadro N° 1",
           "recibe": "D7", "paga": "E7", "neto": "F7"}
 TOTAL = {"tipo": "cuadro", "titulo": "Cuadro N° 3: Totalizador", "desc": "RESUMEN, Cuadro N° 3",
@@ -51,12 +51,12 @@ class CuadroTests(unittest.TestCase):
                                   "      Neto         = 0 CLP"])
         self.assertEqual(colores(lineas), [None, None, None, "bien"])
 
-    def test_recibe_distinto_de_paga_nombra_las_celdas(self):
+    def test_recibe_distinto_de_paga_no_nombra_celdas(self):
         r, lineas = correr(CUADRO, E7=610565000.0, F7=216.77)
         self.assertEqual(r["estado"], "NO CUADRA")
         self.assertAlmostEqual(r["diferencia"], 216.77, places=2)
         self.assertEqual(colores(lineas)[3], "malo")
-        self.assertIn("recibe D7, paga E7, neto F7", lineas[4])
+        self.assertNotRegex("\n".join(lineas), r"\b[A-Z]{1,2}\d+\b")
 
     def test_neto_en_cero_no_tapa_un_recibe_distinto(self):
         r, lineas = correr(CUADRO, E7=610565000.0)
@@ -69,7 +69,7 @@ class CuadroTests(unittest.TestCase):
         r, lineas = correr(TOTAL, L7=500.0)
         self.assertEqual(r["estado"], "NO CUADRA")
         self.assertAlmostEqual(r["diferencia"], -500.0)
-        self.assertIn("Recibe: D7 + L7 da", lineas[-1])
+        self.assertIn("Recibe: Cuadro 1 + Cuadro 2 da", lineas[-1])
         # El neto esta bien: lo rojo es la suma.
         self.assertEqual(colores(lineas)[3:], ["bien", "malo", "malo"])
 
@@ -128,10 +128,44 @@ class BreveTests(unittest.TestCase):
         r, lineas = correr(c, U7=1.0)
         self.assertEqual((r["estado"], lineas[0]), ("NO CUADRA", "  >> x"))
 
+    def test_igualdad_breve_dice_el_redondeo(self):
+        c = {"tipo": "igualdad", "desc": "x", "breve": True, "tolerancia": 1000.0,
+             "izq": ["D7"], "der": ["U7"]}
+        self.assertEqual(correr(c, D7=1445.0, U7=1000.0)[1],
+                         ["  OK x   1,445 CLP   (dif 445 CLP, por redondeo)"])
+
+    def test_breve_que_falla_deja_solo_lo_malo(self):
+        lineas = ["  .. x", "        PAGA   CO        P4  1,00  vs  P1  1,00   dif 0,01",
+                  "        >> PAGA   CRA       P4  5,00  vs  P1  9,00   dif -4,00",
+                  "  >> x", "        1 diferencia(s):"]
+        salida = ver.solo_lo_que_falla(lineas, "planilla4")
+        self.assertEqual(salida, ["  >> x", "  .. x", lineas[2], lineas[4]])
+        salida = ver.solo_lo_que_falla(
+            ["  .. x", "        P1: 3 fila(s) -> 3 par(es)", "        solo en P1: EDAC", "  >> x",
+             "        OK CO  P9  1,00  vs  P1  1,00   dif 0,00", lineas[2]], "pago_por_concepto")
+        self.assertEqual(salida, ["  >> x", "        OJO, solo en P1: EDAC", lineas[2]])
+
     def test_horas_distintas_no_se_callan(self):
         r, lineas = self.correr({"B": {8: "Hora", 9: 1}, "C": {8: "EMP", 9: 1.0}})
         self.assertEqual(r["estado"], "OK")
         self.assertTrue(any("las horas no coinciden" in x for x in lineas))
+
+
+class RetencionTests(unittest.TestCase):
+    def test_lo_retenido_se_dice_por_empresa_aunque_cuadre(self):
+        datos = {"A": {7: "X", 8: "X", 9: "X"}, "E": {7: "EMP B", 8: "EMP C", 9: "EMP C"},
+                 "G": {7: 700.0, 8: 100.0, 9: 200.0}, "H": {7: 700.0, 8: 0.0, 9: 0.0}}
+        c = {"tipo": "retencion_coherente", "breve": True, "desc": "x", "archivo": "p",
+             "hoja": "CPRT", "fila_inicio": 7, "col_g": "G", "col_h": "H",
+             "col_referencia": "A", "col_acreedor": "E"}
+        lineas = []
+        with mock.patch.multiple(ver, create=True, TOLERANCIA=1.0, fmt_monto=str,
+                                 leer_columnas_rapido=lambda *_: datos):
+            r = ver.comprobar(mock.Mock(rutas={"p": Path("x")}), c, {}, lineas.append)
+        self.assertEqual((r["estado"], r["retenidas"]), ("OK", [("EMP C", 300.0)]))
+        self.assertEqual(lineas, [
+            "  OK x", "        OJO: 300 CLP retenido en total. Estas empresas NO reciben ese pago:",
+            "             EMP C: 300 CLP"])
 
 
 class SeccionTests(unittest.TestCase):
@@ -157,16 +191,16 @@ class SeccionTests(unittest.TestCase):
 
     def test_en_rojo_solo_lo_que_esta_mal(self):
         self.assertEqual(colores("""  >> cada fila suma el 100%
-        2 fila(s) en AA:AC9 hacia abajo
+        2 fila(s) revisadas
         1 fila(s) suman 1
           fila 10 (SCCF): suma 0.6
   >> las fórmulas cubren todas las filas
-        2 empresa(s) en E9:E10
-        AD+AF:AG+AI debería llegar hasta la fila 10
-          AD: llega a la fila 9, FALTAN 1 -> hay empresas sin calcular
+        2 fila(s) con datos
+        debería llegar hasta la fila 10
+          Residuo: llega a la fila 9, FALTAN 1 -> hay empresas sin calcular
   >> solo hay centrales de embalse
-        en E9 hacia abajo: 1 de la lista, 1 fuera de la lista
-          E10: «OTRA-9» no es una central de embalse""".splitlines()),
+        centrales: 1 de la lista, 1 fuera de la lista
+          fila 10: «OTRA-9» no es una central de embalse""".splitlines()),
             ["malo", None, None, "malo", "malo", None, None, "malo", "malo", None, "malo"])
 
 

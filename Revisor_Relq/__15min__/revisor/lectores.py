@@ -440,7 +440,7 @@ def diagnosticar_celda(ruta, hoja, celda, log):
                         break
 
             if not encontrada:
-                log(f"      {hoja}!{ref} está vacía (la celda no existe en el archivo).")
+                log(f"      el dato está vacío en la hoja {hoja}.")
                 # ¿es parte de una celda combinada?
                 try:
                     xml = z.read(ruta_hoja).decode("utf-8", "ignore")
@@ -454,26 +454,25 @@ def diagnosticar_celda(ruta, hoja, celda, log):
                             cc, fc = re.match(r"([A-Z]+)(\d+)", ref).groups()
                             if (col_letra_a_num(ca) <= col_letra_a_num(cc) <= col_letra_a_num(cb)
                                     and int(fa) <= int(fc) <= int(fb)):
-                                log(f"      OJO: está dentro de la celda combinada {mr}; "
-                                    f"el valor vive en {a}.")
+                                log("      OJO: apunta a una parte de una celda combinada; "
+                                    "el valor está en la primera.")
                                 break
                 except Exception:
                     pass
-                log("      Revisa la hoja y la celda en «Configurar valores...».")
+                log("      Revisa de dónde se lee en «Configurar valores...».")
                 return
 
             if tiene_formula and valor is None:
-                log(f"      {hoja}!{ref} tiene fórmula pero sin resultado guardado.")
-                log(f"      fórmula: ={formula}")
+                log(f"      el dato tiene fórmula en la hoja {hoja}, pero sin resultado guardado.")
                 log("      Pasa cuando el archivo se guardó con cálculo en manual o lo "
                     "guardó otro programa.")
                 log("      Solución: ábrelo en Excel, presiona F9 y guárdalo.")
             elif valor is None:
-                log(f"      {hoja}!{ref} existe pero no tiene valor guardado.")
+                log(f"      el dato no tiene valor guardado en la hoja {hoja}.")
             elif tipo == "e":
-                log(f"      {hoja}!{ref} tiene un error de fórmula: {valor}")
+                log(f"      el dato tiene un error de fórmula: {valor}")
             else:
-                log(f"      {hoja}!{ref} no es un número, es texto: {str(valor)[:50]!r}")
+                log(f"      el dato no es un número, es texto: {str(valor)[:50]!r}")
     except Exception as e:
         log(f"      (no se pudo diagnosticar: {e})")
 
@@ -665,27 +664,18 @@ def obtener_valor(clave, rutas, log, usar_cache=True):
         if not spec.get("hoja") or not spec.get("columna"):
             listar_hojas(ruta, log)
             return None, f"sin configurar hoja/columna para {clave}"
-        filtro = ""
-        if spec.get("columna_filtro") and spec.get("excluir_filtro") \
-                and not spec.get("valores_filtro"):
-            filtro = (f"  sin las filas con {spec['columna_filtro']} = "
-                      f"{'/'.join(spec['excluir_filtro'])}")
-        elif spec.get("columna_filtro"):
-            filtro = (f"  filtrando {spec['columna_filtro']} = "
-                      f"{'/'.join(spec.get('valores_filtro') or ['(nada)'])}")
-        log(f"    {spec['etiqueta']}  <-  {spec['hoja']}!{spec['columna']}"
-            f"{spec.get('fila_inicio', 2)} hacia abajo{filtro}")
+        log(f"    {spec['etiqueta']}")
         v, n, desg = leer_columna_excel(
             ruta, spec["hoja"], spec["columna"], int(spec.get("fila_inicio", 2)),
             spec.get("columna_filtro", ""), spec.get("valores_filtro") or [], log,
             excluir=spec.get("excluir_filtro") or None)
         if v is None:
-            return None, f"no se pudo leer {clave}"
+            return None, f"no se pudo leer: {spec['etiqueta']}"
         log(f"      {n} fila(s) sumada(s)")
         if spec.get("columna_filtro") and len(desg) > 1:
             buscados = {normalizar(x) for x in (spec.get("valores_filtro") or [])}
             fuera = {normalizar(x) for x in (spec.get("excluir_filtro") or [])}
-            log(f"      valores presentes en la columna {spec['columna_filtro']}:")
+            log("      por tipo de pago:")
             for k in sorted(desg):
                 if buscados:
                     marca = "<--" if k in buscados else "   "
@@ -709,17 +699,17 @@ def obtener_valor(clave, rutas, log, usar_cache=True):
         if v is not None:
             log(f"      = {fmt_monto(v)}")
             CACHE.poner(clave, ruta, huella, v)
-        return v, None if v is not None else f"no se pudo leer {clave}"
+        return v, None if v is not None else f"no se pudo leer: {spec['etiqueta']}"
 
     if spec["tipo"] == "excel":
         if not spec.get("hoja") or not spec.get("celda"):
             listar_hojas(ruta, log)
             return None, f"sin configurar hoja/celda para {clave}"
-        log(f"    {spec['etiqueta']}  <-  {spec['hoja']}!{spec['celda']}")
+        log(f"    {spec['etiqueta']}")
         v = leer_valor_excel(ruta, spec["hoja"], spec["celda"], log)
         if v is not None:
             log(f"      = {fmt_monto(v)}")
             CACHE.poner(clave, ruta, huella, v)
-        return v, None if v is not None else f"no se pudo leer {clave}"
+        return v, None if v is not None else f"no se pudo leer: {spec['etiqueta']}"
 
     return None, f"tipo de origen desconocido en {clave}"
