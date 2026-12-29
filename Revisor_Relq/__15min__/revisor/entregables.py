@@ -1,101 +1,64 @@
-"""Los entregables se trabajan directo en ``00 Entregables``.
+"""Donde estan los entregables que usan los actualizadores.
 
-Pedido de Italo (2026-12-28): el disco T tiene poco espacio y antes cada uno
-estaba dos veces, el maestro afuera y su copia en ``00 Entregables``:
+Se trabajan directo en ``00 Entregables``, sin maestro afuera (Italo, 2026-12-28:
+el disco T tiene poco espacio). En ``04 Planilla 9`` quedan solo las entradas
+(prorrata, Reporte_CRA) y el pagos_varios, y en ``01 Sobrecostos`` los SC_Cfrec.
 
-* planillas 3, 5 y 6: antes en ``04 Planilla 9``, donde quedan solo las entradas
-  (prorrata, Reporte_CRA) y el pagos_varios;
-* Cálculo_SobrecostosSSCC: antes en ``01 Sobrecostos``, donde quedan los
-  SC_Cfrec. El entregable va en ``00 Entregables/01 Sobrecostos``.
-
-Los meses anteriores todavia los tienen en la carpeta antigua. Mientras sea asi,
-de los dos vale el mas nuevo; si tienen la misma fecha, el de entregables. Asi
-no se usa en silencio una copia vieja. Unica definicion de esa regla: la usan
-el Revisor y los actualizadores.
+Siempre se usa el de ``00 Entregables``. Si en esas carpetas quedo una version mas
+nueva, el Revisor lo avisa y ofrece «Traer» (Italo, 2026-12-29).
 """
 
 import os
 from pathlib import Path
+import shutil
 
 from .archivos import TOL_MTIME, buscar_archivo, es_copia, mtime, resolver_carpeta
 
 
-CARPETA_ENT = "00 Entregables"
-# (carpeta del entregable, carpeta antigua), cada una por partes desde el caso.
-PLANILLAS = ([CARPETA_ENT], ["04 Planilla 9"])
-SOBRECOSTOS = ([CARPETA_ENT, "01 Sobrecostos"], ["01 Sobrecostos"])
 EXTENSIONES = (".xlsm", ".xlsx", ".xlsb")
+# Carpeta de cada uno, por partes desde el caso. Los mismos de NODOS del Revisor.
+PLANILLAS = ["00 Entregables"]
+SOBRECOSTOS = ["00 Entregables", "01 Sobrecostos"]
 
 
-def ubicar(base, carpetas, patron, extensiones=EXTENSIONES):
-    """(el de 00 Entregables, el que quedo en la antigua); None el que falte.
-
-    Una copia de Windows ("- copia", "(2)") no compite con el original de la otra
-    carpeta: aunque sea mas nueva, no lo reemplaza ni hace que se borre.
-    """
-    ent, antigua = (buscar_archivo(resolver_carpeta(base, c), patron, extensiones)
-                    for c in carpetas)
-    if ent is not None and antigua is not None:
-        if es_copia(ent.stem) and not es_copia(antigua.stem):
-            ent = None
-        elif es_copia(antigua.stem) and not es_copia(ent.stem):
-            antigua = None
-    return ent, antigua
+def buscar(base, carpeta, patron, extensiones=EXTENSIONES):
+    """El archivo mas nuevo que calce en esa carpeta del caso, o None."""
+    return buscar_archivo(resolver_carpeta(base, carpeta), patron, extensiones)
 
 
-def vigente(ent, antigua):
-    """Cual de los dos se usa."""
-    if ent is None or antigua is None:
-        return ent or antigua
-    return antigua if (mtime(antigua) or 0) > (mtime(ent) or 0) + TOL_MTIME else ent
-
-
-def buscar(base, carpetas, patron, extensiones=EXTENSIONES):
-    """El archivo que vale para el caso ``base``, o None."""
-    return vigente(*ubicar(base, carpetas, patron, extensiones))
-
-
-def aviso(ent, antigua):
-    """Texto corto para la fila del arbol; None si no quedo nada antiguo."""
-    if antigua is None:
+def por_traer(ent, afuera):
+    """``afuera`` si es mas nuevo que el de Entregables (o si alla falta); si no,
+    None. Que el de Entregables sea mas nuevo es lo normal: ahi se trabaja. Las
+    copias de Windows ("- copia", "(2)") no cuentan."""
+    if afuera is None or es_copia(afuera.stem):
         return None
-    donde = antigua.parent.name
-    if ent is None:
-        return f"SIGUE EN {donde}"
-    if vigente(ent, antigua) == antigua:
-        return f"MÁS NUEVO EN {donde}"
-    return f"REPETIDO EN {donde}"
+    if ent is not None and (mtime(afuera) or 0) <= (mtime(ent) or 0) + TOL_MTIME:
+        return None
+    return afuera
 
 
-def plan(base, carpetas, ent, antigua):
-    """Que hacer para dejar uno solo, en 00 Entregables. No toca el disco.
+def traer(base, carpeta, origen, actual=None):
+    """Copia ``origen`` a la carpeta del entregable y devuelve la ruta nueva.
 
-    Devuelve (mover, borrar): mover es (origen, destino) o None, y borrar la
-    lista de archivos que sobran. Levanta ValueError si no se puede.
+    copy2 conserva la fecha, que es lo que se compara. Se copia a un .tmp y se
+    renombra: si el disco compartido corta la copia, el entregable queda como
+    estaba. ``actual`` se borra al final si tenia otro nombre.
     """
-    if antigua is None:
-        return None, []
-    if vigente(ent, antigua) == ent:
-        return None, [antigua]
-    raiz = resolver_carpeta(base, carpetas[0][:1])
+    raiz = resolver_carpeta(base, carpeta[:1])
     if raiz is None:
-        raise ValueError(f"No existe la carpeta {CARPETA_ENT}.")
-    # La subcarpeta si puede faltar: la crea ejecutar().
-    carpeta = resolver_carpeta(base, carpetas[0]) or Path(raiz, *carpetas[0][1:])
-    destino = Path(carpeta) / antigua.name
-    # Con el mismo nombre no hace falta borrar: el movimiento la reemplaza.
-    sobra = [ent] if ent is not None and ent.name.lower() != antigua.name.lower() else []
-    return (antigua, destino), sobra
-
-
-def ejecutar(mover, borrar):
-    """Mueve y despues borra, en ese orden: si mover falla no se pierde nada.
-
-    os.replace es un cambio de nombre dentro del mismo disco: no copia el
-    archivo (no ocupa espacio de mas ni se corta a la mitad) y conserva la fecha.
-    """
-    if mover:
-        Path(mover[1]).parent.mkdir(exist_ok=True)
-        os.replace(str(mover[0]), str(mover[1]))
-    for ruta in borrar:
-        Path(ruta).unlink()
+        raise ValueError(f"No existe la carpeta {carpeta[0]}.")
+    destino = (resolver_carpeta(base, carpeta) or Path(raiz, *carpeta[1:])) / origen.name
+    destino.parent.mkdir(exist_ok=True)
+    tmp = destino.with_name(destino.name + ".tmp")
+    try:
+        shutil.copy2(str(origen), str(tmp))
+        os.replace(str(tmp), str(destino))
+    except OSError:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+    if actual is not None and actual.name.lower() != destino.name.lower():
+        actual.unlink()
+    return destino

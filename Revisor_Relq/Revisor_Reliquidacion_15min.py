@@ -4,10 +4,8 @@ Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 =========================================================
 Ventana que replica la estructura de carpetas de "02 CASO RELIQUIDACION" y permite:
 
-  * ACTUALIZAR  -> ubica todos los archivos, pinta AMARILLO los
-                   entregables que quedaron en la carpeta antigua y ROJO lo
-                   que falta, y revisa la vigencia de
-                   las verificaciones de valores.
+  * ACTUALIZAR  -> ubica todos los archivos, pinta ROJO lo que falta y
+                   revisa la vigencia de las verificaciones de valores.
   * VERIFICAR   -> boton por archivo que compara sumas de sobrecostos entre
                    archivos (.xlsm / .xlsx) y deja registrada la verificacion
                    con su fecha y las fechas de modificacion de sus dependencias.
@@ -829,7 +827,8 @@ VERIFICADORES = {
 # =============================================================================
 #  Definicion del arbol de carpetas / archivos
 #  tipo: "carpeta" | "archivo"
-#  antes: carpeta donde estaba el archivo hasta 2026-12 (ver revisor/entregables.py)
+#  afuera: carpeta donde puede haber quedado otra version del entregable; si es
+#          mas nueva se avisa y sale el boton «Traer» (revisor/entregables.py)
 # =============================================================================
 # Modo 15 minutos: ya no existen los detalles diarios, el CCA, el 02
 # Consolidado_Tabulado ni las bases Access (03b ENTRADA_SOB_SSCC, 03b
@@ -857,13 +856,11 @@ NODOS = [
     dict(id="c_ent", tipo="carpeta", pref="├── ", texto="00 Entregables/"),
 
     dict(id="c_ent_sob", tipo="carpeta", pref="│   ├── ", texto="01 Sobrecostos/"),
-    # Cálculo_SobrecostosSSCC y las planillas 3, 5 y 6 se trabajan aca (Italo,
-    # 2026-12-28); antes el maestro estaba afuera, en la carpeta "antes", donde
-    # todavia se buscan por los meses anteriores (revisor/entregables.py). Los id
-    # conservan el "_01" y el "_p9" a proposito: con ellos estan guardadas las
-    # verificaciones de esos meses.
+    # Cálculo_SobrecostosSSCC y las planillas 3, 5 y 6 se trabajan aca, sin maestro
+    # afuera (Italo, 2026-12-28). Los id conservan el "_01" y el "_p9" a proposito:
+    # con ellos estan guardadas las verificaciones de los meses anteriores.
     dict(id="a_calc_sscc_01", tipo="archivo", pref="│   │   └── ", texto="Cálculo_SobrecostosSSCC_AAMM_*.xlsm",
-         carpeta=["00 Entregables", "01 Sobrecostos"], antes=["01 Sobrecostos"],
+         carpeta=["00 Entregables", "01 Sobrecostos"], afuera=["01 Sobrecostos"],
          patron=r"^calculo_sobrecostossscc_", ext=XL),
 
     dict(id="a_0_cuadros", tipo="archivo", pref="│   ├── ", texto="0_CUADROS_RELIQUIDACIÓN SSCC_AAMM_*.xlsm",
@@ -872,15 +869,15 @@ NODOS = [
          carpeta=["00 Entregables"], patron=r"^1_cuadros", ext=XL),
     dict(id="a_3_p9", tipo="archivo", pref="│   ├── ", texto="3_REMUNERACIÓN_SUBASTAS_E_ID_AAMM_*.xlsm",
          carpeta=["00 Entregables"], patron=r"^3_remuneracion_subastas", ext=XL,
-         antes=["04 Planilla 9"]),
+         afuera=["04 Planilla 9"]),
     dict(id="a_4_rem", tipo="archivo", pref="│   ├── ", texto="4_REMUNERACIÓN_SC_CO_Y_Pagos_Retiros_AAMM_*.xlsx",
          carpeta=["00 Entregables"], patron=r"^4_remuneracion_sc", ext=XL),
     dict(id="a_5_p9", tipo="archivo", pref="│   ├── ", texto="5_REMUNERACIÓN_CRA_AAMM_*.xlsx",
          carpeta=["00 Entregables"], patron=r"^5_remuneracion_cra", ext=XL,
-         antes=["04 Planilla 9"]),
+         afuera=["04 Planilla 9"]),
     dict(id="a_6_p9", tipo="archivo", pref="│   ├── ", texto="6_REMUNERACIÓN_REA_Y_CO_ERNC_AAMM_*.xlsx",
          carpeta=["00 Entregables"], patron=r"^6_remuneracion_rea", ext=XL,
-         antes=["04 Planilla 9"]),
+         afuera=["04 Planilla 9"]),
     # Origen del pago de control de contingencias (EDAC) de la planilla 1. Por
     # lo general no se actualiza; Actualiza_Cuadro1.py lo deja elegir.
     dict(id="a_8_cc", tipo="archivo", pref="│   ├── ",
@@ -1814,7 +1811,7 @@ class Revisor:
         self.cfg = leer_config()
         aviso_procesos = self._renombrar_procesos()
         self.rutas = {}          # id -> Path | None
-        self.ubicadas = {}       # nodos con "antes": id -> (entregables, antigua)
+        self.por_traer = {}      # nodos con "afuera": id -> version mas nueva | None
         self.filas = {}          # id -> dict de widgets
         self.cola = queue.Queue()
         # Centrales "-numero" fuera de la lista que vio la ultima tanda de
@@ -1985,7 +1982,7 @@ class Revisor:
         # --- leyenda
         leyenda = tk.Frame(contenedor)
         leyenda.pack(fill="x", padx=18, pady=(2, 6))
-        for txt, bg, fg in [("quedó en la carpeta antigua", C_AMARILLO, "black"),
+        for txt, bg, fg in [("desactualizado", C_AMARILLO, "black"),
                             ("falta el archivo", C_NEUTRO, C_FALTA),
                             ("verificación vigente", C_NEUTRO, C_OK),
                             ("aprobado manual (casos saltados)", C_AMARILLO, "black"),
@@ -2087,14 +2084,13 @@ class Revisor:
             ba.pack(fill="x")
             widgets.setdefault("btn_act_data", []).append(ba)
 
-        # Entregables de meses anteriores: _releer lo muestra solo cuando todavia
-        # hay uno en la carpeta antigua.
-        if nodo.get("antes"):
-            be = tk.Button(col, text="Dejar solo en Entregables", font=("Segoe UI", 8),
-                           bg="#fff4c2", **BAJO,
-                           command=lambda i=nodo["id"]: self._dejar_en_entregables(i))
-            widgets["btn_entregable"] = be
-            widgets.setdefault("btn_acciones", []).append(be)
+        # «Traer»: _releer lo muestra solo si afuera de Entregables hay una
+        # version mas nueva.
+        if nodo.get("afuera"):
+            bt = tk.Button(col, text="Traer", font=("Segoe UI", 8), bg="#e8eef7",
+                           **BAJO, command=lambda i=nodo["id"]: self._traer(i))
+            widgets["btn_traer"] = bt
+            widgets.setdefault("btn_acciones", []).append(bt)
 
         # Acciones que corren dentro del revisor (por ejemplo exportar el csv).
         for rotulo, metodo in ACCIONES_INTERNAS.get(nodo["id"], []):
@@ -2419,16 +2415,15 @@ class Revisor:
 
     def avisar_si_bloqueado(self):
         """True (y lo avisa) si el caso abierto esta bloqueado. Lo consultan
-        lanzar un actualizador, «Dejar solo en Entregables» y exportar el CPRT; verificar
-        no, porque solo lee."""
+        lanzar un actualizador, «Traer» y exportar el CPRT; verificar no, porque solo lee."""
         self._actualizar_bloqueo()
         if self.bloqueo is None:
             return False
         info = self.bloqueo
         messagebox.showwarning(
             "Caso bloqueado",
-            "Este caso está bloqueado: no se lanzan actualizadores, no se trae "
-            "ningún archivo a Entregables ni se exporta el CPRT.\n\n"
+            "Este caso está bloqueado: no se lanzan actualizadores "
+            "ni se exporta el CPRT.\n\n"
             + (f"Lo bloqueó {info['quien']} el {info['cuando']}.\n\n"
                if info.get("quien") else "")
             + "Si de verdad hay que correrlo, usa «Desbloquear caso» (arriba, "
@@ -2449,7 +2444,7 @@ class Revisor:
                 if not messagebox.askyesno(
                         "Bloquear caso",
                         f"¿Bloquear {nombre}?\n\n{base}\n\nMientras esté bloqueado "
-                        "no se lanzan actualizadores, no se mueve nada a Entregables ni "
+                        "no se lanzan actualizadores ni "
                         "se exporta el CPRT (verificar sí se puede). Queda un "
                         f"archivo {_balance.ARCHIVO_BLOQUEO} en la carpeta: lo ve "
                         "cualquiera que la abra."):
@@ -2569,14 +2564,13 @@ class Revisor:
                 continue
             if parcial and nodo["id"] not in solo_ids:
                 continue
-            if nodo.get("antes"):
-                par = _entregables.ubicar(base, (nodo["carpeta"], nodo["antes"]),
-                                          nodo["patron"], nodo["ext"])
-                self.ubicadas[nodo["id"]] = par
-                self.rutas[nodo["id"]] = _entregables.vigente(*par)
-                continue
             carp = resolver_carpeta(_base_de(base, nodo), nodo["carpeta"])
             self.rutas[nodo["id"]] = buscar_archivo(carp, nodo["patron"], nodo["ext"])
+            if nodo.get("afuera"):
+                self.por_traer[nodo["id"]] = _entregables.por_traer(
+                    self.rutas[nodo["id"]],
+                    buscar_archivo(resolver_carpeta(base, nodo["afuera"]),
+                                   nodo["patron"], nodo["ext"]))
 
         # 1b) deducir el mes reliquidado y cargar el estado de ese mes.
         # En una relectura PARCIAL todo esto se salta: el mes no cambia por
@@ -2630,13 +2624,11 @@ class Revisor:
             w["estado"].config(bg=C_NEUTRO, fg="black", text="")
 
             r = self.rutas[nodo["id"]]
-            aviso_antes = (_entregables.aviso(*self.ubicadas[nodo["id"]])
-                           if nodo.get("antes") else None)
-            if "btn_entregable" in w:
-                if aviso_antes:
-                    w["btn_entregable"].pack(fill="x")
+            if "btn_traer" in w:
+                if self.por_traer[nodo["id"]]:
+                    w["btn_traer"].pack(fill="x")
                 else:
-                    w["btn_entregable"].pack_forget()
+                    w["btn_traer"].pack_forget()
             if r is None:
                 w["fecha"].config(text="—", fg=C_GRIS)
                 w["lbl"].config(text=nodo["pref"] + nodo["texto"], fg=C_FALTA)
@@ -2664,9 +2656,9 @@ class Revisor:
                                                  "origen (no se verifica)"),
                                    fg=C_GRIS)
                 continue
-            if aviso_antes:
+            if self.por_traer.get(nodo["id"]):
                 w["lbl"].config(bg=C_AMARILLO)
-                w["estado"].config(text=aviso_antes, bg=C_AMARILLO, fg="black")
+                w["estado"].config(text="DESACTUALIZADO", bg=C_AMARILLO, fg="black")
                 continue
             w["estado"].config(text="ok", fg=C_OK)
 
@@ -2692,62 +2684,37 @@ class Revisor:
     def _lanzar_actualizador(self, nid, indice=0):
         return _lanzamiento.lanzar_actualizador(self, nid, indice=indice)
 
-    def _dejar_en_entregables(self, nid):
-        """Entregable que quedo en la carpeta antigua: deja uno solo, el mas
-        nuevo, en 00 Entregables. Siempre pregunta antes: puede borrar."""
+    def _traer(self, nid):
+        """Copia a 00 Entregables la version mas nueva que esta afuera."""
         if self.avisar_si_bloqueado():
             return
-        if not self.actualizar(motivo="previo a dejarlo solo en Entregables",
-                               solo_ids={nid}):
+        if not self.actualizar(motivo="previo a traer", solo_ids={nid}):
             return
-        ent, antigua = self.ubicadas[nid]
+        origen, actual = self.por_traer[nid], self.rutas[nid]
+        if origen is None:
+            return                      # ya esta al dia: el arbol recien se releyo
         nodo, base = NODO_POR_ID[nid], Path(self.var_base.get())
+        if actual is not None:
+            if self._bloqueado_para_escritura(actual):
+                messagebox.showwarning(
+                    "El archivo está en uso",
+                    f"Cierra {actual.name} en Excel y vuelve a intentar.")
+                return
+            if not messagebox.askyesno(
+                    "Reemplazar",
+                    f"¿Reemplazar el de Entregables?\n\n"
+                    f"Ahora:  {actual.name}\n    {fmt_fecha(mtime(actual))}\n\n"
+                    f"Nuevo:  {origen.name}\n    {fmt_fecha(mtime(origen))}"):
+                return
         try:
-            mover, borrar = _entregables.plan(
-                base, (nodo["carpeta"], nodo["antes"]), ent, antigua)
-        except ValueError as e:
-            messagebox.showwarning("Dejar solo en Entregables", str(e))
-            return
-        if not mover and not borrar:
-            return                      # ya lo sacaron: el arbol recien se releyo
-
-        tomados = [r for r in (ent, antigua) if r is not None
-                   and self._bloqueado_para_escritura(r)]
-        if tomados:
-            messagebox.showwarning(
-                "El archivo está en uso",
-                "Ciérralo y vuelve a intentar:\n\n"
-                + "\n".join(str(r.relative_to(base)) for r in tomados))
-            return
-
-        # Ruta desde el caso: hay dos carpetas que se llaman 01 Sobrecostos.
-        def linea(r):
-            return f"{r.relative_to(base)}\n    {fmt_fecha(mtime(r))}"
-
-        queda = antigua if mover else ent
-        se_borra = ent if mover else antigua      # None: solo se mueve
-        texto = ((f"Se mueve a {_entregables.CARPETA_ENT}" if mover else "Queda")
-                 + f":\n  {linea(queda)}"
-                 + (f"\n\nSe borra:\n  {linea(se_borra)}\n\nEl borrado no se puede "
-                    "deshacer." if se_borra is not None else "") + "\n\n¿Seguir?")
-        if not messagebox.askyesno("Dejar solo en Entregables", texto,
-                                   default="no" if se_borra is not None else "yes"):
-            return
-
-        self.log("-" * 96)
-        self.log(f"DEJAR SOLO EN ENTREGABLES  {datetime.now():%d-%m-%Y %H:%M:%S}")
-        try:
-            _entregables.ejecutar(mover, borrar)
-        except OSError as e:
-            self.log(f"     ERROR: {e}")
-            messagebox.showerror("No se pudo", str(e))
+            destino = _entregables.traer(base, nodo["carpeta"], origen, actual)
+        except (OSError, ValueError) as e:
+            self.log(f"  ERROR al traer {origen.name}: {e}")
+            messagebox.showerror("No se pudo traer", str(e))
         else:
-            if mover:
-                self.log(f"     movido   {mover[0]}")
-                self.log(f"     a        {mover[1]}")
-            if se_borra is not None:
-                self.log(f"     borrado  {se_borra}")
-        self.actualizar(motivo="después de dejarlo en Entregables", solo_ids={nid})
+            self.log(f"  TRAÍDO  {origen}")
+            self.log(f"     a    {destino}")
+        self.actualizar(motivo="después de traer", solo_ids={nid})
 
     def _exportar_cprt(self, nid="a_0_cuadros"):
         """Saca la hoja CPRT del cuadro cero a un .csv listo para mandar a pago."""
