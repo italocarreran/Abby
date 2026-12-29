@@ -101,6 +101,13 @@ Probado también con el SC_CfrecSinFD_2601 real: descarta exactamente esas 4.
 presta servicio.
 ---
 
+## 2026-12-29 — Claude — 15 min: fuera los botones «Dejar solo en Entregables»
+
+Pedido de Italo. El aviso amarillo sigue, y de los dos se usa el más nuevo. El
+Revisor ya no mueve ni borra archivos: los de la carpeta antigua los saca él.
+
+---
+
 ## 2026-12-28 — Claude — 15 min: los entregables se trabajan en 00 Entregables
 
 Italo: el disco T tiene poco espacio, así que no se duplican. En `04 Planilla 9`

@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3991 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3919 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -55,7 +55,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
 - [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 402 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
-- [`Revisor_Relq/__15min__/revisor/entregables.py`](#revisor_relq__15min__revisorentregablespy) — 101 líneas — Los entregables se trabajan directo en ``00 Entregables``.
+- [`Revisor_Relq/__15min__/revisor/entregables.py`](#revisor_relq__15min__revisorentregablespy) — 64 líneas — Los entregables se trabajan directo en ``00 Entregables``.
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
@@ -3643,8 +3643,6 @@ reves. Devuelve True si se escribio.
 
 **Depende de (del repo):** `archivos`
 
-**Importa:** `os`, `pathlib`
-
 ### Constantes
 
 | Nombre | Valor | |
@@ -3661,7 +3659,7 @@ reves. Devuelve True si se escribio.
 (el de 00 Entregables, el que quedo en la antigua); None el que falte.
 
 Una copia de Windows ("- copia", "(2)") no compite con el original de la otra
-carpeta: aunque sea mas nueva, no lo reemplaza ni hace que se borre.
+carpeta, aunque sea mas nueva.
 
 #### `def vigente(ent, antigua)`
 
@@ -3674,20 +3672,6 @@ El archivo que vale para el caso ``base``, o None.
 #### `def aviso(ent, antigua)`
 
 Texto corto para la fila del arbol; None si no quedo nada antiguo.
-
-#### `def plan(base, carpetas, ent, antigua)`
-
-Que hacer para dejar uno solo, en 00 Entregables. No toca el disco.
-
-Devuelve (mover, borrar): mover es (origen, destino) o None, y borrar la
-lista de archivos que sobran. Levanta ValueError si no se puede.
-
-#### `def ejecutar(mover, borrar)`
-
-Mueve y despues borra, en ese orden: si mover falla no se pierde nada.
-
-os.replace es un cambio de nombre dentro del mismo disco: no copia el
-archivo (no ocupa espacio de mas ni se corta a la mitad) y conserva la fecha.
 
 
 ---
