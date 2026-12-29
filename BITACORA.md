@@ -80,6 +80,16 @@
 
 ---
 
+## 2026-12-29 — Claude — 15 min: pagos_varios de abril con la hora extra
+
+- La hora 721 de abril (día de 25 horas) armaba una fecha 31/04 y el
+  pagos_varios se caía. Ahora la fecha se corre una hora desde ese día; el
+  Bloque_15min sigue correlativo (hasta 2884), como los retiros.
+- Probado con una planilla de prueba, no con la de abril. **Sin tocar:** la
+  matriz de REA sigue suponiendo 96 bloques por día; en abril lo dirá la V12.
+
+---
+
 ## 2026-12-29 — Claude — 15 min: Subastas de marzo, la hora no es el bloque
 
 - La V12 de marzo (2603) no cuadraba en el PAGA de Subastas de 88

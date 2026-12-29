@@ -75,7 +75,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 from pathlib import Path
 from datetime import datetime, timedelta
-import csv, io, os, re, sys, time
+import calendar, csv, io, os, re, sys, time
 
 DIR_SCRIPT = Path(__file__).resolve().parent
 
@@ -122,6 +122,7 @@ except ImportError as e:
 # Donde estan las planillas 3, 5 y 6 (revisor/entregables.py).
 try:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from revisor import cambio_hora as _cambio_hora
     from revisor import entregables as _entregables
 except ImportError as e:
     _morir("Falta la carpeta revisor/",
@@ -354,8 +355,23 @@ def bloque_en_su_hora(bloque, hora):
     return (int(hora) - 1) * BLOQUES_POR_HORA + 1 + cuarto
 
 
-def fecha_de_bloque(bloque, anio, mes):
+def dia_de_hora_extra(maximo, anio, mes):
+    """El dia de 25 horas (abril), si la numeracion de la planilla la cuenta: el
+    bloque mas alto pasa de 96 por dia. Si no, None."""
+    if maximo <= calendar.monthrange(anio, mes)[1] * BLOQUES_POR_DIA:
+        return None
+    for c in _cambio_hora.cambios_de_hora(anio, mes):
+        if c.tipo == "atrasa":
+            return c.fecha.day
+    return None
+
+
+def fecha_de_bloque(bloque, anio, mes, dia_extra=None):
+    """dia_extra: el de 25 horas; desde ahi los bloques van 4 adelante del reloj
+    y la hora 23:00 de ese dia sale dos veces."""
     b = int(bloque) - 1
+    if dia_extra and b >= dia_extra * BLOQUES_POR_DIA:
+        b -= BLOQUES_POR_HORA
     dia, resto = divmod(b, BLOQUES_POR_DIA)
     return datetime(anio, mes, dia + 1) + timedelta(minutes=15 * resto)
 
@@ -664,15 +680,17 @@ def leer_fuente(ruta, fte, anio_mes, log):
         log(f"    {col_hora} no trae horas del mes (pasa de {MAX_HORAS_MES}): "
             "se usa solo el bloque")
         col_hora = None
+    maximo = max((_numero(v) or 0 for f, v in d.get(fte["bloque"].upper(), {}).items()
+                  if f >= f_ini), default=0)
     if bloque_es_hora:
         # «Hora Mensual» como unica columna de tiempo: en marzo 2026 trae la hora
         # del mes (1 a 744); si pasa de MAX_HORAS_MES, son cuartos de hora.
-        maximo = max((_numero(v) or 0 for f, v in d.get(fte["bloque"], {}).items()
-                      if f >= f_ini), default=0)
         bloque_es_hora = maximo <= MAX_HORAS_MES
         if bloque_es_hora:
             log(f"    «Hora Mensual» llega a {maximo:.0f}: son horas del mes, no "
                 "cuartos de hora")
+            maximo *= BLOQUES_POR_HORA
+    dia_extra = dia_de_hora_extra(maximo, *anio_mes) if anio_mes else None
     salida, ceros, sin_central, malas, no_calza, otra_hora = [], 0, 0, 0, 0, 0
     for f in filas_n:
         cen, pago = g(fte["central"], f), _numero(g(fte["pago"], f))
@@ -707,7 +725,7 @@ def leer_fuente(ruta, fte, anio_mes, log):
             if anio_mes is None:
                 raise RuntimeError(f"{fte['nombre']} no trae fecha: hace falta el mes "
                                    "(AAMM) para armarla desde el bloque.")
-            fecha = fecha_de_bloque(bloque, *anio_mes)
+            fecha = fecha_de_bloque(bloque, *anio_mes, dia_extra)
         if anio_mes and (fecha.year, fecha.month) != anio_mes:
             malas += 1
             log(f"    OJO: fila {f}: {fecha:%d/%m/%Y} no es del mes {anio_mes[1]:02d}/"

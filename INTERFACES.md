@@ -45,7 +45,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
-- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 936 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
+- [`Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`](#revisor_relq__15min__actualizadoresactualiza_pagos_variospy) — 954 líneas — Arma pagos_varios_AAMM.csv desde las planillas 3, 5 y 6 — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`](#revisor_relq__15min__actualizadoresactualiza_sc_copy) — 984 líneas — Actualiza la hoja "SC y CO" de la planilla 5_ — VERSION 15 MINUTOS
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Sobrecostos.py`](#revisor_relq__15min__actualizadoresactualiza_sobrecostospy) — 152 líneas — Actualiza Cálculo_SobrecostosSSCC — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_datos.py`](#revisor_relq__15min__actualizadoresactualiza_datospy) — 1346 líneas
@@ -2709,7 +2709,7 @@ Abre la planilla 1, actualiza, recalcula y guarda. (ok, resumen, avisos).
 >
 > *(el encabezado sigue arriba de todo en el archivo)*
 
-**Importa:** `csv`, `datetime`, `io`, `os`, `pathlib`, `re`, `sys`, `time`, `tkinter`
+**Importa:** `calendar`, `csv`, `datetime`, `io`, `os`, `pathlib`, `re`, `sys`, `time`, `tkinter`
 
 ### Constantes
 
@@ -2779,7 +2779,15 @@ no calza los dias siguientes: se avisa.
 El bloque llevado a su Hora Mensual (1 = primera hora del mes), en el
 mismo cuarto. Si ya cae en esa hora, o no hay hora, queda igual.
 
-#### `def fecha_de_bloque(bloque, anio, mes)`
+#### `def dia_de_hora_extra(maximo, anio, mes)`
+
+El dia de 25 horas (abril), si la numeracion de la planilla la cuenta: el
+bloque mas alto pasa de 96 por dia. Si no, None.
+
+#### `def fecha_de_bloque(bloque, anio, mes, dia_extra=None)`
+
+dia_extra: el de 25 horas; desde ahi los bloques van 4 adelante del reloj
+y la hora 23:00 de ese dia sale dos veces.
 
 #### `def reparar_texto(v)`
 
