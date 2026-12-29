@@ -14,9 +14,6 @@ no se usa en silencio una copia vieja. Unica definicion de esa regla: la usan
 el Revisor y los actualizadores.
 """
 
-import os
-from pathlib import Path
-
 from .archivos import TOL_MTIME, buscar_archivo, es_copia, mtime, resolver_carpeta
 
 
@@ -31,7 +28,7 @@ def ubicar(base, carpetas, patron, extensiones=EXTENSIONES):
     """(el de 00 Entregables, el que quedo en la antigua); None el que falte.
 
     Una copia de Windows ("- copia", "(2)") no compite con el original de la otra
-    carpeta: aunque sea mas nueva, no lo reemplaza ni hace que se borre.
+    carpeta, aunque sea mas nueva.
     """
     ent, antigua = (buscar_archivo(resolver_carpeta(base, c), patron, extensiones)
                     for c in carpetas)
@@ -65,37 +62,3 @@ def aviso(ent, antigua):
     if vigente(ent, antigua) == antigua:
         return f"MÁS NUEVO EN {donde}"
     return f"REPETIDO EN {donde}"
-
-
-def plan(base, carpetas, ent, antigua):
-    """Que hacer para dejar uno solo, en 00 Entregables. No toca el disco.
-
-    Devuelve (mover, borrar): mover es (origen, destino) o None, y borrar la
-    lista de archivos que sobran. Levanta ValueError si no se puede.
-    """
-    if antigua is None:
-        return None, []
-    if vigente(ent, antigua) == ent:
-        return None, [antigua]
-    raiz = resolver_carpeta(base, carpetas[0][:1])
-    if raiz is None:
-        raise ValueError(f"No existe la carpeta {CARPETA_ENT}.")
-    # La subcarpeta si puede faltar: la crea ejecutar().
-    carpeta = resolver_carpeta(base, carpetas[0]) or Path(raiz, *carpetas[0][1:])
-    destino = Path(carpeta) / antigua.name
-    # Con el mismo nombre no hace falta borrar: el movimiento la reemplaza.
-    sobra = [ent] if ent is not None and ent.name.lower() != antigua.name.lower() else []
-    return (antigua, destino), sobra
-
-
-def ejecutar(mover, borrar):
-    """Mueve y despues borra, en ese orden: si mover falla no se pierde nada.
-
-    os.replace es un cambio de nombre dentro del mismo disco: no copia el
-    archivo (no ocupa espacio de mas ni se corta a la mitad) y conserva la fecha.
-    """
-    if mover:
-        Path(mover[1]).parent.mkdir(exist_ok=True)
-        os.replace(str(mover[0]), str(mover[1]))
-    for ruta in borrar:
-        Path(ruta).unlink()

@@ -2079,15 +2079,6 @@ class Revisor:
             ba.pack(fill="x")
             widgets.setdefault("btn_act_data", []).append(ba)
 
-        # Entregables de meses anteriores: _releer lo muestra solo cuando todavia
-        # hay uno en la carpeta antigua.
-        if nodo.get("antes"):
-            be = tk.Button(col, text="Dejar solo en Entregables", font=("Segoe UI", 8),
-                           bg="#fff4c2", **BAJO,
-                           command=lambda i=nodo["id"]: self._dejar_en_entregables(i))
-            widgets["btn_entregable"] = be
-            widgets.setdefault("btn_acciones", []).append(be)
-
         # Acciones que corren dentro del revisor (por ejemplo exportar el csv).
         for rotulo, metodo in ACCIONES_INTERNAS.get(nodo["id"], []):
             bx = tk.Button(col, text=rotulo, font=("Segoe UI", 8), bg="#e6f0e6",
@@ -2411,16 +2402,15 @@ class Revisor:
 
     def avisar_si_bloqueado(self):
         """True (y lo avisa) si el caso abierto esta bloqueado. Lo consultan
-        lanzar un actualizador, «Dejar solo en Entregables» y exportar el CPRT; verificar
-        no, porque solo lee."""
+        lanzar un actualizador y exportar el CPRT; verificar no, porque solo lee."""
         self._actualizar_bloqueo()
         if self.bloqueo is None:
             return False
         info = self.bloqueo
         messagebox.showwarning(
             "Caso bloqueado",
-            "Este caso está bloqueado: no se lanzan actualizadores, no se trae "
-            "ningún archivo a Entregables ni se exporta el CPRT.\n\n"
+            "Este caso está bloqueado: no se lanzan actualizadores "
+            "ni se exporta el CPRT.\n\n"
             + (f"Lo bloqueó {info['quien']} el {info['cuando']}.\n\n"
                if info.get("quien") else "")
             + "Si de verdad hay que correrlo, usa «Desbloquear caso» (arriba, "
@@ -2441,7 +2431,7 @@ class Revisor:
                 if not messagebox.askyesno(
                         "Bloquear caso",
                         f"¿Bloquear {nombre}?\n\n{base}\n\nMientras esté bloqueado "
-                        "no se lanzan actualizadores, no se mueve nada a Entregables ni "
+                        "no se lanzan actualizadores ni "
                         "se exporta el CPRT (verificar sí se puede). Queda un "
                         f"archivo {_balance.ARCHIVO_BLOQUEO} en la carpeta: lo ve "
                         "cualquiera que la abra."):
@@ -2624,11 +2614,6 @@ class Revisor:
             r = self.rutas[nodo["id"]]
             aviso_antes = (_entregables.aviso(*self.ubicadas[nodo["id"]])
                            if nodo.get("antes") else None)
-            if "btn_entregable" in w:
-                if aviso_antes:
-                    w["btn_entregable"].pack(fill="x")
-                else:
-                    w["btn_entregable"].pack_forget()
             if r is None:
                 w["fecha"].config(text="—", fg=C_GRIS)
                 w["lbl"].config(text=nodo["pref"] + nodo["texto"], fg=C_FALTA)
@@ -2683,63 +2668,6 @@ class Revisor:
 
     def _lanzar_actualizador(self, nid, indice=0):
         return _lanzamiento.lanzar_actualizador(self, nid, indice=indice)
-
-    def _dejar_en_entregables(self, nid):
-        """Entregable que quedo en la carpeta antigua: deja uno solo, el mas
-        nuevo, en 00 Entregables. Siempre pregunta antes: puede borrar."""
-        if self.avisar_si_bloqueado():
-            return
-        if not self.actualizar(motivo="previo a dejarlo solo en Entregables",
-                               solo_ids={nid}):
-            return
-        ent, antigua = self.ubicadas[nid]
-        nodo, base = NODO_POR_ID[nid], Path(self.var_base.get())
-        try:
-            mover, borrar = _entregables.plan(
-                base, (nodo["carpeta"], nodo["antes"]), ent, antigua)
-        except ValueError as e:
-            messagebox.showwarning("Dejar solo en Entregables", str(e))
-            return
-        if not mover and not borrar:
-            return                      # ya lo sacaron: el arbol recien se releyo
-
-        tomados = [r for r in (ent, antigua) if r is not None
-                   and self._bloqueado_para_escritura(r)]
-        if tomados:
-            messagebox.showwarning(
-                "El archivo está en uso",
-                "Ciérralo y vuelve a intentar:\n\n"
-                + "\n".join(str(r.relative_to(base)) for r in tomados))
-            return
-
-        # Ruta desde el caso: hay dos carpetas que se llaman 01 Sobrecostos.
-        def linea(r):
-            return f"{r.relative_to(base)}\n    {fmt_fecha(mtime(r))}"
-
-        queda = antigua if mover else ent
-        se_borra = ent if mover else antigua      # None: solo se mueve
-        texto = ((f"Se mueve a {_entregables.CARPETA_ENT}" if mover else "Queda")
-                 + f":\n  {linea(queda)}"
-                 + (f"\n\nSe borra:\n  {linea(se_borra)}\n\nEl borrado no se puede "
-                    "deshacer." if se_borra is not None else "") + "\n\n¿Seguir?")
-        if not messagebox.askyesno("Dejar solo en Entregables", texto,
-                                   default="no" if se_borra is not None else "yes"):
-            return
-
-        self.log("-" * 96)
-        self.log(f"DEJAR SOLO EN ENTREGABLES  {datetime.now():%d-%m-%Y %H:%M:%S}")
-        try:
-            _entregables.ejecutar(mover, borrar)
-        except OSError as e:
-            self.log(f"     ERROR: {e}")
-            messagebox.showerror("No se pudo", str(e))
-        else:
-            if mover:
-                self.log(f"     movido   {mover[0]}")
-                self.log(f"     a        {mover[1]}")
-            if se_borra is not None:
-                self.log(f"     borrado  {se_borra}")
-        self.actualizar(motivo="después de dejarlo en Entregables", solo_ids={nid})
 
     def _exportar_cprt(self, nid="a_0_cuadros"):
         """Saca la hoja CPRT del cuadro cero a un .csv listo para mandar a pago."""
