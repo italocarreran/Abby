@@ -140,6 +140,15 @@ Windows ni en el disco T.
 
 ---
 
+## 2026-12-29 — Claude — 15 min: V16 con el formato corto y sin celdas
+
+- Tres secciones: «Empresas y montos», «Reemplazos» y «Cuadro de pago», con un
+  renglón por comprobación si cuadra. No cambia qué se compara.
+- Lo retenido se lista por empresa, no por fila, y se avisa aunque cuadre.
+- Los nombres son propuestos por Claude. **Falta** que Italo los confirme, sobre
+  todo «cuadro anterior» (el segundo listado de la primera hoja visible).
+- Probado con un libro inventado. **Falta** verlo en Windows con enero.
+
 ## 2026-12-28 — Claude — 15 min: V15 con el formato corto
 
 - Dos secciones, «Contra la planilla 9» y «Contra la planilla 4», con un renglón

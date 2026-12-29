@@ -101,7 +101,16 @@ def _comprobar_cuadro(c, valores, L, base):
 
 
 # El detalle de estas trae un renglon por tipo de pago o el conteo de filas.
-_CON_TABLA = ("planilla4", "pago_por_empresa", "pago_por_concepto")
+_CON_TABLA = ("planilla4", "pago_por_empresa", "pago_por_concepto", "tabla",
+              "mismas_empresas", "suma_por_empresa", "matriz_al_dia", "cprt_al_dia",
+              "retencion_coherente")
+# Lo que se dice al lado de una que cuadra, con las claves de su resultado.
+_DATO_BREVE = {
+    "pago_por_empresa": "{n_ok} pagos revisados", "pago_por_concepto": "{n_ok} tipos",
+    "tabla": "{filas_a} empresas", "pertenencia": "{n_destino} empresas",
+    "mismas_empresas": "{n_a} empresas", "suma_por_empresa": "{n_resumen} empresas",
+    "matriz_al_dia": "{n_pagan} pagan, {n_reciben} reciben", "cprt_al_dia": "{n_cprt} pagos",
+}
 # Un renglon de esa tabla que cuadra (el que no, parte con ">>").
 _RE_FILA_BIEN = re.compile(r"^ {8,}(OK|RECIBE|PAGA)\b.*  vs  ")
 
@@ -140,11 +149,14 @@ def comprobar(self, c, valores, L):
                 dato = f"   {fmt_clp(r['izquierda'])}"
                 if abs(r["diferencia"]) > TOLERANCIA:
                     dato += f"   (dif {fmt_clp(r['diferencia'])}, por redondeo)"
-            elif c["tipo"] == "pago_por_empresa":
-                dato = f"   ({r['n_ok']} pagos revisados)"
-            elif c["tipo"] == "pago_por_concepto":
-                dato = f"   ({r['n_ok']} tipos)"
+            elif c["tipo"] == "umbral":
+                dato = f"   {fmt_clp(r['valor'])}   (se acepta hasta {fmt_clp(r['maximo'])})"
+            elif c["tipo"] in _DATO_BREVE:
+                dato = f"   ({_DATO_BREVE[c['tipo']].format(**r)})"
             avisos = _tipos_que_faltan(lineas) if c["tipo"] == "pago_por_concepto" else []
+            if c["tipo"] == "retencion_coherente" and r["n_retenidas"]:
+                # Plata que no se paga: se dice aunque la formula este bien.
+                avisos = lineas[next(i for i, x in enumerate(lineas) if "OJO" in x):]
             lineas = [f"  OK {c['desc']}{dato}", *avisos]
         elif r["estado"] == "NO CUADRA" and c["tipo"] in _CON_TABLA:
             lineas = solo_lo_que_falla(lineas, c["tipo"])
@@ -324,7 +336,7 @@ def comprobar(self, c, valores, L):
                     solo_a=solo_a, solo_b=solo_b, n_difs=len(difs),
                     difs=[(e, i, va, vb) for e, i, va, vb in difs[:40]],
                     duplicadas=[(et, n, f) for et, n, f in dups[:40]],
-                    filas_a=len(ta), filas_b=len(tb))
+                    nombres_valor=c.get("nombres_valor"), filas_a=len(ta), filas_b=len(tb))
 
     if tipo == "formulas_cubren":
         # Las formulas de unas columnas tienen que llegar exactamente hasta
@@ -401,11 +413,18 @@ def comprobar(self, c, valores, L):
         L(f"        {n_emp} fila(s) con datos"
           + (f"   (las fórmulas van corridas {desfase:+d} fila(s))" if desfase else ""))
         L(f"        debería llegar hasta la fila {esperada}")
-        for col, ult, n in faltan:
-            L(f"          {nombres.get(col, col)}: llega a la fila {ult}, FALTAN {n} "
+        def juntas(cols_mal):
+            """Las que llegan a la misma fila, en un solo renglon."""
+            por_fila = {}
+            for col, ult, n in cols_mal:
+                por_fila.setdefault((ult, n), []).append(nombres.get(col, col))
+            return [(", ".join(x), *k) for k, x in por_fila.items()]
+
+        for quienes, ult, n in juntas(faltan):
+            L(f"          {quienes}: llega a la fila {ult}, FALTAN {n} "
               f"-> hay empresas sin calcular")
-        for col, ult, n in sobran:
-            L(f"          {nombres.get(col, col)}: llega a la fila {ult}, SOBRAN {n} "
+        for quienes, ult, n in juntas(sobran):
+            L(f"          {quienes}: llega a la fila {ult}, SOBRAN {n} "
               f"-> arrastra 0 o vacío por debajo de la última empresa")
         if sin_formula:
             L(f"        (sin fórmulas, con valores escritos: "
@@ -472,8 +491,7 @@ def comprobar(self, c, valores, L):
         dups = [n for n, _ in info.get("duplicadas", [])]
         ok = not (difs or solo_det or solo_res or dups)
         L(f"  {'OK ' if ok else '>> '}{c['desc']}")
-        L(f"        {len(detalle)} empresa(s) distintas en {col_e} "
-          f"(sumando {col_m}), {len(resumen)} en la tabla resumen")
+        L(f"        {len(detalle)} empresa(s) en el detalle, {len(resumen)} en el resumen")
         if sin_empresa:
             L(f"        {sin_empresa} fila(s) con empresa pero sin monto numérico")
         for n in solo_det[:15]:
@@ -483,9 +501,8 @@ def comprobar(self, c, valores, L):
         for n in dups[:10]:
             L(f"          REPETIDA en el resumen: {n[:40]}")
         if difs:
-            etiqueta = " + ".join(cols_res[1:])
             L(f"        {len(difs)} empresa(s) descuadrada(s) "
-              f"(suma de {col_m}  vs  {etiqueta}):")
+              f"(detalle  vs  resumen):")
             for nom, suma, total, dif, nfilas in sorted(
                     difs, key=lambda x: -abs(x[3]))[:20]:
                 L(f"          {nom[:26]:<28} {fmt_monto(suma):>16} vs "
@@ -623,7 +640,8 @@ def comprobar(self, c, valores, L):
             return dict(base, estado="SIN DATOS")
         L(f"  .. {c['desc']}")
         cg, ch, cref = c["col_g"], c["col_h"], c["col_referencia"]
-        d = leer_columnas_rapido(ruta, c["hoja"], [cg, ch, cref],
+        ca = c.get("col_acreedor", cref)
+        d = leer_columnas_rapido(ruta, c["hoja"], sorted({cg, ch, cref, ca}),
                                  c["fila_inicio"], L)
         if d is None:
             return dict(base, estado="SIN DATOS")
@@ -646,32 +664,37 @@ def comprobar(self, c, valores, L):
                 total_ret += float(g)
             else:
                 raras.append((f, float(g), float(h)))
+        por_empresa = {}
+        for f, g in retenidas:
+            nombre = str(d.get(ca.upper(), {}).get(f) or f"fila {f}").strip()
+            por_empresa[nombre] = por_empresa.get(nombre, 0.0) + g
+        por_empresa = sorted(por_empresa.items(), key=lambda x: -x[1])
         ok = not raras and not sin_h
         L(f"  {'OK ' if ok else '>> '}{c['desc']}")
-        L(f"        {len(filas)} fila(s): {iguales} con {ch} = {cg}, "
+        L(f"        {len(filas)} fila(s): {iguales} se pagan completas, "
           f"{len(retenidas)} retenida(s) en 0")
         if sin_h:
-            L(f"        {len(sin_h)} fila(s) SIN valor en {ch}: la fórmula no "
+            L(f"        {len(sin_h)} fila(s) SIN monto a pagar: la fórmula no "
               f"llega hasta abajo. El csv saldría con el monto vacío.")
             for f in sin_h[:10]:
                 L(f"             fila {f}")
         if raras:
-            L(f"        {len(raras)} fila(s) con {ch} que no es {cg} ni 0: "
-              f"la fórmula de la {ch} está mal.")
+            L(f"        {len(raras)} fila(s) con un monto a pagar que no es el de la "
+              f"matriz ni 0: la fórmula está mal.")
             for f, g, h in sorted(raras, key=lambda x: -abs(x[1] - x[2]))[:10]:
-                L(f"             fila {f}: {cg}={fmt_monto(g)}  "
-                  f"{ch}={fmt_monto(h)}")
+                L(f"             fila {f}: matriz {fmt_monto(g)}, "
+                  f"a pagar {fmt_monto(h)}")
         if retenidas:
-            L(f"        OJO: {fmt_monto(total_ret)} retenido en total. El csv "
-              f"se arma con la {ch}, así que esas empresas NO reciben pago:")
-            for f, g in sorted(retenidas, key=lambda x: -x[1])[:10]:
-                L(f"             fila {f}: {fmt_monto(g)}")
-            if len(retenidas) > 10:
-                L(f"             ... y {len(retenidas) - 10} más")
+            L(f"        OJO: {fmt_clp(total_ret)} retenido en total. Estas empresas "
+              f"NO reciben ese pago:")
+            for nombre, g in por_empresa[:10]:
+                L(f"             {nombre}: {fmt_clp(g)}")
+            if len(por_empresa) > 10:
+                L(f"             ... y {len(por_empresa) - 10} más")
         return dict(base, estado="OK" if ok else "NO CUADRA",
                     n_filas=len(filas), n_iguales=iguales,
                     n_retenidas=len(retenidas), total_retenido=total_ret,
-                    retenidas=[(f, g) for f, g in retenidas[:40]],
+                    retenidas=por_empresa[:40],
                     raras=[(f, g, h) for f, g, h in raras[:40]],
                     sin_h=sin_h[:40])
 
@@ -1369,8 +1392,9 @@ def comprobar(self, c, valores, L):
         L(f"  .. {c['desc']}")
         m = leer_matriz_pago(ruta, c["hoja"], L)
         if m is None or not m["pagan"] or not m["reciben"]:
-            L("  >> no se pudo leer la matriz, o esta vacia. "
-              "Seguramente falta correr Cuadro de pagos.")
+            L(f"  >> {c['desc']}")
+            L("        no se pudo leer la matriz, o está vacía. "
+              "Seguramente falta correr «Cuadro de pagos».")
             return dict(base, estado="NO CUADRA", n_pagan=0, n_reciben=0)
         L(f"        matriz: {len(m['pagan'])} que pagan x "
           f"{len(m['reciben'])} que reciben, "
@@ -1395,8 +1419,8 @@ def comprobar(self, c, valores, L):
                 esp_pagan[k] = nom.strip()
             if isinstance(kk, (int, float)) and not isinstance(kk, bool):
                 esp_reciben[k] = nom.strip()
-        L(f"        tabla I:K: {len(esp_pagan)} con monto en J (pagan), "
-          f"{len(esp_reciben)} con monto en K (reciben)")
+        L(f"        resumen por empresa: {len(esp_pagan)} pagan, "
+          f"{len(esp_reciben)} reciben")
 
         hay_pagan = {normalizar(x) for x in m["pagan"]}
         hay_reciben = {normalizar(x) for x in m["reciben"]}
@@ -1415,17 +1439,15 @@ def comprobar(self, c, valores, L):
             # El rango excluye la fila y columna de totales: por eso -1 no,
             # sino que termina justo en la ultima empresa.
             if fin is None:
-                aviso_rango = f"no se pudo leer el nombre '{nombre}': {crudo!r}"
+                aviso_rango = f"no se pudo leer el rango de la matriz ({nombre})"
                 rango_ok = False
             elif (fin[0], fin[1]) != (m["ultima_fila"], m["ultima_col"]):
                 aviso_rango = (
-                    f"{nombre} termina en fila {fin[0]} columna {fin[1]}, "
-                    f"y la matriz termina en fila {m['ultima_fila']} columna "
-                    f"{m['ultima_col']}. Falta apretar «Actualiza Rango».")
+                    f"el rango de la matriz ({nombre}) no la cubre justo. "
+                    "Falta apretar «Actualiza Rango».")
                 rango_ok = False
             else:
-                aviso_rango = (f"{nombre} cubre justo la matriz "
-                               f"(hasta fila {fin[0]}, columna {fin[1]})")
+                aviso_rango = f"el rango ({nombre}) cubre justo la matriz"
 
         ok = not (faltan_p or sobran_p or faltan_r or sobran_r) and rango_ok
         L(f"  {'OK ' if ok else '>> '}{c['desc']}")
@@ -1638,19 +1660,21 @@ def comprobar(self, c, valores, L):
         faltan = [orig[k] for k in orig if k not in dest]
         ok = not (faltan or dups)
         L(f"  {'OK ' if ok else '>> '}{c['desc']}")
-        L(f"        {len(orig)} empresa(s) distintas en {'+'.join(c['origen'])}, "
-          f"{len(dest)} en {'+'.join(c['destino'])}")
+        nombres = c.get("nombres", {})
+        L(f"        {len(orig)} empresa(s) distintas en "
+          f"{' y '.join(nombres.get(x, x) for x in c['origen'])}; {len(dest)} en "
+          f"{' y '.join(nombres.get(x, x) for x in c['destino'])}")
         for nombre, col, f in faltan[:20]:
-            L(f"          falta: {nombre[:34]:<36} (está en {col}{f})")
+            L(f"          falta: {nombre[:34]:<36} (está en {nombres.get(col, col)}, fila {f})")
         if len(faltan) > 20:
             L(f"          ... y {len(faltan) - 20} más")
         for nombre, col, f in dups[:20]:
-            L(f"          REPETIDA en {col}{f}: {nombre[:34]}")
+            L(f"          REPETIDA en {nombres.get(col, col)}, fila {f}: {nombre[:34]}")
         if len(dups) > 20:
             L(f"          ... y {len(dups) - 20} repetición(es) más")
         return dict(base, estado="OK" if ok else "NO CUADRA",
                     faltan=[n for n, _, _ in faltan[:40]],
-                    duplicadas=[f"{n} ({col}{f})" for n, col, f in dups[:40]],
+                    duplicadas=[f"{n} (fila {f})" for n, col, f in dups[:40]],
                     n_origen=len(orig), n_destino=len(dest))
 
     if tipo == "ultimo_igual":

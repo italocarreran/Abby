@@ -9,8 +9,6 @@ import unittest
 FUENTE = Path(__file__).resolve().parents[2] / "Revisor_Reliquidacion_15min.py"
 # «C10», «E9:E», «AA:AC», «(J)». Las V9 a V16 son nombres de verificaciones.
 CELDA = re.compile(r"\b(?!V\d)[A-Z]{1,2}\d+\b|\b[A-Z]{1,2}\d*:[A-Z]{1,2}\b|\([A-Z]\)")
-# Falta que Italo diga como llamar a las tablas del cuadro 0.
-PENDIENTES = {"V16"}
 
 
 def textos(nodo):
@@ -18,7 +16,9 @@ def textos(nodo):
     for n in ast.walk(nodo):
         if isinstance(n, ast.Dict):
             for k, v in zip(n.keys, n.values):
-                if getattr(k, "value", None) in ("desc", "titulo", "etiqueta", "seccion"):
+                if getattr(k, "value", None) in ("desc", "titulo", "etiqueta", "seccion",
+                                                "nombre", "nombre_a", "nombre_b",
+                                                "nombre_resumen"):
                     yield from (x.value for x in ast.walk(v)
                                 if isinstance(x, ast.Constant) and isinstance(x.value, str))
         elif isinstance(n, ast.Call) and getattr(n.func, "id", "") in ("_p4", "_cuadro"):
@@ -34,8 +34,7 @@ class TextosTests(unittest.TestCase):
                  if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "")
                  in ("VALORES", "VERIFICADORES")}
         revisados = [dicts["VALORES"]] + [
-            v for k, v in zip(dicts["VERIFICADORES"].keys, dicts["VERIFICADORES"].values)
-            if k.value not in PENDIENTES]
+            *dicts["VERIFICADORES"].values]
         todos = [t for nodo in revisados for t in textos(nodo)]
         self.assertGreater(len(todos), 50)
         self.assertEqual([t for t in todos if CELDA.search(t)], [])

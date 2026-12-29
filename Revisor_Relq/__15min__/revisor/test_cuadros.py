@@ -151,6 +151,23 @@ class BreveTests(unittest.TestCase):
         self.assertTrue(any("las horas no coinciden" in x for x in lineas))
 
 
+class RetencionTests(unittest.TestCase):
+    def test_lo_retenido_se_dice_por_empresa_aunque_cuadre(self):
+        datos = {"A": {7: "X", 8: "X", 9: "X"}, "E": {7: "EMP B", 8: "EMP C", 9: "EMP C"},
+                 "G": {7: 700.0, 8: 100.0, 9: 200.0}, "H": {7: 700.0, 8: 0.0, 9: 0.0}}
+        c = {"tipo": "retencion_coherente", "breve": True, "desc": "x", "archivo": "p",
+             "hoja": "CPRT", "fila_inicio": 7, "col_g": "G", "col_h": "H",
+             "col_referencia": "A", "col_acreedor": "E"}
+        lineas = []
+        with mock.patch.multiple(ver, create=True, TOLERANCIA=1.0, fmt_monto=str,
+                                 leer_columnas_rapido=lambda *_: datos):
+            r = ver.comprobar(mock.Mock(rutas={"p": Path("x")}), c, {}, lineas.append)
+        self.assertEqual((r["estado"], r["retenidas"]), ("OK", [("EMP C", 300.0)]))
+        self.assertEqual(lineas, [
+            "  OK x", "        OJO: 300 CLP retenido en total. Estas empresas NO reciben ese pago:",
+            "             EMP C: 300 CLP"])
+
+
 class SeccionTests(unittest.TestCase):
     """La hoja SC y CO: un renglón si cuadra; si no, en rojo solo la causa."""
 
