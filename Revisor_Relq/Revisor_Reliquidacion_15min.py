@@ -819,6 +819,8 @@ VERIFICADORES = {
 # =============================================================================
 #  Definicion del arbol de carpetas / archivos
 #  tipo: "carpeta" | "archivo"
+#  afuera: carpeta donde puede haber quedado otra version del entregable; si es
+#          mas nueva se avisa y sale el boton «Traer» (revisor/entregables.py)
 # =============================================================================
 # Modo 15 minutos: ya no existen los detalles diarios, el CCA, el 02
 # Consolidado_Tabulado ni las bases Access (03b ENTRADA_SOB_SSCC, 03b
@@ -850,7 +852,7 @@ NODOS = [
     # afuera (Italo, 2026-12-28). Los id conservan el "_01" y el "_p9" a proposito:
     # con ellos estan guardadas las verificaciones de los meses anteriores.
     dict(id="a_calc_sscc_01", tipo="archivo", pref="│   │   └── ", texto="Cálculo_SobrecostosSSCC_AAMM_*.xlsm",
-         carpeta=["00 Entregables", "01 Sobrecostos"],
+         carpeta=["00 Entregables", "01 Sobrecostos"], afuera=["01 Sobrecostos"],
          patron=r"^calculo_sobrecostossscc_", ext=XL),
 
     dict(id="a_0_cuadros", tipo="archivo", pref="│   ├── ", texto="0_CUADROS_RELIQUIDACIÓN SSCC_AAMM_*.xlsm",
@@ -858,13 +860,16 @@ NODOS = [
     dict(id="a_1_cuadros", tipo="archivo", pref="│   ├── ", texto="1_CUADROS_PAGO_SSCC_AAMM_*.xlsm",
          carpeta=["00 Entregables"], patron=r"^1_cuadros", ext=XL),
     dict(id="a_3_p9", tipo="archivo", pref="│   ├── ", texto="3_REMUNERACIÓN_SUBASTAS_E_ID_AAMM_*.xlsm",
-         carpeta=["00 Entregables"], patron=r"^3_remuneracion_subastas", ext=XL),
+         carpeta=["00 Entregables"], patron=r"^3_remuneracion_subastas", ext=XL,
+         afuera=["04 Planilla 9"]),
     dict(id="a_4_rem", tipo="archivo", pref="│   ├── ", texto="4_REMUNERACIÓN_SC_CO_Y_Pagos_Retiros_AAMM_*.xlsx",
          carpeta=["00 Entregables"], patron=r"^4_remuneracion_sc", ext=XL),
     dict(id="a_5_p9", tipo="archivo", pref="│   ├── ", texto="5_REMUNERACIÓN_CRA_AAMM_*.xlsx",
-         carpeta=["00 Entregables"], patron=r"^5_remuneracion_cra", ext=XL),
+         carpeta=["00 Entregables"], patron=r"^5_remuneracion_cra", ext=XL,
+         afuera=["04 Planilla 9"]),
     dict(id="a_6_p9", tipo="archivo", pref="│   ├── ", texto="6_REMUNERACIÓN_REA_Y_CO_ERNC_AAMM_*.xlsx",
-         carpeta=["00 Entregables"], patron=r"^6_remuneracion_rea", ext=XL),
+         carpeta=["00 Entregables"], patron=r"^6_remuneracion_rea", ext=XL,
+         afuera=["04 Planilla 9"]),
     # Origen del pago de control de contingencias (EDAC) de la planilla 1. Por
     # lo general no se actualiza; Actualiza_Cuadro1.py lo deja elegir.
     dict(id="a_8_cc", tipo="archivo", pref="│   ├── ",
@@ -1134,6 +1139,7 @@ try:
         es_copia, es_temporal, fmt_fecha, fmt_monto, iguales_mtime, leer_dir,
         mtime, resolver_carpeta, tamano,
     )
+    from revisor import entregables as _entregables
 except ImportError as e:
     _morir_import(
         "No se pudo cargar la carpeta 'revisor/', que va adentro de\n"
@@ -1797,6 +1803,7 @@ class Revisor:
         self.cfg = leer_config()
         aviso_procesos = self._renombrar_procesos()
         self.rutas = {}          # id -> Path | None
+        self.por_traer = {}      # nodos con "afuera": id -> version mas nueva | None
         self.filas = {}          # id -> dict de widgets
         self.cola = queue.Queue()
         # Centrales "-numero" fuera de la lista que vio la ultima tanda de
@@ -1967,7 +1974,8 @@ class Revisor:
         # --- leyenda
         leyenda = tk.Frame(contenedor)
         leyenda.pack(fill="x", padx=18, pady=(2, 6))
-        for txt, bg, fg in [("falta el archivo", C_NEUTRO, C_FALTA),
+        for txt, bg, fg in [("desactualizado", C_AMARILLO, "black"),
+                            ("falta el archivo", C_NEUTRO, C_FALTA),
                             ("verificación vigente", C_NEUTRO, C_OK),
                             ("aprobado manual (casos saltados)", C_AMARILLO, "black"),
                             ("verificación vencida", C_VENCIDA, "black"),
@@ -2067,6 +2075,14 @@ class Revisor:
                                self._lanzar_actualizador(i, j))
             ba.pack(fill="x")
             widgets.setdefault("btn_act_data", []).append(ba)
+
+        # «Traer»: _releer lo muestra solo si afuera de Entregables hay una
+        # version mas nueva.
+        if nodo.get("afuera"):
+            bt = tk.Button(col, text="Traer", font=("Segoe UI", 8), bg="#e8eef7",
+                           **BAJO, command=lambda i=nodo["id"]: self._traer(i))
+            widgets["btn_traer"] = bt
+            widgets.setdefault("btn_acciones", []).append(bt)
 
         # Acciones que corren dentro del revisor (por ejemplo exportar el csv).
         for rotulo, metodo in ACCIONES_INTERNAS.get(nodo["id"], []):
@@ -2391,7 +2407,7 @@ class Revisor:
 
     def avisar_si_bloqueado(self):
         """True (y lo avisa) si el caso abierto esta bloqueado. Lo consultan
-        lanzar un actualizador y exportar el CPRT; verificar no, porque solo lee."""
+        lanzar un actualizador, «Traer» y exportar el CPRT; verificar no, porque solo lee."""
         self._actualizar_bloqueo()
         if self.bloqueo is None:
             return False
@@ -2542,6 +2558,11 @@ class Revisor:
                 continue
             carp = resolver_carpeta(_base_de(base, nodo), nodo["carpeta"])
             self.rutas[nodo["id"]] = buscar_archivo(carp, nodo["patron"], nodo["ext"])
+            if nodo.get("afuera"):
+                self.por_traer[nodo["id"]] = _entregables.por_traer(
+                    self.rutas[nodo["id"]],
+                    buscar_archivo(resolver_carpeta(base, nodo["afuera"]),
+                                   nodo["patron"], nodo["ext"]))
 
         # 1b) deducir el mes reliquidado y cargar el estado de ese mes.
         # En una relectura PARCIAL todo esto se salta: el mes no cambia por
@@ -2595,6 +2616,11 @@ class Revisor:
             w["estado"].config(bg=C_NEUTRO, fg="black", text="")
 
             r = self.rutas[nodo["id"]]
+            if "btn_traer" in w:
+                if self.por_traer[nodo["id"]]:
+                    w["btn_traer"].pack(fill="x")
+                else:
+                    w["btn_traer"].pack_forget()
             if r is None:
                 w["fecha"].config(text="—", fg=C_GRIS)
                 w["lbl"].config(text=nodo["pref"] + nodo["texto"], fg=C_FALTA)
@@ -2622,6 +2648,10 @@ class Revisor:
                                                  "origen (no se verifica)"),
                                    fg=C_GRIS)
                 continue
+            if self.por_traer.get(nodo["id"]):
+                w["lbl"].config(bg=C_AMARILLO)
+                w["estado"].config(text="DESACTUALIZADO", bg=C_AMARILLO, fg="black")
+                continue
             w["estado"].config(text="ok", fg=C_OK)
 
         # 3) vigencia de verificaciones. Es en memoria, no toca el disco.
@@ -2645,6 +2675,38 @@ class Revisor:
 
     def _lanzar_actualizador(self, nid, indice=0):
         return _lanzamiento.lanzar_actualizador(self, nid, indice=indice)
+
+    def _traer(self, nid):
+        """Copia a 00 Entregables la version mas nueva que esta afuera."""
+        if self.avisar_si_bloqueado():
+            return
+        if not self.actualizar(motivo="previo a traer", solo_ids={nid}):
+            return
+        origen, actual = self.por_traer[nid], self.rutas[nid]
+        if origen is None:
+            return                      # ya esta al dia: el arbol recien se releyo
+        nodo, base = NODO_POR_ID[nid], Path(self.var_base.get())
+        if actual is not None:
+            if self._bloqueado_para_escritura(actual):
+                messagebox.showwarning(
+                    "El archivo está en uso",
+                    f"Cierra {actual.name} en Excel y vuelve a intentar.")
+                return
+            if not messagebox.askyesno(
+                    "Reemplazar",
+                    f"¿Reemplazar el de Entregables?\n\n"
+                    f"Ahora:  {actual.name}\n    {fmt_fecha(mtime(actual))}\n\n"
+                    f"Nuevo:  {origen.name}\n    {fmt_fecha(mtime(origen))}"):
+                return
+        try:
+            destino = _entregables.traer(base, nodo["carpeta"], origen, actual)
+        except (OSError, ValueError) as e:
+            self.log(f"  ERROR al traer {origen.name}: {e}")
+            messagebox.showerror("No se pudo traer", str(e))
+        else:
+            self.log(f"  TRAÍDO  {origen}")
+            self.log(f"     a    {destino}")
+        self.actualizar(motivo="después de traer", solo_ids={nid})
 
     def _exportar_cprt(self, nid="a_0_cuadros"):
         """Saca la hoja CPRT del cuadro cero a un .csv listo para mandar a pago."""

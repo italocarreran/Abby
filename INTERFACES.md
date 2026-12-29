@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3896 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3958 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -55,7 +55,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
 - [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 402 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
-- [`Revisor_Relq/__15min__/revisor/entregables.py`](#revisor_relq__15min__revisorentregablespy) — 19 líneas — Donde estan los entregables que usan los actualizadores.
+- [`Revisor_Relq/__15min__/revisor/entregables.py`](#revisor_relq__15min__revisorentregablespy) — 64 líneas — Donde estan los entregables que usan los actualizadores.
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
@@ -3629,8 +3629,13 @@ reves. Devuelve True si se escribio.
 > Se trabajan directo en ``00 Entregables``, sin maestro afuera (Italo, 2026-12-28:
 > el disco T tiene poco espacio). En ``04 Planilla 9`` quedan solo las entradas
 > (prorrata, Reporte_CRA) y el pagos_varios, y en ``01 Sobrecostos`` los SC_Cfrec.
+>
+> Siempre se usa el de ``00 Entregables``. Si en esas carpetas quedo una version mas
+> nueva, el Revisor lo avisa y ofrece «Traer» (Italo, 2026-12-29).
 
 **Depende de (del repo):** `archivos`
+
+**Importa:** `os`, `pathlib`, `shutil`
 
 ### Constantes
 
@@ -3645,6 +3650,20 @@ reves. Devuelve True si se escribio.
 #### `def buscar(base, carpeta, patron, extensiones=EXTENSIONES)`
 
 El archivo mas nuevo que calce en esa carpeta del caso, o None.
+
+#### `def por_traer(ent, afuera)`
+
+``afuera`` si es mas nuevo que el de Entregables (o si alla falta); si no,
+None. Que el de Entregables sea mas nuevo es lo normal: ahi se trabaja. Las
+copias de Windows ("- copia", "(2)") no cuentan.
+
+#### `def traer(base, carpeta, origen, actual=None)`
+
+Copia ``origen`` a la carpeta del entregable y devuelve la ruta nueva.
+
+copy2 conserva la fecha, que es lo que se compara. Se copia a un .tmp y se
+renombra: si el disco compartido corta la copia, el entregable queda como
+estaba. ``actual`` se borra al final si tenia otro nombre.
 
 
 ---

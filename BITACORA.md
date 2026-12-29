@@ -101,12 +101,16 @@ Probado también con el SC_CfrecSinFD_2601 real: descarta exactamente esas 4.
 presta servicio.
 ---
 
-## 2026-12-29 — Claude — 15 min: los entregables se buscan solo en 00 Entregables
+## 2026-12-29 — Claude — 15 min: aviso y «Traer» solo si hay diferencia
 
-Italo: era solo cambiar la carpeta, sin alertas ni botones. Se fue el aviso amarillo
-y ya no se miran las carpetas antiguas. Un mes que tenga la planilla solo en `04
-Planilla 9` (o el Cálculo en `01 Sobrecostos`) sale como FALTA EL ARCHIVO hasta que él
-la pase; si en entregables hay una copia más vieja, se usa esa.
+Italo: iguales, que no salga nada; desactualizado, en amarillo y con el botón de traer.
+
+- Se usa siempre el de `00 Entregables`. Si afuera (`04 Planilla 9` o `01
+  Sobrecostos`) hay uno más nuevo, la fila sale DESACTUALIZADO con «Traer». Si el más
+  nuevo es el de entregables no sale nada: es lo normal, porque ahí se trabaja.
+- «Traer» copia (no borra el de afuera) y pregunta solo si reemplaza algo.
+
+Probado en Linux con archivos inventados. Sin probar en su Windows.
 
 ---
 
