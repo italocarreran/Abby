@@ -80,6 +80,21 @@
 
 ---
 
+## 2026-12-29 — Claude — 15 min: Subastas de marzo, la hora no es el bloque
+
+- La V12 de marzo (2603) no cuadraba en el PAGA de Subastas de 88
+  suministradores, con el mismo total. La `DB` de la 3 solo trae «Hora Mensual»,
+  con la hora del mes, y el pagos_varios la tomaba como Bloque_15min: el mes
+  entero quedaba en los primeros 8 días. Confirmado con la salida de
+  `Revisar_Desglose_P3.py` de Italo: el csv ponía en los cuartos 1 y 2 el total
+  de las horas 1 y 2 de la planilla.
+- `Actualiza_Pagos_Varios.py`: si «Hora Mensual» es la única columna de tiempo y
+  no pasa de 745, es la hora y se reparte en sus 4 cuartos.
+- Probado con una planilla de prueba. **Falta:** generar de nuevo el pagos_varios
+  de marzo en el PC de Italo y correr la V12.
+
+---
+
 ## 2026-12-28 — Claude — Reorganiza_SC_Cfrec descarta fuegos adicionales sin SSCC
 
 **Qué se hizo:** en `__15min__/actualizadores/Reorganiza_SC_Cfrec.py`, las filas
