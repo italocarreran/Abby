@@ -101,6 +101,15 @@ Probado también con el SC_CfrecSinFD_2601 real: descarta exactamente esas 4.
 presta servicio.
 ---
 
+## 2026-12-29 — Claude — 15 min: los entregables se buscan solo en 00 Entregables
+
+Italo: era solo cambiar la carpeta, sin alertas ni botones. Se fue el aviso amarillo
+y ya no se miran las carpetas antiguas. Un mes que tenga la planilla solo en `04
+Planilla 9` (o el Cálculo en `01 Sobrecostos`) sale como FALTA EL ARCHIVO hasta que él
+la pase; si en entregables hay una copia más vieja, se usa esa.
+
+---
+
 ## 2026-12-29 — Claude — 15 min: fuera los botones «Dejar solo en Entregables»
 
 Pedido de Italo. El aviso amarillo sigue, y de los dos se usa el más nuevo. El

@@ -743,11 +743,9 @@ y el paquete `revisor/`, salvo lo indicado).
   `revisor/entregables.py`): ya no hay maestro y copia, ni «Traer maestro». Las
   planillas 3, 5 y 6 estaban en `04 Planilla 9` (quedan prorrata, Reporte_CRA y
   pagos_varios) y Cálculo_SobrecostosSSCC en `01 Sobrecostos` (quedan los SC_Cfrec);
-  este va en `00 Entregables/01 Sobrecostos`. Si un mes anterior todavía los tiene en
-  la carpeta antigua, vale el más nuevo de los dos (`vigente`; empate, entregables),
-  y la fila sale en amarillo diciendo dónde está. El Revisor no mueve ni borra nada:
-  eso lo hace la persona a mano (el botón que lo hacía se sacó el 2026-12-29, pedido
-  de Italo). Los nodos conservan los id `a_3_p9`, `a_5_p9`,
+  este va en `00 Entregables/01 Sobrecostos`. Se buscan solo ahí, sin avisos ni
+  botones para los que quedaron en la carpeta antigua (Italo, 2026-12-29). Los nodos
+  conservan los id `a_3_p9`, `a_5_p9`,
   `a_6_p9` y `a_calc_sscc_01`, porque con ellos está guardado el estado de los meses. Los
   actualizadores usan la misma `entregables.buscar`. Pruebas: `test_entregables.py`.
 
