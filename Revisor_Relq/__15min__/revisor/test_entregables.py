@@ -1,4 +1,4 @@
-"""Pruebas de donde se buscan las planillas 3, 5 y 6.
+"""Pruebas de donde se buscan los entregables y de «Traer».
 
     python Revisor_Relq/__15min__/revisor/test_entregables.py
 """
@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 _AQUI = Path(__file__).resolve()
 for _p in (_AQUI.parents[2], _AQUI.parents[1]):
@@ -21,72 +22,64 @@ NOMBRE = "3_REMUNERACIÓN_SUBASTAS_E_ID_2601_R01D.xlsm"
 
 
 class EntregablesTests(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.base = Path(self._tmp.name)
-        self.ent = self.base / E.CARPETA_ENT
-        self.p9 = self.base / E.PLANILLAS[1][0]
-        self.ent.mkdir()
-        self.p9.mkdir()
+    def test_solo_en_entregables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            sc = "Cálculo_SobrecostosSSCC_2601_15min_R01P.xlsm"
+            for carpeta, nombre in (("04 Planilla 9", NOMBRE), ("01 Sobrecostos", sc)):
+                (base / carpeta).mkdir()
+                (base / carpeta / nombre).write_text("x", encoding="utf-8")
+            patron_sc = r"^calculo_sobrecostossscc_"
+            (base / "00 Entregables" / "01 Sobrecostos").mkdir(parents=True)
+            self.assertIsNone(E.buscar(base, E.PLANILLAS, P3))
+            self.assertIsNone(E.buscar(base, E.SOBRECOSTOS, patron_sc))
 
-    def tearDown(self):
-        self._tmp.cleanup()
+            p3 = base / "00 Entregables" / NOMBRE
+            calc = base / "00 Entregables" / "01 Sobrecostos" / sc
+            for r in (p3, calc):
+                r.write_text("x", encoding="utf-8")
+                os.utime(r, (1000, 1000))        # mas viejos que los de afuera
+            self.assertEqual(E.buscar(base, E.PLANILLAS, P3), p3)
+            self.assertEqual(E.buscar(base, E.SOBRECOSTOS, patron_sc), calc)
 
-    def crear(self, carpeta, fecha, nombre=NOMBRE):
-        r = carpeta / nombre
-        r.write_text(f"{carpeta.name} {fecha}", encoding="utf-8")
-        os.utime(r, (fecha, fecha))
-        return r
+    def test_por_traer_solo_si_afuera_es_mas_nuevo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ent, afuera = Path(tmp, "a.xlsm"), Path(tmp, "b.xlsm")
+            copia = Path(tmp, "b - copia.xlsm")
+            for r in (ent, afuera, copia):
+                r.write_text("x", encoding="utf-8")
+            os.utime(ent, (2000, 2000))
+            os.utime(copia, (9000, 9000))
+            for fecha, sale in ((1000, False), (2000, False), (2001, False), (3000, True)):
+                os.utime(afuera, (fecha, fecha))
+                self.assertEqual(E.por_traer(ent, afuera), afuera if sale else None)
+            self.assertEqual(E.por_traer(None, afuera), afuera)
+            self.assertIsNone(E.por_traer(ent, None))
+            self.assertIsNone(E.por_traer(ent, copia))
 
-    def test_mes_nuevo_solo_en_entregables(self):
-        r = self.crear(self.ent, 1000)
-        self.assertEqual(E.buscar(self.base, E.PLANILLAS, P3), r)
-        self.assertIsNone(E.aviso(*E.ubicar(self.base, E.PLANILLAS, P3)))
+    def test_traer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "01 Sobrecostos").mkdir()
+            origen = base / "01 Sobrecostos" / "Calculo_2601_R01D.xlsm"
+            origen.write_text("nuevo", encoding="utf-8")
+            os.utime(origen, (3000, 3000))
+            with self.assertRaises(ValueError):
+                E.traer(base, E.SOBRECOSTOS, origen)
+            (base / "00 Entregables").mkdir()
+            carpeta = base / "00 Entregables" / "01 Sobrecostos"
+            destino = E.traer(base, E.SOBRECOSTOS, origen)      # crea la subcarpeta
+            self.assertEqual(destino, carpeta / origen.name)
+            self.assertIsNone(E.por_traer(destino, origen))     # quedan iguales
+            self.assertTrue(origen.exists())
 
-    def test_falta(self):
-        self.assertIsNone(E.buscar(self.base, E.PLANILLAS, P3))
-        self.assertIsNone(E.aviso(None, None))
-
-    def test_solo_en_planilla_9_se_sigue_usando(self):
-        r = self.crear(self.p9, 1000)
-        self.assertEqual(E.buscar(self.base, E.PLANILLAS, P3), r)
-        self.assertEqual(E.aviso(None, r), "SIGUE EN 04 Planilla 9")
-
-    def test_mas_nueva_en_planilla_9(self):
-        ent = self.crear(self.ent, 1000)
-        r = self.crear(self.p9, 2000)
-        self.assertEqual(E.buscar(self.base, E.PLANILLAS, P3), r)
-        self.assertEqual(E.aviso(ent, r), "MÁS NUEVO EN 04 Planilla 9")
-
-    def test_igual_o_mas_vieja_en_planilla_9_manda_entregables(self):
-        for fecha_p9 in (1000, 1999, 2001):          # 2001: dentro de la tolerancia
-            r = self.crear(self.ent, 2000)
-            antigua = self.crear(self.p9, fecha_p9)
-            self.assertEqual(E.buscar(self.base, E.PLANILLAS, P3), r)
-            self.assertEqual(E.aviso(r, antigua), "REPETIDO EN 04 Planilla 9")
-
-    def test_una_copia_de_windows_no_le_gana_al_original(self):
-        copia = NOMBRE.replace(".xlsm", " - copia.xlsm")
-        for con_copia, con_original in ((self.ent, self.p9), (self.p9, self.ent)):
-            c = self.crear(con_copia, 2000, copia)
-            r = self.crear(con_original, 1000)
-            self.assertEqual(E.buscar(self.base, E.PLANILLAS, P3), r)
-            c.unlink()
-            r.unlink()
-
-    def test_sobrecostos(self):
-        antigua = self.base / "01 Sobrecostos"
-        antigua.mkdir()
-        nombre = "Cálculo_SobrecostosSSCC_2601_15min_R01P.xlsm"
-        patron = r"^calculo_sobrecostossscc_"
-        r = self.crear(antigua, 1000, nombre)
-        self.assertEqual(E.buscar(self.base, E.SOBRECOSTOS, patron), r)
-        self.assertEqual(E.aviso(None, r), "SIGUE EN 01 Sobrecostos")
-        nueva = self.ent / "01 Sobrecostos"
-        nueva.mkdir()
-        n = self.crear(nueva, 2000, nombre)
-        self.assertEqual(E.ubicar(self.base, E.SOBRECOSTOS, patron), (n, r))
-        self.assertEqual(E.buscar(self.base, E.SOBRECOSTOS, patron), n)
+            viejo = destino.rename(carpeta / "Calculo_2601_R01P.xlsm")
+            with mock.patch.object(E.shutil, "copy2", side_effect=OSError("red")):
+                with self.assertRaises(OSError):
+                    E.traer(base, E.SOBRECOSTOS, origen, viejo)
+            self.assertEqual(list(carpeta.iterdir()), [viejo])
+            E.traer(base, E.SOBRECOSTOS, origen, viejo)
+            self.assertEqual(list(carpeta.iterdir()), [destino])
 
 
 if __name__ == "__main__":
