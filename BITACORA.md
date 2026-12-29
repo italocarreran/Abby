@@ -80,6 +80,21 @@
 
 ---
 
+## 2026-12-29 — Claude — 15 min: botones «Actualizar nombres» y «Comprimir entregables»
+
+Italo cambiaba a mano, al cerrar el mes, el pre / def / R01P del nombre de cada
+entregable. Ahora hay un botón junto a «Bloquear caso» (`revisor/nombres.py`).
+Alcance elegido por Claude: `00 Entregables` y `00 Entregables/01 Sobrecostos`; las
+entradas quedan igual. Probado con carpetas inventadas en Linux; falta en Windows
+con los archivos reales. Si una planilla tiene vínculos de Excel a otra, siguen
+apuntando al nombre anterior, igual que al renombrar a mano.
+
+«Comprimir entregables» (`revisor/comprimir.py`) deja el .zip en la carpeta del
+caso. Elegido por Claude: ahí va, con los archivos directo adentro, y R01D se
+escribe «Definitivo».
+
+---
+
 ## 2026-12-29 — Claude — 15 min: pagos_varios de abril con la hora extra
 
 - La hora 721 de abril (día de 25 horas) armaba una fecha 31/04 y el

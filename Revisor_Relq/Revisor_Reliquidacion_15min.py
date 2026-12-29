@@ -1140,6 +1140,8 @@ try:
         mtime, resolver_carpeta, tamano,
     )
     from revisor import entregables as _entregables
+    from revisor import comprimir as _comprimir
+    from revisor import nombres as _nombres
 except ImportError as e:
     _morir_import(
         "No se pudo cargar la carpeta 'revisor/', que va adentro de\n"
@@ -2187,6 +2189,12 @@ class Revisor:
         self.btn_bloqueo = tk.Button(botones, text="Bloquear caso", width=16,
                                      command=self.alternar_bloqueo)
         self.btn_bloqueo.pack(side="left", padx=(16, 0))
+        self.btn_nombres = tk.Button(botones, text="Actualizar nombres", width=18,
+                                     command=self.actualizar_nombres)
+        self.btn_nombres.pack(side="left", padx=(16, 0))
+        self.btn_comprimir = tk.Button(botones, text="Comprimir entregables", width=20,
+                                       command=self.comprimir_entregables)
+        self.btn_comprimir.pack(side="left", padx=(8, 0))
         tk.Button(botones, text="Ver estado guardado",
                   command=self.ver_estado_mes).pack(side="left", padx=(16, 4))
         tk.Button(botones, text="Reiniciar este balance", fg="#a00000",
@@ -2407,15 +2415,15 @@ class Revisor:
 
     def avisar_si_bloqueado(self):
         """True (y lo avisa) si el caso abierto esta bloqueado. Lo consultan
-        lanzar un actualizador, «Traer» y exportar el CPRT; verificar no, porque solo lee."""
+        lanzar un actualizador, «Traer», «Actualizar nombres» y exportar el CPRT; verificar no, porque solo lee."""
         self._actualizar_bloqueo()
         if self.bloqueo is None:
             return False
         info = self.bloqueo
         messagebox.showwarning(
             "Caso bloqueado",
-            "Este caso está bloqueado: no se lanzan actualizadores "
-            "ni se exporta el CPRT.\n\n"
+            "Este caso está bloqueado: no se lanzan actualizadores, "
+            "no se cambian nombres ni se exporta el CPRT.\n\n"
             + (f"Lo bloqueó {info['quien']} el {info['cuando']}.\n\n"
                if info.get("quien") else "")
             + "Si de verdad hay que correrlo, usa «Desbloquear caso» (arriba, "
@@ -2492,6 +2500,8 @@ class Revisor:
             self._actualizar_bloqueo()
         else:
             self.btn_bloqueo.config(state="disabled")
+        self.btn_nombres.config(state=est)
+        self.btn_comprimir.config(state=est)
         for w in self.filas.values():
             if "btn_ver" in w:
                 w["btn_ver"].config(state=est)
@@ -2707,6 +2717,112 @@ class Revisor:
             self.log(f"  TRAÍDO  {origen}")
             self.log(f"     a    {destino}")
         self.actualizar(motivo="después de traer", solo_ids={nid})
+
+    def _balance_a_la_vista(self):
+        """(aamm, proceso) del caso abierto, o None (y avisa) si falta o si en las
+        casillas de arriba hay elegido otro: el nombre saldria equivocado."""
+        aamm, proceso = self.var_aamm.get().strip(), self.var_proceso.get().strip()
+        elegido = self._seleccion()
+        if aamm and proceso and elegido[:2] == (aamm, proceso):
+            return aamm, proceso
+        abierto = _balance.nombre_de_clave(self._clave_abierta()) or "ninguno"
+        messagebox.showwarning(
+            "Revisa el balance",
+            f"Arriba está elegido {elegido[2]}, pero el abierto es {abierto}.\n\n"
+            "Ábrelo primero con «Ir a este balance» o «Examinar».")
+        return None
+
+    def actualizar_nombres(self):
+        """Deja los nombres de los entregables con el proceso del balance abierto
+        (pre, def, R01P... -> R01D). Ver revisor/nombres.py."""
+        if self.trabajando or self.avisar_si_bloqueado():
+            return
+        if not self.actualizar(motivo="previo a actualizar nombres"):
+            return
+        vista = self._balance_a_la_vista()
+        if vista is None:
+            return
+        proceso, titulo = vista[1], "Actualizar nombres"
+        try:
+            cambios, repetidos = _nombres.planear(
+                Path(self.var_base.get()), proceso, _balance.procesos_de(self.cfg))
+        except OSError as e:
+            messagebox.showerror(titulo, str(e))
+            return
+        no_van = ""
+        if repetidos:
+            no_van = ("Estos no se cambian, porque quedarían con el mismo nombre "
+                      "que otro:\n\n" + "\n".join(f"  {p.name}" for p, _n in repetidos))
+        if not cambios:
+            messagebox.showinfo(titulo, no_van or f"Todos los nombres ya dicen {proceso}.")
+            return
+        lista = "\n".join(f"  {nuevo}" for _p, nuevo in cambios)
+        if not messagebox.askyesno(
+                titulo, f"Estos archivos van a quedar así:\n\n{lista}\n\n"
+                + (no_van + "\n\n" if no_van else "") + "¿Cambiar los nombres?"):
+            return
+        hechos, fallidos = _nombres.renombrar(cambios)
+        for ruta, nuevo in hechos:
+            self.log(f"  RENOMBRADO  {ruta.name}  ->  {nuevo}")
+        for ruta, e in fallidos:
+            self.log(f"  ERROR al renombrar {ruta.name}: {e}")
+        CACHE.renombrar({ruta.name: nuevo for ruta, nuevo in hechos})
+        self.actualizar(motivo="después de actualizar nombres")
+        if fallidos:
+            messagebox.showwarning(
+                titulo, "No se pudo cambiar el nombre de:\n\n"
+                + "\n".join(f"  {ruta.name}" for ruta, _e in fallidos)
+                + "\n\nCiérralos en Excel y vuelve a intentar.")
+
+    def comprimir_entregables(self):
+        """00 Entregables en un .zip con el nombre del balance abierto, al lado de
+        esa carpeta. Ver revisor/comprimir.py. No mira el bloqueo del caso: no
+        cambia ningun archivo suyo."""
+        if self.trabajando:
+            return
+        if not self.actualizar(motivo="previo a comprimir"):
+            return
+        titulo, base = "Comprimir entregables", Path(self.var_base.get())
+        carpeta = resolver_carpeta(base, _entregables.PLANILLAS)
+        if carpeta is None:
+            messagebox.showwarning(titulo, "No existe la carpeta 00 Entregables.")
+            return
+        vista = self._balance_a_la_vista()
+        if vista is None:
+            return
+        destino = base / _comprimir.nombre_zip(*vista)
+        if destino.exists() and not messagebox.askyesno(
+                "Ya existe", f"Ya hay un archivo:\n\n{destino.name}\n\n¿Reemplazarlo?"):
+            return
+        self.trabajando = True
+        self._bloquear(True)
+        self.timer.update(on=True, t0=time.time())
+        self._tick()
+        self.var_estado.set("Comprimiendo...")
+
+        def trabajo():
+            try:
+                resultado = (destino, _comprimir.comprimir(carpeta, destino), None)
+            except Exception as e:
+                resultado = (destino, 0, e)
+            self.cola.put(("fin_comprimir", resultado))
+
+        threading.Thread(target=trabajo, daemon=True).start()
+
+    def _fin_comprimir(self, destino, n, error):
+        self.trabajando = False
+        self.timer["on"] = False
+        self._bloquear(False)
+        self._actualizar_verificaciones()
+        if error is not None:
+            self.var_estado.set("No se pudo comprimir")
+            self.log(f"  ERROR al comprimir: {error}")
+            messagebox.showerror("No se pudo comprimir", str(error))
+            return
+        self.var_estado.set(f"Comprimido {datetime.now():%H:%M:%S}")
+        self.log(f"  COMPRIMIDO  {destino}   ({n} archivos)")
+        if messagebox.askyesno("Comprimido", f"{destino.name}\n\n¿Abrir la carpeta?"):
+            abrir_en_explorador(destino, es_archivo=True)
 
     def _exportar_cprt(self, nid="a_0_cuadros"):
         """Saca la hoja CPRT del cuadro cero a un .csv listo para mandar a pago."""
@@ -3910,6 +4026,9 @@ class Revisor:
                     if w and "lbl_ver" in w:
                         w["lbl_ver"].config(text="NO SE PUDO VERIFICAR", fg=C_FALTA,
                                             bg=C_NEUTRO)
+                elif tipo == "fin_comprimir":
+                    # after y no directo: un aviso abierto no puede frenar la cola.
+                    self.root.after(0, lambda d=dato: self._fin_comprimir(*d))
                 elif tipo == "fin":
                     self.trabajando = False
                     self.timer["on"] = False

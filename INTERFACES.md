@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 3958 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4077 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -53,12 +53,14 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/actualizadores/ventana_chica.py`](#revisor_relq__15min__actualizadoresventana_chicapy) — 350 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/revisor/archivos.py`](#revisor_relq__15min__revisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
+- [`Revisor_Relq/__15min__/revisor/comprimir.py`](#revisor_relq__15min__revisorcomprimirpy) — 72 líneas — «Comprimir entregables»: ``00 Entregables`` en un .zip con el nombre del balanc…
 - [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 402 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/entregables.py`](#revisor_relq__15min__revisorentregablespy) — 64 líneas — Donde estan los entregables que usan los actualizadores.
-- [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 174 líneas — Persistencia del estado de verificaciones y del caché de valores.
+- [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 183 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
+- [`Revisor_Relq/__15min__/revisor/nombres.py`](#revisor_relq__15min__revisornombrespy) — 91 líneas — «Actualizar nombres»: que los entregables terminen en el proceso del balance.
 - [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 688 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
 - [`Revisor_Relq/__15min__/revisor/registro.py`](#revisor_relq__15min__revisorregistropy) — 259 líneas — La bitacora de la ventana (modo 15 minutos): colores, resumen de lo que fallo
 - [`Revisor_Relq/__15min__/revisor/saltados.py`](#revisor_relq__15min__revisorsaltadospy) — 123 líneas — V16 (modo 15 minutos): ¿el cuadro 0 corrige los casos que se saltaron en V14?
@@ -1997,6 +1999,8 @@ Compatibilidad histórica con las dependencias del punto de entrada.
 - `def avisar_si_bloqueado(self)` — True (y lo avisa) si el caso abierto esta bloqueado.
 - `def alternar_bloqueo(self)` — Bloquea o desbloquea el caso abierto (pregunta antes).
 - `def actualizar(self, motivo=None, solo_ids=None)` — Relee la carpeta: reubica los archivos, repinta fechas y recalcula la vigencia de las verificaciones.
+- `def actualizar_nombres(self)` — Deja los nombres de los entregables con el proceso del balance abierto (pre, def, R01P...
+- `def comprimir_entregables(self)` — 00 Entregables en un .zip con el nombre del balance abierto, al lado de esa carpeta.
 - `def estado_verificador(self, vid, _visitados=None)` — OK | VENCIDA | NO CUADRA | NO SE PUDO | SIN VERIFICAR.
 - `def configurar_valores(self)` — Ventana para indicar donde esta cada valor, sin editar el codigo.
 - `def reiniciar_mes(self)` — Borra el estado y los valores guardados del balance ABIERTO, para partir limpio.
@@ -3496,6 +3500,42 @@ que se atrasa la hora que se repite se numera despues de la 24
 
 ---
 
+## `Revisor_Relq/__15min__/revisor/comprimir.py`
+
+> «Comprimir entregables»: ``00 Entregables`` en un .zip con el nombre del balance.
+>
+>     Balance SSCC mayo 2026 - Reliquidación 01 - Preliminar.zip
+>
+> Queda en la carpeta del caso, al lado de ``00 Entregables`` (Italo, 2026-12-29).
+
+**Depende de (del repo):** `archivos`
+
+**Importa:** `__comun__`, `os`, `pathlib`, `re`, `zipfile`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `ETAPAS` | `{'P': 'Preliminar', 'D': 'Definitivo'}` |  |
+| `_SUELTOS` | `dict de 4 claves: 'pre', 'preliminar', 'def', …` |  |
+| `_YA_COMPRIMIDOS` | `('.xlsm', '.xlsx', '.xlsb', '.zip', '.docx', '.pdf')` | Ya vienen comprimidos por dentro: se guardan tal cual, que es mas rapido. |
+
+### Funciones
+
+#### `def nombre_zip(aamm, proceso)`
+
+('2605', 'R01P') -> 'Balance SSCC mayo 2026 - Reliquidación 01 - Preliminar.zip'.
+
+#### `def comprimir(carpeta, destino)`
+
+Arma ``destino`` con todo lo de ``carpeta`` y devuelve cuantos archivos van.
+
+Se escribe en un .tmp y se renombra al final: si algo falla no queda un .zip a
+medias, y el que hubiera sigue como estaba. OSError dice que archivo fallo.
+
+
+---
+
 ## `Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`
 
 > Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
@@ -3680,7 +3720,7 @@ estaba. ``actual`` se borra al final si tenia otro nombre.
 
 > Persistencia del estado de verificaciones y del caché de valores.
 
-**Importa:** `datetime`, `json`
+**Importa:** `datetime`, `json`, `pathlib`
 
 ### Constantes
 
@@ -3719,6 +3759,7 @@ Las dependencias de disco las inyecta el punto de entrada.
 - `def guardar(self)`
 - `def obtener(self, clave, ruta, huella)`
 - `def poner(self, clave, ruta, huella, valor, filas=None)`
+- `def renombrar(self, nombres)` — {nombre viejo: nuevo}.
 - `def descartar(self, claves=None)`
 
 ### Funciones
@@ -3898,6 +3939,47 @@ Inyecta VALORES, CACHE y helpers del punto de entrada sin importarlo.
 Devuelve (valor, mensaje_error_o_None).
 Si el archivo no cambio desde la ultima lectura y se pide exactamente lo
 mismo, devuelve el valor guardado sin abrir el archivo.
+
+
+---
+
+## `Revisor_Relq/__15min__/revisor/nombres.py`
+
+> «Actualizar nombres»: que los entregables terminen en el proceso del balance.
+>
+> Al cerrar un mes hay que cambiar a mano el pre / def / R01P / R01D del nombre de
+> cada archivo (Italo, 2026-12-29). Aca se calcula y se hace el cambio: el proceso
+> viejo se reemplaza en su lugar, si no hay ninguno se agrega y si ya esta bien no se
+> toca. El AAMM no se toca nunca. Solo cambia el nombre: el contenido y la fecha
+> quedan igual, asi que las verificaciones siguen vigentes.
+
+**Depende de (del repo):** `archivos`, `entregables`
+
+**Importa:** `os`, `pathlib`, `re`
+
+### Constantes
+
+| Nombre | Valor | |
+|---|---|---|
+| `_CONOCIDOS` | `tupla de 10 elementos: 'R\\d{2}[A-Z]', 'pre', 'prel', …` | Como se escribe un proceso en los nombres, ademas de los del balance. |
+| `_RE_VERSION` | `re.compile('[_ -]v\\d+$', re.IGNORECASE)` | Version al final: el proceso que falta se agrega antes («_R01D_v2»). |
+| `_RE_ENTREGABLE` | `re.compile('^(\\d+_\|calculo_sobrecostossscc\|cprt_)')` | A estos se les agrega el proceso si no traen ninguno. |
+
+### Funciones
+
+#### `def nombre_nuevo(nombre, proceso, procesos=())`
+
+El nombre con el proceso que corresponde (el mismo si ya esta bien).
+
+#### `def planear(base, proceso, procesos=())`
+
+(cambios, repetidos): dos listas de (ruta, nombre_nuevo). En repetidos van
+los que no se pueden cambiar porque el nombre nuevo ya lo tiene otro archivo.
+
+#### `def renombrar(cambios)`
+
+Hace los cambios. Devuelve (hechos, fallidos): [(ruta, nombre)] y
+[(ruta, error)]. Si uno falla (abierto en Excel) sigue con los demas.
 
 
 ---
@@ -5753,7 +5835,7 @@ Cada una es un punto donde un cambio hay que hacerlo en varios lados a la vez. C
 | `DIR_REVISOR` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py`, `Revisor_Relq/Herramientas/Consolidado_tabulado.py`, `Revisor_Relq/Herramientas/Exporta_Retiros.py`, `Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py` |
 | `DIR_SCRIPT` | `Revisor_Relq/Revisor_Reliquidacion.py`, `Revisor_Relq/Revisor_Reliquidacion_15min.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_Sobrecostos.py`, `Revisor_Relq/__15min__/actualizadores/Reorganiza_SC_Cfrec.py`, `Revisor_Relq/__Horario__/actualizadores/Actualiza_Access_P9.py`, `Revisor_Relq/__Horario__/actualizadores/Actualiza_Cuadro0.py`, `Revisor_Relq/__Horario__/actualizadores/Actualiza_Energia.py`, `Revisor_Relq/__Horario__/actualizadores/Actualiza_SC_CO.py`, `Revisor_Relq/__Horario__/actualizadores/Carga_Retiros.py`, `Revisor_Relq/__Horario__/actualizadores/Prorratear.py` |
 | `EPS_CERO` | `Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`, `Revisor_Relq/__15min__/actualizadores/Actualiza_Pagos_Varios.py` |
-| `ETAPAS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
+| `ETAPAS` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py`, `Revisor_Relq/__15min__/revisor/comprimir.py` |
 | `ETIQUETA` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `ETIQUETA_SLOT` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |
 | `FALTAN` | `Revisor_Relq/Herramientas/Comparador_Etapas.py`, `Revisor_Relq/Herramientas/Comparador_Tabulado.py` |

@@ -2,6 +2,7 @@
 
 from datetime import datetime
 import json
+from pathlib import Path
 
 
 ARCHIVO_ESTADO = "_revisor_verificaciones.json"
@@ -151,6 +152,14 @@ class CacheValores:
             "filas": filas,
             "leido": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         }
+        self.guardar()
+
+    def renombrar(self, nombres):
+        """{nombre viejo: nuevo}. El contenido no cambio, asi que lo leido sirve."""
+        for reg in self.data.values():
+            if reg.get("archivo") in nombres:
+                reg["archivo"] = nombres[reg["archivo"]]
+                reg["ruta"] = str(Path(reg["ruta"]).with_name(reg["archivo"]))
         self.guardar()
 
     def descartar(self, claves=None):

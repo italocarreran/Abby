@@ -755,6 +755,17 @@ y el paquete `revisor/`, salvo lo indicado).
   conservan los id `a_3_p9`, `a_5_p9`,
   `a_6_p9` y `a_calc_sscc_01`, porque con ellos está guardado el estado de los meses. Los
   actualizadores usan la misma `entregables.buscar`. Pruebas: `test_entregables.py`.
+- **«Actualizar nombres»** (Italo, 2026-12-29, `revisor/nombres.py`): botón del
+  recuadro del balance que deja los archivos de `00 Entregables` y su
+  `01 Sobrecostos` con el proceso del balance abierto. Reemplaza el que haya (pre,
+  def, R01P...), lo agrega si falta y no toca el AAMM ni el `_v2`. Pregunta una vez
+  con la lista; nunca pisa otro archivo. Las entradas (`01 Sobrecostos`,
+  `04 Planilla 9`) no se tocan. La fecha no cambia: las verificaciones siguen
+  vigentes y la caché pasa al nombre nuevo. Pruebas: `test_nombres.py`.
+- **«Comprimir entregables»** (Italo, 2026-12-29, `revisor/comprimir.py`): deja
+  `00 Entregables` en la carpeta del caso como «Balance SSCC mayo 2026 -
+  Reliquidación 01 - Preliminar.zip»; mes, año, número y etapa salen del balance
+  abierto (R01P, R02D...). Pruebas: `test_comprimir.py`.
 
 ### `Revisor_Relq/__15min__/actualizadores/ventana_chica.py` — ventana común (2026-10-30)
 
