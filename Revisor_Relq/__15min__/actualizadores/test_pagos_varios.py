@@ -234,6 +234,19 @@ class PagosVarios(unittest.TestCase):
             ("30/09/2026 23:30", 1.0, 2879), ("30/09/2026 23:45", 1.0, 2880)])
         self.assertEqual(av, [])
 
+    def test_subastas_de_abril_con_la_hora_extra(self):
+        # Abril 2026: el sabado 4 tiene 25 horas y las horas llegan a 721.
+        escribir_xlsx(self.rutas["p3"], {"DB": bloque(
+            {"clave": "BD", "tipo": "BE", "central": "BF", "hora": "BG", "pago": "BH"}, 2, [
+                {"clave": 2604, "tipo": "CPF(+)", "central": "A", "pago": 4.0, "hora": h}
+                for h in (96, 97, 98, 721)])})
+        filas, av = pv.leer_fuente(self.rutas["p3"], pv.FUENTES_POR_NOMBRE["SUBASTAS"],
+                                   (2026, 4), lambda *_: None)
+        self.assertEqual([(f[0], f[5]) for f in filas[::4]], [
+            ("04/04/2026 23:00", 381), ("04/04/2026 23:00", 385),
+            ("05/04/2026 00:00", 389), ("30/04/2026 23:00", 2881)])
+        self.assertEqual((len(filas), av), (16, []))
+
     def test_bloque_en_su_hora(self):
         self.assertEqual(pv.bloque_en_su_hora(7, 2), 7)       # ya en cuartos
         self.assertEqual(pv.bloque_en_su_hora(9, 2), 5)
