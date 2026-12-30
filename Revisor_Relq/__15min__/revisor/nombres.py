@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 
 from .archivos import es_copia, es_temporal, normalizar, resolver_carpeta
+from .comprimir import es_comprimido_del_balance
 from .entregables import EXTENSIONES, PLANILLAS, SOBRECOSTOS
 
 # Como se escribe un proceso en los nombres, ademas de los del balance.
@@ -59,7 +60,8 @@ def planear(base, proceso, procesos=()):
         ocupados = [p.name.lower() for p in archivos]
         pedidos = []
         for p in archivos:
-            if es_temporal(p.name) or p.suffix.lower() == ".tmp" or es_copia(p.stem):
+            if (es_temporal(p.name) or p.suffix.lower() == ".tmp" or es_copia(p.stem)
+                    or es_comprimido_del_balance(p.name)):
                 continue
             nuevo = nombre_nuevo(p.name, proceso, procesos)
             if nuevo != p.name:

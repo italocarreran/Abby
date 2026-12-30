@@ -2775,9 +2775,9 @@ class Revisor:
                 + "\n\nCiérralos en Excel y vuelve a intentar.")
 
     def comprimir_entregables(self):
-        """00 Entregables en un .zip con el nombre del balance abierto, al lado de
-        esa carpeta. Ver revisor/comprimir.py. No mira el bloqueo del caso: no
-        cambia ningun archivo suyo."""
+        """Todo 00 Entregables en un .zip con el nombre del balance abierto, ahi
+        mismo; el .zip anterior se conserva como v1, v2... Ver revisor/comprimir.py.
+        No mira el bloqueo del caso: no cambia ninguna planilla."""
         if self.trabajando:
             return
         if not self.actualizar(motivo="previo a comprimir"):
@@ -2790,10 +2790,7 @@ class Revisor:
         vista = self._balance_a_la_vista()
         if vista is None:
             return
-        destino = base / _comprimir.nombre_zip(*vista)
-        if destino.exists() and not messagebox.askyesno(
-                "Ya existe", f"Ya hay un archivo:\n\n{destino.name}\n\n¿Reemplazarlo?"):
-            return
+        destino = carpeta / _comprimir.nombre_zip(*vista)
         self.trabajando = True
         self._bloquear(True)
         self.timer.update(on=True, t0=time.time())
@@ -2802,14 +2799,14 @@ class Revisor:
 
         def trabajo():
             try:
-                resultado = (destino, _comprimir.comprimir(carpeta, destino), None)
+                resultado = (destino, *_comprimir.comprimir(carpeta, destino), None)
             except Exception as e:
-                resultado = (destino, 0, e)
+                resultado = (destino, 0, None, e)
             self.cola.put(("fin_comprimir", resultado))
 
         threading.Thread(target=trabajo, daemon=True).start()
 
-    def _fin_comprimir(self, destino, n, error):
+    def _fin_comprimir(self, destino, n, anterior, error):
         self.trabajando = False
         self.timer["on"] = False
         self._bloquear(False)
@@ -2821,7 +2818,12 @@ class Revisor:
             return
         self.var_estado.set(f"Comprimido {datetime.now():%H:%M:%S}")
         self.log(f"  COMPRIMIDO  {destino}   ({n} archivos)")
-        if messagebox.askyesno("Comprimido", f"{destino.name}\n\n¿Abrir la carpeta?"):
+        guardado = ""
+        if anterior is not None:
+            self.log(f"     el anterior quedó como {anterior.name}")
+            guardado = f"El anterior quedó como:\n{anterior.name}\n\n"
+        if messagebox.askyesno(
+                "Comprimido", f"{destino.name}\n\n{guardado}¿Abrir la carpeta?"):
             abrir_en_explorador(destino, es_archivo=True)
 
     def _exportar_cprt(self, nid="a_0_cuadros"):

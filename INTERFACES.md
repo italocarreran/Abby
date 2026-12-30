@@ -41,7 +41,7 @@ Convenciones de esta página:
 - [`Revisor_Relq/Herramientas/Exporta_Retiros.py`](#revisor_relqherramientasexporta_retirospy) — 535 líneas — Exporta_Retiros.py
 - [`Revisor_Relq/Herramientas/Paga-Recibe_planilla01.py`](#revisor_relqherramientaspaga-recibe_planilla01py) — 242 líneas
 - [`Revisor_Relq/Revisor_Reliquidacion.py`](#revisor_relqrevisor_reliquidacionpy) — 4088 líneas — Revisor de entregables - CASO RELIQUIDACION
-- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4077 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
+- [`Revisor_Relq/Revisor_Reliquidacion_15min.py`](#revisor_relqrevisor_reliquidacion_15minpy) — 4079 líneas — Revisor de entregables - CASO RELIQUIDACION (15 minutos)
 - [`Revisor_Relq/__15min__/Reemplazos REUC/ActualizaRemplazos.py`](#revisor_relq__15min__reemplazos-reucactualizaremplazospy) — 1610 líneas — ActualizaRemplazos.py
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro0.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro0py) — 700 líneas — Actualiza Cuadro 0 (0_CUADROS_RELIQUIDACION SSCC)
 - [`Revisor_Relq/__15min__/actualizadores/Actualiza_Cuadro1.py`](#revisor_relq__15min__actualizadoresactualiza_cuadro1py) — 685 líneas — Actualiza la hoja "01.SSCC_Recurso_Técnico" de 1_CUADROS_PAGO_SSCC (15 MIN)
@@ -53,14 +53,14 @@ Convenciones de esta página:
 - [`Revisor_Relq/__15min__/actualizadores/ventana_chica.py`](#revisor_relq__15min__actualizadoresventana_chicapy) — 350 líneas — Ventana chica comun de los actualizadores — VERSION 15 MIN
 - [`Revisor_Relq/__15min__/revisor/archivos.py`](#revisor_relq__15min__revisorarchivospy) — 192 líneas — Búsqueda de carpetas y archivos con caché acotada a una relectura.
 - [`Revisor_Relq/__15min__/revisor/cambio_hora.py`](#revisor_relq__15min__revisorcambio_horapy) — 252 líneas — Cambios de hora de Chile, detectados solos a partir del AAMM.
-- [`Revisor_Relq/__15min__/revisor/comprimir.py`](#revisor_relq__15min__revisorcomprimirpy) — 72 líneas — «Comprimir entregables»: ``00 Entregables`` en un .zip con el nombre del balanc…
+- [`Revisor_Relq/__15min__/revisor/comprimir.py`](#revisor_relq__15min__revisorcomprimirpy) — 97 líneas — «Comprimir entregables»: ``00 Entregables`` en un .zip con el nombre del balanc…
 - [`Revisor_Relq/__15min__/revisor/diagnostico_planilla4.py`](#revisor_relq__15min__revisordiagnostico_planilla4py) — 402 líneas — Resumen en palabras de por que no cuadra V14 (modo 15 minutos).
 - [`Revisor_Relq/__15min__/revisor/embalses.py`](#revisor_relq__15min__revisorembalsespy) — 75 líneas — Centrales de embalse que se agregaron (o descartaron) desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/entregables.py`](#revisor_relq__15min__revisorentregablespy) — 64 líneas — Donde estan los entregables que usan los actualizadores.
 - [`Revisor_Relq/__15min__/revisor/estado.py`](#revisor_relq__15min__revisorestadopy) — 183 líneas — Persistencia del estado de verificaciones y del caché de valores.
 - [`Revisor_Relq/__15min__/revisor/lanzamiento.py`](#revisor_relq__15min__revisorlanzamientopy) — 246 líneas — Traspaso y lanzamiento de los actualizadores desde el Revisor.
 - [`Revisor_Relq/__15min__/revisor/lectores.py`](#revisor_relq__15min__revisorlectorespy) — 725 líneas — Adaptadores de lectura Excel usados por los verificadores del Revisor.
-- [`Revisor_Relq/__15min__/revisor/nombres.py`](#revisor_relq__15min__revisornombrespy) — 91 líneas — «Actualizar nombres»: que los entregables terminen en el proceso del balance.
+- [`Revisor_Relq/__15min__/revisor/nombres.py`](#revisor_relq__15min__revisornombrespy) — 93 líneas — «Actualizar nombres»: que los entregables terminen en el proceso del balance.
 - [`Revisor_Relq/__15min__/revisor/planilla4.py`](#revisor_relq__15min__revisorplanilla4py) — 688 líneas — V14 (modo 15 minutos): la planilla 4 contra las planillas de donde sale.
 - [`Revisor_Relq/__15min__/revisor/registro.py`](#revisor_relq__15min__revisorregistropy) — 259 líneas — La bitacora de la ventana (modo 15 minutos): colores, resumen de lo que fallo
 - [`Revisor_Relq/__15min__/revisor/saltados.py`](#revisor_relq__15min__revisorsaltadospy) — 123 líneas — V16 (modo 15 minutos): ¿el cuadro 0 corrige los casos que se saltaron en V14?
@@ -2000,7 +2000,7 @@ Compatibilidad histórica con las dependencias del punto de entrada.
 - `def alternar_bloqueo(self)` — Bloquea o desbloquea el caso abierto (pregunta antes).
 - `def actualizar(self, motivo=None, solo_ids=None)` — Relee la carpeta: reubica los archivos, repinta fechas y recalcula la vigencia de las verificaciones.
 - `def actualizar_nombres(self)` — Deja los nombres de los entregables con el proceso del balance abierto (pre, def, R01P...
-- `def comprimir_entregables(self)` — 00 Entregables en un .zip con el nombre del balance abierto, al lado de esa carpeta.
+- `def comprimir_entregables(self)` — Todo 00 Entregables en un .zip con el nombre del balance abierto, ahi mismo; el .zip anterior se conserva como v1, v2..…
 - `def estado_verificador(self, vid, _visitados=None)` — OK | VENCIDA | NO CUADRA | NO SE PUDO | SIN VERIFICAR.
 - `def configurar_valores(self)` — Ventana para indicar donde esta cada valor, sin editar el codigo.
 - `def reiniciar_mes(self)` — Borra el estado y los valores guardados del balance ABIERTO, para partir limpio.
@@ -3506,7 +3506,9 @@ que se atrasa la hora que se repite se numera despues de la 24
 >
 >     Balance SSCC mayo 2026 - Reliquidación 01 - Preliminar.zip
 >
-> Queda en la carpeta del caso, al lado de ``00 Entregables`` (Italo, 2026-12-29).
+> Queda dentro de ``00 Entregables`` y lleva todo lo que hay ahi, con subcarpetas y el
+> comprimido de antecedentes. Los de versiones anteriores se conservan y no van adentro:
+> al comprimir de nuevo, el que habia pasa a «... - v1.zip» (Italo, 2026-12-29).
 
 **Depende de (del repo):** `archivos`
 
@@ -3516,6 +3518,7 @@ que se atrasa la hora que se repite se numera despues de la 24
 
 | Nombre | Valor | |
 |---|---|---|
+| `_RE_BALANCE` | `re.compile('^balance[ _-]+sscc\\b.*\\.(zip\|rar\|7z)$')` |  |
 | `ETAPAS` | `{'P': 'Preliminar', 'D': 'Definitivo'}` |  |
 | `_SUELTOS` | `dict de 4 claves: 'pre', 'preliminar', 'def', …` |  |
 | `_YA_COMPRIMIDOS` | `('.xlsm', '.xlsx', '.xlsb', '.zip', '.docx', '.pdf')` | Ya vienen comprimidos por dentro: se guardan tal cual, que es mas rapido. |
@@ -3526,9 +3529,19 @@ que se atrasa la hora que se repite se numera despues de la 24
 
 ('2605', 'R01P') -> 'Balance SSCC mayo 2026 - Reliquidación 01 - Preliminar.zip'.
 
+#### `def es_comprimido_del_balance(nombre)`
+
+True si es el comprimido de un balance: el de ahora o uno anterior.
+
+#### `def ruta_anterior(destino)`
+
+Con que nombre se guarda el que ya habia: el primer « - vN» libre, despues
+del numero mas alto, para que el orden diga cual es mas viejo.
+
 #### `def comprimir(carpeta, destino)`
 
-Arma ``destino`` con todo lo de ``carpeta`` y devuelve cuantos archivos van.
+Arma ``destino`` con todo lo de ``carpeta``. Devuelve (cuantos archivos van,
+con que nombre quedo guardado el anterior o None).
 
 Se escribe en un .tmp y se renombra al final: si algo falla no queda un .zip a
 medias, y el que hubiera sigue como estaba. OSError dice que archivo fallo.
@@ -3953,7 +3966,7 @@ mismo, devuelve el valor guardado sin abrir el archivo.
 > toca. El AAMM no se toca nunca. Solo cambia el nombre: el contenido y la fecha
 > quedan igual, asi que las verificaciones siguen vigentes.
 
-**Depende de (del repo):** `archivos`, `entregables`
+**Depende de (del repo):** `archivos`, `comprimir`, `entregables`
 
 **Importa:** `os`, `pathlib`, `re`
 

@@ -60,6 +60,7 @@ class CarpetaTests(unittest.TestCase):
                          (ent, "4_REM_2603_pre.xlsx"), (ent, "4_REM_2603_def.xlsx"),
                          (ent, "~$0_CUADROS_2603_R01P.xlsm"),
                          (ent, "0_CUADROS_2603_R01P - copia.xlsm"),
+                         (ent, "Balance SSCC marzo 2026 - Reliquidación 01 - Preliminar.zip"),
                          (sob, "Cálculo_SobrecostosSSCC_2603_R01P.xlsm"),
                          (p9, "Prorrata_Retiros_2603_R01P.xlsx")):
                 (d / n).write_text(n)

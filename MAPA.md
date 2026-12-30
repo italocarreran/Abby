@@ -762,10 +762,11 @@ y el paquete `revisor/`, salvo lo indicado).
   con la lista; nunca pisa otro archivo. Las entradas (`01 Sobrecostos`,
   `04 Planilla 9`) no se tocan. La fecha no cambia: las verificaciones siguen
   vigentes y la caché pasa al nombre nuevo. Pruebas: `test_nombres.py`.
-- **«Comprimir entregables»** (Italo, 2026-12-29, `revisor/comprimir.py`): deja
-  `00 Entregables` en la carpeta del caso como «Balance SSCC mayo 2026 -
-  Reliquidación 01 - Preliminar.zip»; mes, año, número y etapa salen del balance
-  abierto (R01P, R02D...). Pruebas: `test_comprimir.py`.
+- **«Comprimir entregables»** (Italo, 2026-12-29, `revisor/comprimir.py`): comprime
+  todo `00 Entregables` (subcarpetas y el zip de antecedentes incluidos) ahí mismo, como
+  «Balance SSCC mayo 2026 - Reliquidación 01 - Preliminar.zip»; mes, año, número y
+  etapa salen del balance abierto (R01P, R02D...). Los «Balance SSCC ...» anteriores
+  no van adentro ni se borran: el que había pasa a «... - v1.zip», v2, etc. Pruebas: `test_comprimir.py`.
 
 ### `Revisor_Relq/__15min__/actualizadores/ventana_chica.py` — ventana común (2026-10-30)
 

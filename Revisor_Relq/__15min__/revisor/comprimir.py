@@ -2,7 +2,9 @@
 
     Balance SSCC mayo 2026 - Reliquidación 01 - Preliminar.zip
 
-Queda en la carpeta del caso, al lado de ``00 Entregables`` (Italo, 2026-12-29).
+Queda dentro de ``00 Entregables`` y lleva todo lo que hay ahi, con subcarpetas y el
+comprimido de antecedentes. Los de versiones anteriores se conservan y no van adentro:
+al comprimir de nuevo, el que habia pasa a «... - v1.zip» (Italo, 2026-12-29).
 """
 
 import os
@@ -12,7 +14,9 @@ import zipfile
 
 from __comun__ import balance as _balance
 
-from .archivos import es_temporal
+from .archivos import es_temporal, normalizar
+
+_RE_BALANCE = re.compile(r"^balance[ _-]+sscc\b.*\.(zip|rar|7z)$")
 
 ETAPAS = {"P": "Preliminar", "D": "Definitivo"}
 _SUELTOS = {"pre": "Preliminar", "preliminar": "Preliminar",
@@ -34,19 +38,37 @@ def nombre_zip(aamm, proceso):
     return f"Balance SSCC {mes.lower()} {ano} - {fin}.zip"
 
 
+def es_comprimido_del_balance(nombre):
+    """True si es el comprimido de un balance: el de ahora o uno anterior."""
+    return bool(_RE_BALANCE.search(normalizar(nombre)))
+
+
+def ruta_anterior(destino):
+    """Con que nombre se guarda el que ya habia: el primer « - vN» libre, despues
+    del numero mas alto, para que el orden diga cual es mas viejo."""
+    destino = Path(destino)
+    patron = re.compile(re.escape(destino.stem) + r" - v(\d+)", re.IGNORECASE)
+    usados = [int(m.group(1)) for p in destino.parent.glob("*.zip")
+              if (m := patron.fullmatch(p.stem))]
+    return destino.with_name(f"{destino.stem} - v{max(usados, default=0) + 1}.zip")
+
+
 def _archivos(carpeta):
     for p in sorted(Path(carpeta).rglob("*")):
         if (p.is_file() and not es_temporal(p.name)
-                and p.suffix.lower() != ".tmp" and p.name.lower() != "thumbs.db"):
+                and p.suffix.lower() != ".tmp" and p.name.lower() != "thumbs.db"
+                and not es_comprimido_del_balance(p.name)):
             yield p
 
 
 def comprimir(carpeta, destino):
-    """Arma ``destino`` con todo lo de ``carpeta`` y devuelve cuantos archivos van.
+    """Arma ``destino`` con todo lo de ``carpeta``. Devuelve (cuantos archivos van,
+    con que nombre quedo guardado el anterior o None).
 
     Se escribe en un .tmp y se renombra al final: si algo falla no queda un .zip a
     medias, y el que hubiera sigue como estaba. OSError dice que archivo fallo."""
     destino = Path(destino)
+    anterior = None
     tmp = destino.with_name(destino.name + ".tmp")
     n = 0
     try:
@@ -63,10 +85,13 @@ def comprimir(carpeta, destino):
                 n += 1
         if not n:
             raise OSError("La carpeta 00 Entregables está vacía.")
-        os.replace(tmp, destino)
+        if destino.exists():
+            anterior = ruta_anterior(destino)
+            os.rename(destino, anterior)
+        os.rename(tmp, destino)
     finally:
         try:
             tmp.unlink()
         except OSError:
             pass
-    return n
+    return n, anterior

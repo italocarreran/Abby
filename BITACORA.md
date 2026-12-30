@@ -89,9 +89,10 @@ entradas quedan igual. Probado con carpetas inventadas en Linux; falta en Window
 con los archivos reales. Si una planilla tiene vínculos de Excel a otra, siguen
 apuntando al nombre anterior, igual que al renombrar a mano.
 
-«Comprimir entregables» (`revisor/comprimir.py`) deja el .zip en la carpeta del
-caso. Elegido por Claude: ahí va, con los archivos directo adentro, y R01D se
-escribe «Definitivo».
+«Comprimir entregables» (`revisor/comprimir.py`) deja el .zip dentro de
+`00 Entregables` con todo lo que hay ahí, menos los comprimidos de versiones
+anteriores, que se conservan (Italo). Elegido por Claude: el nuevo queda con el nombre
+limpio y el que había pasa a « - v1», y R01D se escribe «Definitivo».
 
 ---
 
