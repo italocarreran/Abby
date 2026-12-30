@@ -201,60 +201,60 @@ VALORES = {
     # contra cero.
     "DESCUADRE_CPRT": {
         "tipo": "excel", "archivo": "a_0_cuadros", "hoja": "CPRT", "celda": "I3",
-        "etiqueta": "Descuadre del cuadro de pago (CPRT!I3 = I2 - I1)",
+        "etiqueta": "Descuadre del cuadro de pago (total de origen menos total del cuadro)",
     },
     "P3_RES_D7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN", "celda": "D7",
-                  "etiqueta": "Planilla 3  RESUMEN!D7"},
+                  "etiqueta": "Planilla 3, RESUMEN, Cuadro N° 1, Total Recibe"},
     "P3_RES_E7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN", "celda": "E7",
-                  "etiqueta": "Planilla 3  RESUMEN!E7"},
+                  "etiqueta": "Planilla 3, RESUMEN, Cuadro N° 1, Total Paga"},
     "P3_RES_F7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN", "celda": "F7",
-                  "etiqueta": "Planilla 3  RESUMEN!F7"},
+                  "etiqueta": "Planilla 3, RESUMEN, Cuadro N° 1, Neto"},
     "P3_RES_L7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN", "celda": "L7",
-                  "etiqueta": "Planilla 3  RESUMEN!L7"},
+                  "etiqueta": "Planilla 3, RESUMEN, Cuadro N° 2, Total Recibe"},
     "P3_RES_M7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN", "celda": "M7",
-                  "etiqueta": "Planilla 3  RESUMEN!M7"},
+                  "etiqueta": "Planilla 3, RESUMEN, Cuadro N° 2, Total Paga"},
     "P3_RES_N7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN", "celda": "N7",
-                  "etiqueta": "Planilla 3  RESUMEN!N7"},
+                  "etiqueta": "Planilla 3, RESUMEN, Cuadro N° 2, Neto"},
     "P3_RES_U7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN", "celda": "U7",
-                  "etiqueta": "Planilla 3  RESUMEN!U7  (total Subastas)"},
+                  "etiqueta": "Planilla 3, RESUMEN, Totalizador, Total Recibe"},
     "P3_RES_V7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN", "celda": "V7",
-                  "etiqueta": "Planilla 3  RESUMEN!V7"},
+                  "etiqueta": "Planilla 3, RESUMEN, Totalizador, Total Paga"},
     "P3_RES_W7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN", "celda": "W7",
-                  "etiqueta": "Planilla 3  RESUMEN!W7"},
+                  "etiqueta": "Planilla 3, RESUMEN, Totalizador, Neto"},
     "P3_DES_D7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN_DESGLOSADO",
-                  "celda": "D7", "etiqueta": "Planilla 3  RESUMEN_DESGLOSADO!D7"},
+                  "celda": "D7", "etiqueta": "Planilla 3, RESUMEN_DESGLOSADO, Cuadro N° 1, Total Recibe"},
     "P3_DES_E7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN_DESGLOSADO",
-                  "celda": "E7", "etiqueta": "Planilla 3  RESUMEN_DESGLOSADO!E7"},
+                  "celda": "E7", "etiqueta": "Planilla 3, RESUMEN_DESGLOSADO, Cuadro N° 1, Total Paga"},
     "P3_DES_F7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN_DESGLOSADO",
-                  "celda": "F7", "etiqueta": "Planilla 3  RESUMEN_DESGLOSADO!F7"},
+                  "celda": "F7", "etiqueta": "Planilla 3, RESUMEN_DESGLOSADO, Cuadro N° 1, Neto"},
     "P3_DES_K7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN_DESGLOSADO",
-                  "celda": "K7", "etiqueta": "Planilla 3  RESUMEN_DESGLOSADO!K7"},
+                  "celda": "K7", "etiqueta": "Planilla 3, RESUMEN_DESGLOSADO, Cuadro N° 2, Total Recibe"},
     "P3_DES_L7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN_DESGLOSADO",
-                  "celda": "L7", "etiqueta": "Planilla 3  RESUMEN_DESGLOSADO!L7"},
+                  "celda": "L7", "etiqueta": "Planilla 3, RESUMEN_DESGLOSADO, Cuadro N° 2, Total Paga"},
     "P3_DES_M7": {"tipo": "excel", "archivo": "a_3_p9", "hoja": "RESUMEN_DESGLOSADO",
-                  "celda": "M7", "etiqueta": "Planilla 3  RESUMEN_DESGLOSADO!M7"},
+                  "celda": "M7", "etiqueta": "Planilla 3, RESUMEN_DESGLOSADO, Cuadro N° 2, Neto"},
 
     # 5_REMUNERACION_CRA  (maestro)
     "P5_D7": {"tipo": "excel", "archivo": "a_5_p9", "hoja": "RESUMEN", "celda": "D7",
-              "etiqueta": "Planilla 5  RESUMEN!D7  (total CRA)"},
+              "etiqueta": "Planilla 5, RESUMEN, CRA, Total Recibe"},
     "P5_E7": {"tipo": "excel", "archivo": "a_5_p9", "hoja": "RESUMEN", "celda": "E7",
-              "etiqueta": "Planilla 5  RESUMEN!E7"},
+              "etiqueta": "Planilla 5, RESUMEN, CRA, Total Paga"},
     "P5_F7": {"tipo": "excel", "archivo": "a_5_p9", "hoja": "RESUMEN", "celda": "F7",
-              "etiqueta": "Planilla 5  RESUMEN!F7"},
+              "etiqueta": "Planilla 5, RESUMEN, CRA, Neto"},
 
     # 6_REMUNERACION_REA_Y_CO_ERNC  (maestro)
     "P6_E7": {"tipo": "excel", "archivo": "a_6_p9", "hoja": "RESUMEN", "celda": "E7",
-              "etiqueta": "Planilla 6  RESUMEN!E7  (total REA)"},
+              "etiqueta": "Planilla 6, RESUMEN, REA, Total Recibe"},
     "P6_F7": {"tipo": "excel", "archivo": "a_6_p9", "hoja": "RESUMEN", "celda": "F7",
-              "etiqueta": "Planilla 6  RESUMEN!F7"},
+              "etiqueta": "Planilla 6, RESUMEN, REA, Total Paga"},
     "P6_G7": {"tipo": "excel", "archivo": "a_6_p9", "hoja": "RESUMEN", "celda": "G7",
-              "etiqueta": "Planilla 6  RESUMEN!G7"},
+              "etiqueta": "Planilla 6, RESUMEN, REA, Neto"},
     "P6_L7": {"tipo": "excel", "archivo": "a_6_p9", "hoja": "RESUMEN", "celda": "L7",
-              "etiqueta": "Planilla 6  RESUMEN!L7  (total CO-ERNC)"},
+              "etiqueta": "Planilla 6, RESUMEN, CO, Total Recibe"},
     "P6_M7": {"tipo": "excel", "archivo": "a_6_p9", "hoja": "RESUMEN", "celda": "M7",
-              "etiqueta": "Planilla 6  RESUMEN!M7"},
+              "etiqueta": "Planilla 6, RESUMEN, CO, Total Paga"},
     "P6_N7": {"tipo": "excel", "archivo": "a_6_p9", "hoja": "RESUMEN", "celda": "N7",
-              "etiqueta": "Planilla 6  RESUMEN!N7"},
+              "etiqueta": "Planilla 6, RESUMEN, CO, Neto"},
 
     # 9_Pagos_Retiros_AAMM_*.csv  (en 00 Entregables; en 15 minutos es un csv).
     # Total de la columna J (Pago). Hoja "(csv)": ver los PV_* de pagos_varios.
@@ -262,7 +262,7 @@ VALORES = {
         "tipo": "excel_col", "archivo": "a_9_pagos",
         "hoja": "(csv)", "columna": "J", "fila_inicio": 2,
         "columna_filtro": "", "valores_filtro": [],
-        "etiqueta": "Planilla 9 (csv): suma de Pago (J)",
+        "etiqueta": "Planilla 9, total de los pagos",
     },
     # El mismo total sin SCMT ni OTRO, que no pasan por la planilla 1 (van por
     # otro camino; usuaria, 2026-11-23). Se excluye en vez de listar los tipos
@@ -272,23 +272,23 @@ VALORES = {
         "hoja": "(csv)", "columna": "J", "fila_inicio": 2,
         "columna_filtro": "H", "valores_filtro": [],
         "excluir_filtro": ["SCMT", "OTRO"],
-        "etiqueta": "Planilla 9 (csv): Pago (J) sin SCMT ni OTRO (H)",
+        "etiqueta": "Planilla 9, total de los pagos sin SCMT ni OTRO",
     },
     # 1_CUADROS_PAGO_SSCC, hoja RESUMEN
     "P1_C10": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C10",
-               "etiqueta": "1_CUADROS_PAGO  C10"},
+               "etiqueta": "Planilla 1, RESUMEN, total SC_SSCC"},
     "P1_C11": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C11",
-               "etiqueta": "1_CUADROS_PAGO  C11"},
+               "etiqueta": "Planilla 1, RESUMEN, total CO"},
     "P1_C12": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C12",
-               "etiqueta": "1_CUADROS_PAGO  C12"},
+               "etiqueta": "Planilla 1, RESUMEN, total CO_ERNC"},
     "P1_C14": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C14",
-               "etiqueta": "1_CUADROS_PAGO  C14"},
+               "etiqueta": "Planilla 1, RESUMEN, total REA"},
     "P1_C15": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C15",
-               "etiqueta": "1_CUADROS_PAGO  C15"},
+               "etiqueta": "Planilla 1, RESUMEN, total CRA"},
     "P1_C16": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN", "celda": "C16",
-               "etiqueta": "1_CUADROS_PAGO  C16 (BESS)"},
+               "etiqueta": "Planilla 1, RESUMEN, total BESS"},
     "P1_C17_C25": {"tipo": "excel", "archivo": "a_1_cuadros", "hoja": "RESUMEN",
-                   "celda": "C17:C25", "etiqueta": "1_CUADROS_PAGO  suma C17:C25"},
+                   "celda": "C17:C25", "etiqueta": "Planilla 1, RESUMEN, total Subastas"},
 }
 
 
@@ -322,6 +322,9 @@ VALORES = {
 #   planilla4 modo      : la planilla 4 contra sus origenes (revisor/planilla4.py)
 #
 #   Cualquier comprobacion acepta "activa": False para apagarla sin borrarla.
+#
+#   Ni "desc", ni "titulo", ni la "etiqueta" de VALORES nombran celdas ni
+#   columnas: van con el nombre del dato (Italo, 2026-12-28).
 #
 #   "seccion": el rotulo que va en el log antes de las que la comparten.
 #   "breve": True deja un solo renglon cuando cuadra; si no, sale todo. Con
@@ -370,6 +373,8 @@ _RES_P6 = [{"tipo": "REA", "col": "E",
 # Las hojas que quedan en un solo renglon si todas sus comprobaciones cuadran
 # (Italo, 2026-12-28). Si una falla sale cada una, y la que falla con su detalle.
 RESUMEN_SECCION = {"Hoja SC y CO": "datos, centrales y fórmulas al día"}
+
+_CONTRA_P9 = "Contra la planilla 9 (sin SCMT ni OTRO)"
 
 
 VERIFICADORES = {
@@ -457,7 +462,7 @@ VERIFICADORES = {
             # existen para SC y para CO. Las 18 de I:Z son solo de los SC.
             {"tipo": "suma_fila",
              "seccion": "Hoja SC y CO", "breve": True,
-             "desc": 'cada fila de AA:AC (CPF+CSF+CTF) suma el 100%',
+             "desc": "la prorrata de cada fila (CPF + CSF + CTF) suma el 100%",
              "archivo": "a_5_p9", "hoja": "SC y CO",
              "rango": "AA:AC", "fila_inicio": 9, "col_referencia": "E",
              "col_tipo": "D"},
@@ -465,7 +470,7 @@ VERIFICADORES = {
             # Solo pueden estar los embalses de la lista.
             {"tipo": "centrales_en_lista",
              "seccion": "Hoja SC y CO", "breve": True,
-             "desc": 'en E9:E solo hay centrales de embalse',
+             "desc": "solo hay centrales de embalse",
              "archivo": "a_5_p9", "hoja": "SC y CO",
              "columna": "E", "fila_inicio": 9, "exigir": True},
 
@@ -476,9 +481,11 @@ VERIFICADORES = {
             # actualizador pega ahi las sumas calculadas.
             {"tipo": "formulas_cubren",
              "seccion": "Hoja SC y CO", "breve": True,
-             "desc": 'las fórmulas de AD, AF:AG y AI cubren todas las filas',
+             "desc": "las fórmulas de residuo, homologación y control cubren todas las filas",
              "archivo": "a_5_p9", "hoja": "SC y CO",
              "cols": ["AD", "AF:AG", "AI"], "fila_inicio": 9,
+             "nombres": {"AD": "Residuo", "AF": "Homologación (1ª columna)",
+                         "AG": "Homologación (2ª columna)", "AI": "Control"},
              "referencia": {"archivo": "a_5_p9", "hoja": "SC y CO",
                             "col": "E", "fila_inicio": 9}},
 
@@ -613,7 +620,7 @@ VERIFICADORES = {
     },
     "V15": {
         "archivo": "a_1_cuadros",
-        "titulo": "1_CUADROS_PAGO: totales, total por tipo y pago por empresa contra planillas 4 y 9",
+        "titulo": "1_CUADROS_PAGO contra las planillas 4 y 9",
         # La planilla 9 sale del pagos_varios (V12), asi que V12 entra como previa
         # donde antes estaba V13.
         "depende": ["a_4_rem", "a_9_pagos"],
@@ -622,9 +629,9 @@ VERIFICADORES = {
             # 15 minutos (usuaria, 2026-11-23): la 9 trae tambien CO (C11),
             # C.Frec (= SC_SSCC, C10) y BESS (C16); SCMT y OTRO quedan fuera.
             # En la horaria era C12 + C14 + C15 + C17:C25 contra todo la 9.
-            {"tipo": "igualdad", "absoluto": True,
-             "desc": "C10 + C11 + C12 + C14 + C15 + C16 + suma(C17:C25) = "
-                     "planilla 9 sin SCMT ni OTRO",
+            {"tipo": "igualdad", "absoluto": True, "breve": True,
+             "seccion": _CONTRA_P9,
+             "desc": "Total de SC_SSCC, CO, CO_ERNC, REA, CRA, BESS y Subastas",
              "izq": ["P1_C10", "P1_C11", "P1_C12", "P1_C14", "P1_C15", "P1_C16",
                      "P1_C17_C25"],
              "der": ["P9_TOTAL_P1"],
@@ -649,16 +656,16 @@ VERIFICADORES = {
             # 15 minutos: la planilla 9 es 9_Pagos_Retiros_*.csv, desde la fila
             # 2: E suministrador, H tipo de pago, J pago. No trae los EDAC (que
             # en la planilla 1 vienen de la planilla 8): se dejan fuera.
-            {"tipo": "pago_por_empresa",
-             "desc": "pago por suministrador y tipo de pago: planilla 9 = planilla 1",
+            {"tipo": "pago_por_empresa", "breve": True, "seccion": _CONTRA_P9,
+             "desc": "Paga por suministrador y tipo de pago",
              "detalle": {"archivo": "a_9_pagos", "hoja": "(csv)",
-                         "fila_inicio": 2, "nombre": "P9",
+                         "fila_inicio": 2, "nombre": "planilla 9",
                          "col_concepto": "H", "col_empresa": "E",
                          "col_monto": "J"},
              "excluir_conceptos": ["EDAC-BF"],
              "resumen": {"archivo": "a_1_cuadros",
                          "hoja": "01.SSCC_Recurso_Técnico",
-                         "fila_inicio": 9, "nombre": "P1",
+                         "fila_inicio": 9, "nombre": "planilla 1",
                          "col_concepto": "B", "col_empresa": "C",
                          # La E es PAGA. La D (RECIBE) no corresponde: verificado
                          # en 2409, contra PAGA cuadran los 664 pares y contra
@@ -672,20 +679,21 @@ VERIFICADORES = {
             # era el de la planilla 9. El C.Frec de la 9 es el SC_SSCC de la 1;
             # SCMT y OTRO quedan fuera, van por otro camino (usuaria), y EDAC-BF
             # tambien (como en la de arriba: no esta en la 9).
-            {"tipo": "pago_por_concepto",
-             "desc": "total por tipo de pago: planilla 9 = planilla 1",
+            {"tipo": "pago_por_concepto", "breve": True, "seccion": _CONTRA_P9,
+             "desc": "Total por tipo de pago",
              "detalle": {"archivo": "a_9_pagos", "hoja": "(csv)",
-                         "fila_inicio": 2, "nombre": "P9",
+                         "fila_inicio": 2, "nombre": "planilla 9",
                          "col_concepto": "H", "col_monto": "J"},
              "equivalencias": {"C.Frec": "SC_SSCC"},
              "excluir_conceptos": ["SCMT", "OTRO", "EDAC-BF"],
              "resumen": {"archivo": "a_1_cuadros",
                          "hoja": "01.SSCC_Recurso_Técnico",
-                         "fila_inicio": 9, "nombre": "P1",
+                         "fila_inicio": 9, "nombre": "planilla 1",
                          "col_concepto": "B", "col_monto": "E"},
              "tolerancia": TOL_PAGO_EMPRESA, "tolerancia_rel": TOL_PAGO_REL},
             # La 1 se arma pegando las hojas PAGO_EMPRESAS_* de la 4.
-            _p4("cuadro1", "recibe y paga por empresa y tipo: planilla 4 = planilla 1",
+            _p4("cuadro1", "Recibe y paga por empresa y tipo de pago",
+                seccion="Contra la planilla 4", breve=True,
                 archivo_b="a_1_cuadros", nombre="P1"),
         ],
     },
@@ -701,7 +709,7 @@ VERIFICADORES = {
     # -------------------------------------------------------------------------
     "V16": {
         "archivo": "a_0_cuadros",
-        "titulo": "0_CUADROS_RELIQUIDACION: el cuadro que se va a pago",
+        "titulo": "0_CUADROS_RELIQUIDACION, el cuadro que se va a pago",
         "depende": ["a_1_cuadros"],
         "verif_previas": ["V15"],
         # Los cambios de empresa que se saltan en V14 se corrigen aca, con un
@@ -711,19 +719,21 @@ VERIFICADORES = {
             # 1) La tabla que se copia del cuadro 1 al cuadro 0. Al ser copiar y
             #    pegar tienen que ser identicas; el orden puede cambiar, asi que
             #    se compara indexando por empresa.
-            {"tipo": "tabla",
-             "desc": "tabla I9:K del 1_CUADROS = tabla A5:C del cuadro 0 (por empresa)",
+            {"tipo": "tabla", "seccion": "Empresas y montos", "breve": True,
+             "desc": "Paga y recibe por empresa = planilla 1",
              "archivo_a": "a_0_cuadros", "hoja_a": "#3",
-             "cols_a": ["A", "B", "C"], "fila_a": 5, "nombre_a": "cuadro 0 A5:C",
+             "cols_a": ["A", "B", "C"], "fila_a": 5, "nombre_a": "el cuadro 0",
              "archivo_b": "a_1_cuadros", "hoja_b": "01.SSCC_Recurso_Técnico",
-             "cols_b": ["I", "J", "K"], "fila_b": 9, "nombre_b": "1_CUADROS I9:K",
+             "cols_b": ["I", "J", "K"], "fila_b": 9, "nombre_b": "la planilla 1",
              "nombres_valor": ["paga", "recibe"],
              "sin_duplicados": True},
 
             # 2) La columna K es la lista consolidada de empresas: tiene que
             #    contener todo lo de A y de F, y no repetir ninguna.
-            {"tipo": "pertenencia",
-             "desc": "K5:K contiene todas las empresas de A5:A y F5:F, sin repetir",
+            {"tipo": "pertenencia", "seccion": "Empresas y montos", "breve": True,
+             "desc": "Lista de empresas completa y sin repetir",
+             "nombres": {"A": "la planilla 1", "F": "el cuadro anterior",
+                         "K": "la lista de empresas"},
              "archivo": "a_0_cuadros", "hoja": "#3", "fila_inicio": 5,
              "origen": ["A", "F"], "destino": ["K"],
              "sin_duplicados_destino": True},
@@ -731,8 +741,12 @@ VERIFICADORES = {
             # 3) Las formulas L:U tienen que llegar justo hasta la ultima
             #    empresa de K. La Q queda AFUERA a proposito: esta vacia, es el
             #    espacio que separa dos tablas.
-            {"tipo": "formulas_cubren",
-             "desc": "las fórmulas de L:P y R:U cubren todas las empresas y no sobran",
+            {"tipo": "formulas_cubren", "seccion": "Empresas y montos", "breve": True,
+             "desc": "Fórmulas de la diferencia con interés: cubren todas las empresas",
+             "nombres": {"L": "Total planilla 1", "M": "Total cuadro anterior",
+                         "N": "Diferencia", "O": "Interés",
+                         "P": "Diferencia con interés", "R": "Empresa",
+                         "S": "Recibe", "T": "Paga", "U": "Neto"},
              "archivo": "a_0_cuadros", "hoja": "#3",
              "cols": ["L:P", "R:U"], "fila_inicio": 5,
              "referencia": {"archivo": "a_0_cuadros", "hoja": "#3",
@@ -744,8 +758,9 @@ VERIFICADORES = {
             #      contra K, esta comprobacion fallaria siempre.
             #      Importa porque la D es lo que suma L5 (=SUMAR.SI(A:A;K5;D:D)):
             #      si se queda corta, las ultimas empresas suman 0.
-            {"tipo": "formulas_cubren",
-             "desc": "la fórmula de D cubre toda la tabla pegada (A:C) y no sobra",
+            {"tipo": "formulas_cubren", "seccion": "Empresas y montos", "breve": True,
+             "desc": "Fórmula del total por empresa: cubre toda la tabla de la planilla 1",
+             "nombres": {"D": "Total por empresa"},
              "archivo": "a_0_cuadros", "hoja": "#3",
              "cols": ["D"], "fila_inicio": 5,
              "referencia": {"archivo": "a_0_cuadros", "hoja": "#3",
@@ -755,36 +770,36 @@ VERIFICADORES = {
             #    tener EXACTAMENTE las mismas empresas que la K de la hoja #3:
             #    ni una de mas ni una de menos. Los 0 y los vacios del final se
             #    descartan, esos pueden estar.
-            {"tipo": "mismas_empresas",
-             "desc": "las empresas de K5:K (hoja #3) son las mismas de A9:A (01.SSCC del cuadro 0)",
+            {"tipo": "mismas_empresas", "seccion": "Reemplazos", "breve": True,
+             "desc": "Las empresas antes del reemplazo son las de la lista",
              "lado_a": {"archivo": "a_0_cuadros", "hoja": "#3",
-                        "col": "K", "fila_inicio": 5, "nombre": "hoja #3 K5:K"},
+                        "col": "K", "fila_inicio": 5, "nombre": "la lista de empresas"},
              "lado_b": {"archivo": "a_0_cuadros", "hoja": "01.SSCC_Recurso_Técnico",
-                        "col": "A", "fila_inicio": 9, "nombre": "01.SSCC A9:A"}},
+                        "col": "A", "fila_inicio": 9, "nombre": "el listado antes del reemplazo"}},
 
             # 5) El neto por empresa. En C9:C las empresas vienen REPETIDAS
             #    (una fila por reemplazo), asi que hay que agrupar y sumar G9:G
             #    y comparar contra J+K de la tabla resumen I9:K. Esta misma
             #    comprobacion cubre que las empresas de C y de I sean las mismas,
             #    porque avisa las que estan en un lado y no en el otro.
-            {"tipo": "suma_por_empresa",
-             "desc": "empresas de C9:C = empresas de I9:I, y suma de G9:G por empresa = J+K",
+            {"tipo": "suma_por_empresa", "seccion": "Reemplazos", "breve": True,
+             "desc": "Paga y recibe por empresa después del reemplazo = suma del detalle",
              "archivo": "a_0_cuadros", "hoja": "01.SSCC_Recurso_Técnico",
              "fila_inicio": 9,
              "col_empresa": "C", "col_monto": "G",
              "cols_resumen": ["I", "J", "K"],
-             "nombre_resumen": "tabla I9:K del cuadro 0"},
+             "nombre_resumen": "el resumen por empresa"},
 
             # 6) El descuadre del cuadro de pago, que hasta ahora se miraba a ojo.
-            {"tipo": "umbral",
-             "desc": "el descuadre del cuadro de pago (CPRT!I3) es chico",
+            {"tipo": "umbral", "seccion": "Cuadro de pago", "breve": True,
+             "desc": "Descuadre por redondeo",
              "clave": "DESCUADRE_CPRT", "maximo": UMBRAL_DESCUADRE_CPRT},
 
             # 7) La matriz esta armada con los datos de ahora, y el nombre
             #    definido la cubre justo. Caza que falte «Cuadro de pagos» o
             #    que falte «Actualiza Rango».
-            {"tipo": "matriz_al_dia",
-             "desc": "la matriz del cuadro de pagos está al día (y CPTEE la cubre)",
+            {"tipo": "matriz_al_dia", "seccion": "Cuadro de pago", "breve": True,
+             "desc": "Matriz de quién paga a quién al día",
              "archivo": "a_0_cuadros", "hoja": "01.SSCC_Recurso_Técnico",
              "fila_tabla": 9, "nombre_definido": "CPTEE"},
 
@@ -792,8 +807,9 @@ VERIFICADORES = {
             #    tabla dinámica.
             # 9) Las formulas de la H del CPRT tienen que llegar a todas las filas:
             #    el csv se arma con la H, y donde no llegue el monto sale vacio.
-            {"tipo": "formulas_cubren",
-             "desc": "CPRT: las fórmulas de la H llegan a todas las filas",
+            {"tipo": "formulas_cubren", "seccion": "Cuadro de pago", "breve": True,
+             "desc": "Fórmula del monto a pagar: llega a todas las filas del CPRT",
+             "nombres": {"H": "Monto a pagar"},
              "archivo": "a_0_cuadros", "hoja": "CPRT",
              # solo_faltan: que la formula siga mas abajo esta bien; la dinamica
              # cambia de largo y el exportador corta por la columna A.
@@ -802,13 +818,14 @@ VERIFICADORES = {
                             "col": "A", "fila_inicio": 7}},
 
             # 10) H solo puede ser igual a G o cero. Y avisa cuanto se retiene.
-            {"tipo": "retencion_coherente",
-             "desc": "CPRT: la H es igual a la G o es 0 (retención)",
+            {"tipo": "retencion_coherente", "seccion": "Cuadro de pago", "breve": True,
+             "desc": "Monto a pagar = monto de la matriz, o 0 si está retenido",
              "archivo": "a_0_cuadros", "hoja": "CPRT", "fila_inicio": 7,
-             "col_g": "G", "col_h": "H", "col_referencia": "A"},
+             "col_g": "G", "col_h": "H", "col_referencia": "A",
+             "col_acreedor": "E"},
 
-            {"tipo": "cprt_al_dia",
-             "desc": "el CPRT corresponde a la matriz (dinámica refrescada)",
+            {"tipo": "cprt_al_dia", "seccion": "Cuadro de pago", "breve": True,
+             "desc": "Tabla dinámica del CPRT al día con la matriz",
              "archivo": "a_0_cuadros",
              "hoja_matriz": "01.SSCC_Recurso_Técnico",
              "hoja_cprt": "CPRT", "fila_cprt": 7},
@@ -1496,8 +1513,6 @@ def leer_matriz_pago(ruta, hoja, log, fila_enc=8, col_ini="N"):
     ultima = max((col_letra_a_num(c) for c in presentes if
                   col_letra_a_num(c) >= n_ini), default=n_ini)
     cols = [col_letra(n) for n in range(n_ini, ultima + 1)]
-    log(f"        encabezado de la matriz: {col_ini}{fila_enc} a "
-        f"{col_letra(ultima)}{fila_enc}  ({len(cols)} columna(s))")
     datos = leer_columnas_rapido(ruta, hoja, cols, fila_enc, log)
     if datos is None:
         return None
@@ -3302,10 +3317,10 @@ class Revisor:
                             val = (reg.get("valores") or {}).get(bk)
                             if val is not None:
                                 val = val * sg
-                            out.append(f"        {lado}  {etq:<52}{fmt_monto(val):>20}")
-                    out.append(f"        {'total izquierda':<57}{fmt_monto(c['izquierda']):>20}")
-                    out.append(f"        {'total derecha':<57}{fmt_monto(c['derecha']):>20}")
-                    out.append(f"        {'diferencia':<57}{fmt_monto(c['diferencia']):>20}")
+                            out.append(f"        {lado}  {etq:<60}{fmt_monto(val):>20}")
+                    out.append(f"        {'total izquierda':<65}{fmt_monto(c['izquierda']):>20}")
+                    out.append(f"        {'total derecha':<65}{fmt_monto(c['derecha']):>20}")
+                    out.append(f"        {'diferencia':<65}{fmt_monto(c['diferencia']):>20}")
                 elif c["tipo"] == "cuadro":
                     out += c.get("renglones") or []
                 elif c["tipo"] == "cero":
@@ -3314,7 +3329,7 @@ class Revisor:
                         etq = VALORES.get(partir_signo(k)[0], {}).get(
                             "etiqueta", partir_signo(k)[0])
                         out.append(("        " if marca else "     OK ")
-                                   + f"{etq:<52}{fmt_monto(val):>20}{marca}")
+                                   + f"{etq:<60}{fmt_monto(val):>20}{marca}")
                 elif c["tipo"] == "tabla":
                     out.append(f"        {c.get('filas_a')} fila(s) en un lado, "
                                f"{c.get('filas_b')} en el otro")
@@ -3323,7 +3338,8 @@ class Revisor:
                     for e in c.get("solo_b") or []:
                         out.append(f"        solo en el segundo : {e}")
                     for emp, i, va, vb in c.get("difs") or []:
-                        out.append(f"        {emp[:30]:<32} col {i + 2}  "
+                        out.append(f"        {emp[:30]:<32} "
+                                   f"{(c.get('nombres_valor') or [''] * 9)[i]:<8}"
                                    f"{fmt_monto(va):>18} vs {fmt_monto(vb):>18}")
                     if c.get("n_difs", 0) > len(c.get("difs") or []):
                         out.append(f"        ... y {c['n_difs'] - len(c['difs'])} "
@@ -3419,18 +3435,19 @@ class Revisor:
                         out.append(f"        solo en el destino: {k}")
                 elif c["tipo"] == "retencion_coherente":
                     out.append(f"        {c.get('n_filas')} filas: "
-                               f"{c.get('n_iguales')} con H=G, "
+                               f"{c.get('n_iguales')} se pagan completas, "
                                f"{c.get('n_retenidas')} retenidas")
                     if c.get("total_retenido"):
                         out.append(f"        retenido: "
                                    f"{fmt_monto(c['total_retenido'])}")
                     for f, g, h in c.get("raras") or []:
-                        out.append(f"        fila {f}: G={fmt_monto(g)} "
-                                   f"H={fmt_monto(h)}  (ni igual ni 0)")
+                        out.append(f"        fila {f}: matriz {fmt_monto(g)}, a pagar "
+                                   f"{fmt_monto(h)}  (ni igual ni 0)")
                     for f in c.get("sin_h") or []:
-                        out.append(f"        fila {f}: sin valor en H")
+                        out.append(f"        fila {f}: sin monto a pagar")
                     for f, g in c.get("retenidas") or []:
-                        out.append(f"        fila {f}: retenido {fmt_monto(g)}")
+                        donde = f if isinstance(f, str) else f"fila {f}"
+                        out.append(f"        {donde}: retenido {fmt_monto(g)}")
                 elif c["tipo"] == "prorrata_al_dia":
                     out.append(f"        origen  : {c.get('n_origen')} "
                                f"suministradores / {c.get('horas_origen')} horas")
@@ -3857,7 +3874,7 @@ class Revisor:
         if not cambios:
             return {}
         L("")
-        L(f"  .. casos que te saltaste en {origen}")
+        L(f"  Cambios de dueño que te saltaste en {origen}:")
         comps = [c for c in VERIFICADORES[origen]["comprobaciones"]
                  if c.get("modo") == "resumen"]
         tipos = [t for c in comps for b in c["bloques"] for t in b.get("suma") or (b["tipo"],)]

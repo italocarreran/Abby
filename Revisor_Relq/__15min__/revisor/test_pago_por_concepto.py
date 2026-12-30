@@ -80,6 +80,25 @@ class PagoPorConceptoTests(unittest.TestCase):
         self.assertEqual(sorted(res["comunes"]),
                          ["C.Frec = SC_SSCC", "CO_ERNC", "CRA", "REA"])
 
+    def test_breve(self):
+        def lineas(p1):
+            with tempfile.TemporaryDirectory() as d:
+                r9, r1 = Path(d, "p9.csv"), Path(d, "p1.csv")
+                r9.write_text(P9, encoding="utf-8")
+                r1.write_text(p1, encoding="utf-8")
+                log = []
+                verificaciones.comprobar(Revisor({"p9": r9, "p1": r1}),
+                                         dict(comprobacion(), breve=True), {}, log.append)
+                return log
+        self.assertEqual(lineas(P1_OK), ["  OK total por tipo   (4 tipos)"])
+        # Un tipo que falta entero en la planilla 1 no se calla.
+        self.assertEqual(lineas(P1_OK.replace(",REA,EMP1,0,-7\n", "")),
+                         ["  OK total por tipo   (3 tipos)",
+                          "        OJO, solo en P9: REA   (no se comparan)"])
+        malas = lineas(P1_OK.replace("CRA,EMP2,0,30", "CRA,EMP2,0,40"))
+        self.assertEqual(len(malas), 2)
+        self.assertIn(">> CRA", malas[1])
+
     def test_co_ernc_con_y_sin_guion_bajo(self):
         res, _ = self.correr(P1_OK)
         self.assertIn("CO_ERNC", res["comunes"])

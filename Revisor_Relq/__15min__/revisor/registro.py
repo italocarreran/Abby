@@ -41,13 +41,15 @@ _PALABRAS_DUDA = (
 _RE_CUADRA = re.compile(
     r"dif +-?0,00(?!\d)|cuadran dentro|convención de la planilla|"
     # Los conteos que acompañan a la fila mala (V10; Italo, 2026-12-28).
-    r"^\d+ (fila|empresa)\(s\) (en [A-Z]|suman [\d.]+$)|debería llegar hasta la fila|"
-    r"^en [A-Z]+\d+ hacia abajo:|suministrador\(es\) del origen cuadran|"
+    r"^\d+ fila\(s\) (con datos|revisadas|suman [\d.]+$)|^debería llegar hasta la fila|"
+    r"^centrales: \d+ de la lista|suministrador\(es\) del origen cuadran|"
     r"^\((no hace falta|al terminar)|"
     r"^(izq|der|total izquierda|total derecha|origen|destino|lista) *[: ]")
 # Los cuadros Recibe / Paga / Neto: el rotulo no hereda el color de lo anterior y
 # el que lleva el color es el renglon del resultado (Italo, 2026-12-28).
-_RE_ROTULO = re.compile(r"^((Hoja|Total por|Pago por) [^:]+:$|Cuadro N° \d)")
+_RE_ROTULO = re.compile(
+    r"^(((Hoja|Total por|Pago por|Contra|Cambios de dueño) [^:]+"
+    r"|Empresas y montos|Reemplazos|Cuadro de pago):$|Cuadro N° \d)")
 _RE_NETO = re.compile(r"^(Neto +=|Cuadro 1 \+ Cuadro 2 =)")
 # El titulo de una comprobacion va con a lo mas esta sangria; mas adentro, un
 # ">>" o un "OK" es una fila de su detalle.

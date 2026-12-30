@@ -181,6 +181,29 @@ Windows ni en el disco T.
 
 ---
 
+## 2026-12-29 — Claude — 15 min: V16 con el formato corto y sin celdas
+
+- Tres secciones: «Empresas y montos», «Reemplazos» y «Cuadro de pago», con un
+  renglón por comprobación si cuadra. No cambia qué se compara.
+- Lo retenido se lista por empresa, no por fila, y se avisa aunque cuadre.
+- Los nombres son propuestos por Claude. **Falta** que Italo los confirme, sobre
+  todo «cuadro anterior» (el segundo listado de la primera hoja visible).
+- Probado con un libro inventado. **Falta** verlo en Windows con enero.
+
+## 2026-12-28 — Claude — 15 min: V15 con el formato corto
+
+- Dos secciones, «Contra la planilla 9» y «Contra la planilla 4», con un renglón
+  por comprobación si cuadra. Se comparan los mismos montos con las mismas
+  tolerancias. Si algo falla, sale solo lo que no cuadra; esto también rige en
+  la V12.
+- Se avisa si un tipo de pago está en un solo lado.
+- Los cambios de dueño saltados en V14 se corrigen en el cuadro 0, no en la 1
+  (Italo): la V15 ya no los avisa; los revisa la V16.
+- **Regla de Italo:** el log no nombra celdas ni columnas, sino el dato, salvo
+  que él diga lo contrario. Aplicada de la V9 a la V15 y en las etiquetas;
+  falta la V16, donde hay que preguntarle los nombres de las tablas.
+- Probado con datos inventados. **Falta** verlo en Windows con enero.
+
 ## 2026-12-28 — Claude — 15 min: Subastas de enero con la hora de su fila
 
 - La V12 de enero (2601) no cuadraba en el PAGA de Subastas de 82

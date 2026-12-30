@@ -330,8 +330,7 @@ def _leer_resumen(ruta, hoja, bloques, log):
         if not n:
             raise SinDatos(f"{Path(ruta).name}, {hoja}: la tabla de {b['tipo']} "
                            f"({t['recibe']}/{t['paga']}) no trae montos por empresa")
-        log(f"        {b['tipo']}: empresa {t['empresa']}, recibe {t['recibe']}, "
-            f"paga {t['paga']}, {n} fila(s)")
+        log(f"        {b['tipo']}: {n} empresa(s) en el {hoja}")
     return recibe, paga
 
 
@@ -526,7 +525,8 @@ def mover_corregido(s, r, suyo, tol):
 
 def descontar_saltados(mio, suyo, que, saltados, tol, log):
     """La planilla 4 con los cambios de dueno que se saltaron en V14 y que ya
-    estan corregidos en la planilla 1; lo que falta corregir se avisa."""
+    estan corregidos en la planilla 1. Lo que falta no se avisa: se corrige en el
+    cuadro 0 y lo revisa V16 (Italo, 2026-12-28)."""
     r = copia_para_mover(mio, suyo)
     for s in saltados:
         if s["que"] != que:
@@ -536,11 +536,7 @@ def descontar_saltados(mio, suyo, que, saltados, tol, log):
         if total is None:
             log(f"        {textos}: en la planilla 1 cambió más de lo que "
                 "se saltó en V14, no se descuenta.")
-        elif s["monto"] - total > tol * max(1, len(s["tipos"])):
-            log(f"        OJO, saltado en V14 y sin corregir en la planilla 1 "
-                f"({fmt_monto(s['monto'] - total)}): {textos}. "
-                "Si va como reemplazo, lo revisa V16 en el cuadro 0.")
-        else:
+        elif s["monto"] - total <= tol * max(1, len(s["tipos"])):
             log(f"        Saltado en V14 y ya corregido en la planilla 1: {textos}")
     return r
 
